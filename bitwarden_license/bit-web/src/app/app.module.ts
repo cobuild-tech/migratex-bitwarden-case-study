@@ -12,9 +12,10 @@ import { CoreModule } from "@bitwarden/web-vault/app/core";
 import { OssRoutingModule } from "@bitwarden/web-vault/app/oss-routing.module";
 import { OssModule } from "@bitwarden/web-vault/app/oss.module";
 import { WildcardRoutingModule } from "@bitwarden/web-vault/app/wildcard-routing.module";
+import { REACT_POLICY_EDITORS } from "@bitwarden/web-vault/react/admin-console/policies";
 
 import { OrganizationsModule } from "./admin-console/organizations/organizations.module";
-import { bitPolicyEditRegister } from "./admin-console/policies";
+import { bitPolicyEditRegister, bitReactPolicyEditors } from "./admin-console/policies";
 import { AppRoutingModule } from "./app-routing.module";
 import { AppComponent } from "./app.component";
 import { providePam } from "./pam/provide-pam";
@@ -47,6 +48,10 @@ import { providePam } from "./pam/provide-pam";
     safeProvider({
       provide: POLICY_EDIT_REGISTER,
       useValue: bitPolicyEditRegister,
+    }),
+    safeProvider({
+      provide: REACT_POLICY_EDITORS,
+      useValue: bitReactPolicyEditors,
     }),
     ...providePam(),
   ],

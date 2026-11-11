@@ -1,6 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 
+import { isReactRouteEnabled, ReactDialogHostComponent } from "@bitwarden/angular/react-bridge";
 import {
   AsyncActionsModule,
   ButtonModule,
@@ -20,12 +21,31 @@ import {
 } from "@bitwarden/importer-ui";
 import { I18nPipe, safeProvider } from "@bitwarden/ui-common";
 
+import { ImportVaultDialog } from "../../../react/importer/import-dialog";
+
 interface ImportDialogData {
   /** Pre-selects an organization in the import form */
   defaultOrganizationId?: string;
   /** Pre-selects a collection in the import form; only applied when defaultOrganizationId is also set */
   defaultCollectionId?: string;
 }
+
+/** Gives the React vault import dialog the same component-level importer providers. */
+@Component({
+  selector: "app-react-import-dialog-host",
+  template: "<bit-react-dialog-host />",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactDialogHostComponent],
+  providers: [
+    ...ImporterProviders,
+    safeProvider({
+      provide: ImportMetadataServiceAbstraction,
+      useClass: DefaultImportMetadataService,
+      deps: [SYSTEM_SERVICE_PROVIDER],
+    }),
+  ],
+})
+export class ReactImportDialogHostComponent {}
 
 @Component({
   templateUrl: "import-dialog.component.html",
@@ -63,6 +83,15 @@ export class ImportDialogComponent {
     defaultOrganizationId?: string,
     defaultCollectionId?: string,
   ): DialogRef {
+    // Rollback: remove `import` from devFlags.reactRoutes to restore the Angular dialog.
+    if (isReactRouteEnabled("import")) {
+      return dialogService.open(ReactImportDialogHostComponent, {
+        data: {
+          component: ImportVaultDialog,
+          data: { defaultOrganizationId, defaultCollectionId },
+        },
+      });
+    }
     return dialogService.open(ImportDialogComponent, {
       data: { defaultOrganizationId, defaultCollectionId },
     });

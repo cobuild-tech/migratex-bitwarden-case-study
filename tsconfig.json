@@ -19,6 +19,7 @@
     "apps/desktop/src/**/*.spec.ts",
     "apps/web/src/**/*.spec.ts",
     "libs/*/src/**/*.spec.ts",
+    "libs/*/src/**/*.spec.tsx",
     "**/*.spec-util.ts"
   ]
 }

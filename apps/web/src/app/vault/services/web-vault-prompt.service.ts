@@ -2,6 +2,7 @@ import { inject, Injectable, Injector } from "@angular/core";
 import { toObservable } from "@angular/core/rxjs-interop";
 import { map, switchMap, combineLatest, zip, filter, firstValueFrom } from "rxjs";
 
+import { isReactRouteEnabled, ReactDialogBridge } from "@bitwarden/angular/react-bridge";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -19,8 +20,14 @@ import {
 } from "@bitwarden/vault";
 
 import {
+  autoConfirmPolicyEditor,
+  PolicyEditDrawer,
+  PolicyEditDrawerData,
+} from "../../../react/admin-console/policies";
+import {
   AutoConfirmPolicy,
   MultiStepPolicyEditModalComponent,
+  PolicyEditDialogResult,
 } from "../../admin-console/organizations/policies";
 import { UnifiedUpgradePromptService } from "../../billing/individual/upgrade/services";
 
@@ -51,6 +58,7 @@ export class WebVaultPromptService {
   private sideNavService = inject(SideNavService);
   private coachmarkService = inject(CoachmarkService);
   private injector = inject(Injector);
+  private reactDialogBridge = inject(ReactDialogBridge);
 
   private userId$ = this.accountService.activeAccount$.pipe(getUserId);
 
@@ -122,6 +130,18 @@ export class WebVaultPromptService {
     // Opened as a modal (not a drawer) - this is a proactive onboarding prompt shown on the
     // vault page, not a policy being edited from the Admin Console policies page, so it should
     // remain an attention-grabbing modal rather than a side drawer.
+    if (isReactRouteEnabled("organization-policies")) {
+      // The React port of the modal follows the policies page's rollback flag.
+      this.reactDialogBridge.open<PolicyEditDialogResult, PolicyEditDrawerData>(PolicyEditDrawer, {
+        data: {
+          policy: new AutoConfirmPolicy(true),
+          organization,
+          editor: autoConfirmPolicyEditor,
+          modal: true,
+        },
+      });
+      return;
+    }
     MultiStepPolicyEditModalComponent.open(this.dialogService, {
       data: {
         policy: new AutoConfirmPolicy(true),

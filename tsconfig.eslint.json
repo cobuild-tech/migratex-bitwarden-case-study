@@ -4,7 +4,11 @@
     ".storybook/main.ts",
     ".storybook/manager.js",
     ".storybook/test-runner.ts",
-    "apps/browser/src/autofill/content/components/.lit-storybook/main.ts"
+    "apps/browser/src/autofill/content/components/.lit-storybook/main.ts",
+    "libs/react-components/.storybook/main.ts",
+    "libs/react-components/.storybook/preview.tsx",
+    "libs/react-components/.storybook/angular-dom.tsx",
+    "libs/react-components/.storybook/postcss.config.js"
   ],
   "include": ["apps/**/*", "e2e/**/*", "libs/**/*", "bitwarden_license/**/*", "scripts/**/*"],
   "exclude": ["**/build", "**/dist"]

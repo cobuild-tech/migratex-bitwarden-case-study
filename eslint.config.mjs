@@ -11,6 +11,7 @@ import rxjs from "eslint-plugin-rxjs";
 import angularRxjs from "eslint-plugin-rxjs-angular";
 import storybook from "eslint-plugin-storybook";
 import jest from "eslint-plugin-jest";
+import reactHooks from "eslint-plugin-react-hooks";
 
 import platformPlugins from "./libs/eslint/platform/index.mjs";
 import componentPlugins from "./libs/eslint/components/index.mjs";
@@ -183,6 +184,19 @@ export default tseslint.config(
               target: ["libs/**/*"],
               from: ["bitwarden_license/**/*"],
               message: "Libs should not import licensed code from bitwarden_license/.",
+            },
+            {
+              // u29: `@bitwarden/vault-react` is web-only. The Angular `libs/vault` code and the
+              // browser/desktop clients (which stay Angular) must never load React.
+              target: [
+                "./libs/vault/src/!(react)/**/*",
+                "./libs/vault/src/*.ts",
+                "./apps/browser/**/*",
+                "./apps/desktop/**/*",
+              ],
+              from: ["./libs/vault/src/react/**/*"],
+              message:
+                "libs/vault/src/react (@bitwarden/vault-react) is for React web code only; Angular code and browser/desktop must not import it.",
             },
             {
               // avoid specific frameworks or large dependencies in common
@@ -754,9 +768,60 @@ export default tseslint.config(
     },
   },
 
+  // React (Angular → React migration, see .migration/plan.md)
+  {
+    // The .ts block above covers .ts files; this parses .tsx the same way.
+    files: ["**/*.tsx"],
+    // Pre-existing Storybook .tsx files were never linted; keep them out.
+    ignores: [".storybook/**", "libs/storybook/**"],
+    extends: [
+      eslint.configs.recommended,
+      ...tseslint.configs.recommended,
+      importPlugin.flatConfigs.recommended,
+      importPlugin.flatConfigs.typescript,
+      eslintConfigPrettier,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ["./tsconfig.eslint.json"],
+        sourceType: "module",
+        ecmaVersion: 2020,
+        ecmaFeatures: { jsx: true },
+      },
+    },
+    settings: {
+      "import/parsers": {
+        "@typescript-eslint/parser": [".ts", ".tsx"],
+      },
+      "import/resolver": {
+        typescript: {
+          alwaysTryTypes: true,
+        },
+      },
+    },
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "CallExpression[callee.property.name='subscribe']",
+          message:
+            "Don't subscribe to observables in components. Use useObservable from @bitwarden/react-core.",
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "libs/react-*/**/*.{ts,tsx}",
+      "apps/web-react/**/*.{ts,tsx}",
+      "**/src/react/**/*.{ts,tsx}",
+    ],
+    ...reactHooks.configs.flat["recommended-latest"],
+  },
+
   // Jest test files configuration
   {
-    files: ["**/*.spec.ts", "**/*.spec.js"],
+    files: ["**/*.spec.ts", "**/*.spec.tsx", "**/*.spec.js"],
     plugins: {
       jest,
     },

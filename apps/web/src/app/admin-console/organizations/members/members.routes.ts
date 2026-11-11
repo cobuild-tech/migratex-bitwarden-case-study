@@ -1,8 +1,10 @@
 import { Routes } from "@angular/router";
 
+import { reactRoute } from "@bitwarden/angular/react-bridge";
 import { canAccessMembersTab } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { safeProvider } from "@bitwarden/ui-common";
 
+import { MembersPage } from "../../../../react/admin-console/members";
 import { FreeBitwardenFamiliesComponent } from "../../../billing/members/free-bitwarden-families.component";
 import { organizationPermissionsGuard } from "../guards/org-permissions.guard";
 
@@ -12,9 +14,13 @@ import { UserStatusPipe } from "./pipes";
 import { MemberExportService } from "./services";
 
 export const membersRoutes: Routes = [
-  {
+  // Route-level providers apply to both the React page and the Angular fallback:
+  // `MemberExportService` is not provided in root, and it injects `UserStatusPipe`.
+  ...reactRoute({
     path: "",
-    component: MembersComponent,
+    reactId: "organization-members",
+    react: MembersPage,
+    angular: MembersComponent,
     canActivate: [organizationPermissionsGuard(canAccessMembersTab)],
     providers: [
       safeProvider({ provide: MemberExportService, useAngularDecorators: true }),
@@ -23,7 +29,7 @@ export const membersRoutes: Routes = [
     data: {
       titleId: "members",
     },
-  },
+  }),
   {
     path: "sponsored-families",
     component: FreeBitwardenFamiliesComponent,

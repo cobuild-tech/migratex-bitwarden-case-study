@@ -1,0 +1,5 @@
+.cert/
+test-results/
+playwright-report/
+# Discovery output: regenerate with SMOKE_DISCOVER=1 and diff builds locally.
+observed/

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc",
+    "resolveJsonModule": true,
+    "allowJs": false,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.stories.tsx", ".storybook/*.ts", ".storybook/*.tsx", "src/**/*.d.ts"]
+}

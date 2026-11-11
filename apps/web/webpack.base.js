@@ -444,7 +444,7 @@ module.exports.buildConfig = function buildConfig(params) {
       ],
     },
     resolve: {
-      extensions: [".ts", ".js"],
+      extensions: [".ts", ".tsx", ".js"],
       symlinks: false,
       modules: [
         path.resolve(__dirname, "../../node_modules"),

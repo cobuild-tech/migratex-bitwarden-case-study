@@ -15,9 +15,14 @@ const presetConfig = createCjsPreset({
 });
 
 /** @type {import('jest').Config} */
+// The preset's own TS transformer, reused for .tsx so Angular tests can import the React libs.
+const [presetTransformer] = Object.values(presetConfig.transform);
+
 module.exports = {
   ...presetConfig,
-  testMatch: ["**/+(*.)+(spec).+(ts)"],
+  moduleFileExtensions: [...presetConfig.moduleFileExtensions, "tsx"],
+  transform: { ...presetConfig.transform, "^.+\\.tsx$": presetTransformer },
+  testMatch: ["**/+(*.)+(spec).+(ts|tsx)"],
 
   // jsdom marks window, document, location, and top as non-configurable; this
   // environment relaxes them so tests can replace them with Object.defineProperty.

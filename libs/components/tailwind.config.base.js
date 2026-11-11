@@ -25,6 +25,9 @@ const libContent = [
   "../../libs/tools/send/send-ui/src/**/*.{html,ts,mdx}",
   "../../libs/tools/share/src/**/*.{html,ts,mdx}",
   "../../libs/vault/src/**/*.{html,ts,mdx}",
+  // React ports (Angular → React migration)
+  "../../libs/react-components/src/**/*.{ts,tsx,mdx}",
+  "../../libs/**/src/react/**/*.{ts,tsx}",
 ].map((libPath) => path.resolve(__dirname, libPath));
 
 module.exports = {
@@ -439,10 +442,19 @@ module.exports = {
           "0%": { opacity: "0", transform: "translateY(-50px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        dialogFade: {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        dialogSlide: {
+          "0%": { transform: "translateY(-50px)" },
+          "100%": { transform: "translateY(0)" },
+        },
       },
       animation: {
         "slide-up": "slideUp 0.3s ease-out",
         "slide-down": "slideDown 0.3s ease-out",
+        "dialog-fade-in": "dialogFade 0.15s linear, dialogSlide 0.3s ease-out",
       },
     },
   },

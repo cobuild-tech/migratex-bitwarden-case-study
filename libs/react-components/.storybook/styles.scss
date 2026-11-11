@@ -1,0 +1,9 @@
+// Mirrors the Angular Storybook's global styles (`libs/components/src/styles.scss`).
+$icomoon-font-path: "../../angular/src/scss/bwicons/fonts/";
+
+@import "../../components/src/variables";
+@import "../../angular/src/scss/bwicons/styles/style.scss";
+@import "../../angular/src/scss/icons.scss";
+
+// The overlay structure the React overlays (u08) reuse: container, pane, backdrop, popover host.
+@import "@angular/cdk/overlay-prebuilt.css";

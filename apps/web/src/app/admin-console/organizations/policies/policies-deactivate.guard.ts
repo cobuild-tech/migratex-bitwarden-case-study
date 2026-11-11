@@ -9,6 +9,7 @@ import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authenticatio
 // `import type` avoids a circular runtime dependency: the guard only needs
 // PoliciesComponent as a TypeScript type (for the CanDeactivate generic and
 // the canDeactivate() parameter), never as a runtime value.
+import { policiesDeactivateHandler } from "./policies-deactivate-handler";
 import type { PoliciesComponent } from "./policies.component";
 
 @Injectable({ providedIn: "root" })
@@ -30,6 +31,16 @@ export class PoliciesDeactivateGuard implements CanDeactivate<PoliciesComponent>
     if (status !== AuthenticationStatus.Unlocked) {
       return true;
     }
-    return component.canDeactivate();
+    // Angular passes null when the component has already been destroyed mid-navigation.
+    if (component == null) {
+      return true;
+    }
+    if ("canDeactivate" in component) {
+      return component.canDeactivate();
+    }
+    // React routes are mounted by ReactRouteHostComponent, so the routed component no longer owns
+    // canDeactivate(); the React Policies page registers the same behavior instead.
+    const reactHandler = policiesDeactivateHandler();
+    return reactHandler ? reactHandler() : true;
   }
 }

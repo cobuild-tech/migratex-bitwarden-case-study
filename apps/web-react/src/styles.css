@@ -1,0 +1,10 @@
+@import "../../../libs/components/src/tw-theme-preflight.css";
+@import "../../../libs/angular/src/scss/bwicons/styles/style.css";
+
+/* Mirrors the web vault's global body styling (apps/web/src/css/tailwind.css). */
+@layer components {
+  body {
+    @apply tw-bg-background;
+    @apply tw-text-main;
+  }
+}

@@ -1298,6 +1298,17 @@ export const List: Story = {
   }),
 };
 
+/** Compact list chrome for direct Angular/React density comparison. */
+export const Compact: Story = {
+  render: () => ({
+    template: `
+      <div class="tw-bit-compact">
+        <demo-filterable-table presentation="list"></demo-filterable-table>
+      </div>
+    `,
+  }),
+};
+
 export const CustomCell: Story = {
   render: () => ({
     props: { table: basicTable },

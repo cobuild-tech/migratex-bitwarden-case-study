@@ -8,7 +8,7 @@
     "module": "ES2020",
     "lib": ["es5", "es6", "es7", "dom", "ES2021", "ESNext.Disposable"],
     "allowSyntheticDefaultImports": true,
-    "jsx": "react",
+    "jsx": "react-jsx",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "declaration": false,
@@ -46,6 +46,7 @@
       "@bitwarden/generator-navigation": ["./libs/tools/generator/extensions/navigation/src"],
       "@bitwarden/guid": ["./libs/guid/src/index.ts"],
       "@bitwarden/importer-core": ["./libs/importer/src"],
+      "@bitwarden/importer-react": ["./libs/importer/src/react"],
       "@bitwarden/importer-ui": ["./libs/importer/src/components"],
       "@bitwarden/key-management": ["./libs/key-management/src"],
       "@bitwarden/key-management-ui": ["./libs/key-management-ui/src"],
@@ -75,6 +76,7 @@
       "@bitwarden/unlock": ["./libs/unlock/src/index.ts"],
       "@bitwarden/user-core": ["./libs/user-core/src/index.ts"],
       "@bitwarden/user-crypto-management": ["./libs/user-crypto-management/src/index.ts"],
+      "@bitwarden/vault-react": ["./libs/vault/src/react"],
       "@bitwarden/vault": ["./libs/vault/src"],
       "@bitwarden/vault-export-core": ["./libs/tools/export-vault-core/src"],
       "@bitwarden/vault-export-ui": ["./libs/tools/export-vault-ui/src"],
@@ -82,7 +84,9 @@
       "@bitwarden/pam": ["./libs/pam/src/index.ts"],
       "@bitwarden/storybook": ["./libs/storybook/src/index.ts"],
       "@bitwarden/managed-settings": ["./libs/managed-settings/src/index.ts"],
-      "@bitwarden/tools-share": ["./libs/tools/share/src/index.ts"]
+      "@bitwarden/tools-share": ["./libs/tools/share/src/index.ts"],
+      "@bitwarden/react-core": ["./libs/react-core/src/index.ts"],
+      "@bitwarden/react-components": ["./libs/react-components/src/index.ts"]
     },
     "plugins": [
       {

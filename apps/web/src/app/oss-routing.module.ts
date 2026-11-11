@@ -1,4 +1,4 @@
-import { inject, NgModule } from "@angular/core";
+import { importProvidersFrom, inject, NgModule } from "@angular/core";
 import { Route, Router, RouterModule, Routes } from "@angular/router";
 import { map, switchMap } from "rxjs";
 
@@ -17,6 +17,7 @@ import { LoginViaWebAuthnComponent } from "@bitwarden/angular/auth/login-via-web
 import { ChangePasswordComponent } from "@bitwarden/angular/auth/password-management/change-password";
 import { SetInitialPasswordComponent } from "@bitwarden/angular/auth/password-management/set-initial-password/set-initial-password.component";
 import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
+import { isReactRouteEnabled, reactRoute } from "@bitwarden/angular/react-bridge";
 import {
   DevicesIcon,
   RegistrationUserAddIcon,
@@ -46,7 +47,10 @@ import {
   LoginViaAuthRequestComponent,
   SsoComponent,
   LoginDecryptionOptionsComponent,
+  LoginViaAuthRequestCacheService,
   TwoFactorAuthComponent,
+  TwoFactorAuthComponentCacheService,
+  TwoFactorAuthEmailComponentCacheService,
   TwoFactorAuthGuard,
   NewDeviceVerificationComponent,
 } from "@bitwarden/auth/angular";
@@ -55,10 +59,102 @@ import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { AnonLayoutWrapperComponent, AnonLayoutWrapperData } from "@bitwarden/components";
-import { canActivateImportType } from "@bitwarden/importer-ui";
+import {
+  DefaultImportMetadataService,
+  DefaultImportUpgradeMetadataService,
+  ImportMetadataServiceAbstraction,
+  ImportUpgradeMetadataServiceAbstraction,
+} from "@bitwarden/importer-core";
+import {
+  canActivateImportType,
+  ImportUpgradeProviders,
+  ImporterProviders,
+  SYSTEM_SERVICE_PROVIDER,
+} from "@bitwarden/importer-ui";
 import { LockComponent, RemovePasswordComponent } from "@bitwarden/key-management-ui";
+import { DefaultSendFormConfigService, SendFormModule } from "@bitwarden/send-ui";
+import { safeProvider } from "@bitwarden/ui-common";
+import { CipherFormConfigService, DefaultCipherFormConfigService } from "@bitwarden/vault";
 import { premiumInterestRedirectGuard } from "@bitwarden/web-vault/app/vault/guards/premium-interest-redirect/premium-interest-redirect.guard";
 
+import {
+  AcceptEmergencyPage,
+  AcceptFamilySponsorshipPage,
+  AcceptOrgDirectInvitePage,
+  AcceptOrgOpenInvitePage,
+} from "../react/auth/accept-invites";
+import { AuthenticationTimeoutPage } from "../react/auth/authentication-timeout";
+import { ChangePasswordPage } from "../react/auth/change-password";
+import { ConfirmKeyConnectorDomainPage } from "../react/auth/confirm-key-connector-domain";
+import { LockPage } from "../react/auth/lock";
+import { LoginPage, LoginSecondaryPage } from "../react/auth/login";
+import { LoginDecryptionOptionsPage } from "../react/auth/login-decryption-options";
+import {
+  AdminApprovalRequestedPage,
+  LoginWithDevicePage,
+} from "../react/auth/login-via-auth-request";
+import { LoginWithPasskeyPage } from "../react/auth/login-with-passkey";
+import { NewDeviceVerificationPage } from "../react/auth/new-device-verification";
+import { RecoverTwoFactorPage } from "../react/auth/recover-two-factor";
+import { RegistrationFinishPage } from "../react/auth/registration-finish";
+import {
+  InviteLinkInvalidPage,
+  PasswordHintPage,
+  RecoverDeletePage,
+  SignupLinkExpiredPage,
+  VerifyEmailTokenPage,
+  VerifyRecoverDeleteOrgPage,
+  VerifyRecoverDeletePage,
+} from "../react/auth/registration-info-pages";
+import {
+  RegistrationStartPage,
+  RegistrationStartSecondaryPage,
+} from "../react/auth/registration-start";
+import { RemovePasswordPage } from "../react/auth/remove-password";
+import { SetInitialPasswordPage } from "../react/auth/set-initial-password";
+import { SsoPage } from "../react/auth/sso";
+import { SsoLoginFailedPage } from "../react/auth/sso-login-failed";
+import { TwoFactorAuthPage } from "../react/auth/two-factor-auth";
+import { CompleteTrialInitiationPage } from "../react/billing/complete-trial-initiation";
+import { AddPlanPage, CreateOrganizationPage } from "../react/billing/create-organization";
+import { BridgeCheckPage } from "../react/bridge-check-page";
+import {
+  ImportControlsPage,
+  ImportSourcePage,
+  LegacyImportPage,
+} from "../react/importer/import-pages";
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report route.
+import { BreachReportPage } from "../react/reports/breach-report";
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report route.
+import { PasskeyReportPage } from "../react/reports/passkey-report";
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report routes.
+import {
+  ExposedPasswordsReportPage,
+  InactiveTwoFactorReportPage,
+  ReusedPasswordsReportPage,
+  UnsecuredWebsitesReportPage,
+  WeakPasswordsReportPage,
+} from "../react/reports/personal-cipher-reports";
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report route providers.
+import { personalReportProviders } from "../react/reports/report-providers";
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report route.
+import { PersonalReportsHomePage } from "../react/reports/reports-home";
+import { AccountPage } from "../react/settings/account";
+import { DataRecoveryPage } from "../react/settings/data-recovery";
+import { EmergencyAccessPage, EmergencyAccessViewPage } from "../react/settings/emergency-access";
+import { SponsoredFamiliesPage } from "../react/settings/sponsored-families";
+import {
+  AppearancePage,
+  BrowserExtensionPromptInstallPage,
+  BrowserExtensionPromptPage,
+  DomainRulesPage,
+  PremiumCheckoutSuccessPage,
+  SetupExtensionPage,
+  SmLandingPage,
+} from "../react/static-pages/static-pages";
+import { ExportPage } from "../react/tools/export-page";
+import { SendAccessExplainerPage, SendAccessPage } from "../react/tools/send-access";
+import { GeneratorPage, SendsPage } from "../react/tools/tools-pages";
 import { flagEnabled, Flags } from "../utils/flags";
 
 import { VerifyRecoverDeleteOrgComponent } from "./admin-console/organizations/manage/verify-recover-delete-org.component";
@@ -68,6 +164,8 @@ import { sponsoredFamiliesTitleResolver } from "./admin-console/organizations/sp
 import { addPlanRedirectGuard } from "./admin-console/settings/add-plan-redirect.guard";
 import { CreateOrganizationComponent } from "./admin-console/settings/create-organization.component";
 import { AuthWebRoute, AuthWebRouteSegment } from "./auth/constants/auth-web-route.constant";
+import { AcceptEmergencyComponent } from "./auth/emergency-access/accept/accept-emergency.component";
+import { EmergencyAccessModule } from "./auth/emergency-access/emergency-access.module";
 import { deepLinkGuard } from "./auth/guards/deep-link/deep-link.guard";
 import { AcceptOrgDirectInviteComponent } from "./auth/organization-invite/accept-org-direct-invite.component";
 import { AcceptOrgOpenInviteComponent } from "./auth/organization-invite/accept-org-open-invite.component";
@@ -81,6 +179,7 @@ import { SecurityRoutingModule } from "./auth/settings/security/security-routing
 import { SsoLoginFailedComponent } from "./auth/sso/sso-login-failed.component";
 import { VerifyEmailTokenComponent } from "./auth/verify-email-token.component";
 import { VerifyRecoverDeleteComponent } from "./auth/verify-recover-delete.component";
+import { hasPremiumGuard } from "./billing/guards/has-premium.guard";
 import { PremiumCheckoutSuccessComponent } from "./billing/individual/premium-checkout/premium-checkout-success.component";
 import { SponsoredFamiliesComponent } from "./billing/settings/sponsored-families.component";
 import { CompleteTrialInitiationComponent } from "./billing/trial-initiation/complete-trial-initiation/complete-trial-initiation.component";
@@ -99,8 +198,10 @@ import { DomainRulesComponent } from "./settings/domain-rules.component";
 import { CredentialGeneratorComponent } from "./tools/credential-generator/credential-generator.component";
 import { unsavedSendEditsGuard } from "./tools/guards/unsaved-send-edits.guard";
 import { ImportShellWebComponent } from "./tools/import/import-shell-web.component";
+import { ImportWebComponent } from "./tools/import/import-web.component";
 import { AccessComponent, SendAccessExplainerComponent } from "./tools/send/send-access";
 import { SendComponent } from "./tools/send/send.component";
+import { ExportWebComponent } from "./tools/vault-export/export-web.component";
 import { BrowserExtensionPromptInstallComponent } from "./vault/components/browser-extension-prompt/browser-extension-prompt-install.component";
 import { BrowserExtensionPromptComponent } from "./vault/components/browser-extension-prompt/browser-extension-prompt.component";
 import { SetupExtensionComponent } from "./vault/components/setup-extension/setup-extension.component";
@@ -121,6 +222,8 @@ const routes: Routes = [
     redirectTo: AuthRoute.SignUp,
     pathMatch: "full",
   },
+  // Dev-only check for the Angular → React bridge (.migration/units/u02-bridge.md).
+  ...reactRoute({ path: "react-bridge-check", reactId: "bridge-check", react: BridgeCheckPage }),
   {
     path: "",
     component: FrontendLayoutComponent,
@@ -132,29 +235,40 @@ const routes: Routes = [
         children: [], // Children lets us have an empty component.
         canActivate: [redirectGuard()], // Redirects either to vault, login, or lock page.
       },
-      { path: "verify-email", component: VerifyEmailTokenComponent },
-      {
+      ...reactRoute({
+        path: "verify-email",
+        reactId: "verify-email",
+        react: VerifyEmailTokenPage,
+        angular: VerifyEmailTokenComponent,
+      }),
+      ...reactRoute({
         path: AuthWebRoute.AcceptOrgDirectInvite,
+        reactId: "accept-org-direct",
+        react: AcceptOrgDirectInvitePage,
+        angular: AcceptOrgDirectInviteComponent,
         canActivate: [deepLinkGuard()],
-        component: AcceptOrgDirectInviteComponent,
         data: { titleId: "joinOrganization", doNotSaveUrl: false } satisfies RouteDataProperties,
-      },
-      {
+      }),
+      ...reactRoute({
         path: "accept-families-for-enterprise",
-        component: AcceptFamilySponsorshipComponent,
+        reactId: "accept-families",
+        react: AcceptFamilySponsorshipPage,
+        angular: AcceptFamilySponsorshipComponent,
         canActivate: [deepLinkGuard()],
         data: {
           titleId: "acceptFamilySponsorship",
           doNotSaveUrl: false,
         } satisfies RouteDataProperties,
-      },
+      }),
       { path: "recover", pathMatch: "full", redirectTo: AuthWebRoute.RecoverTwoFactor },
-      {
+      ...reactRoute({
         path: "verify-recover-delete-org",
-        component: VerifyRecoverDeleteOrgComponent,
+        reactId: "verify-recover-delete-org",
+        react: VerifyRecoverDeleteOrgPage,
+        angular: VerifyRecoverDeleteOrgComponent,
         canActivate: [unauthGuardFn()],
         data: { titleId: "deleteOrganization" },
-      },
+      }),
     ],
   },
   {
@@ -175,7 +289,12 @@ const routes: Routes = [
           },
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          { path: "", component: LoginViaWebAuthnComponent },
+          ...reactRoute({
+            path: "",
+            reactId: "login-with-passkey",
+            react: LoginWithPasskeyPage,
+            angular: LoginViaWebAuthnComponent,
+          }),
           {
             path: "",
             component: EnvironmentSelectorComponent,
@@ -194,18 +313,22 @@ const routes: Routes = [
           titleId: "createAccount",
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: RegistrationStartComponent,
-          },
-          {
+            reactId: "signup",
+            react: RegistrationStartPage,
+            angular: RegistrationStartComponent,
+          }),
+          ...reactRoute({
             path: "",
-            component: RegistrationStartSecondaryComponent,
+            reactId: "signup",
+            react: RegistrationStartSecondaryPage,
+            angular: RegistrationStartSecondaryComponent,
             outlet: "secondary",
             data: {
               loginRoute: "/login",
             } satisfies RegistrationStartSecondaryComponentData,
-          },
+          }),
         ],
       },
       {
@@ -216,39 +339,47 @@ const routes: Routes = [
           titleId: "setAStrongPassword",
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: RegistrationFinishComponent,
-          },
+            reactId: "finish-signup",
+            react: RegistrationFinishPage,
+            angular: RegistrationFinishComponent,
+          }),
         ],
       },
-      {
+      ...reactRoute({
         // Open organization invite link landing. The component handles both
         // authenticated and unauthenticated users so no unauthGuardFn here.
         // `deepLinkGuard` persists the URL so SSO + JIT flows can replay it after auth.
         path: "join/:organizationId/:inviteLinkCode",
+        reactId: "accept-org-open",
+        react: AcceptOrgOpenInvitePage,
+        angular: AcceptOrgOpenInviteComponent,
         canActivate: [deepLinkGuard()],
-        component: AcceptOrgOpenInviteComponent,
         data: { titleId: "joinOrganization", doNotSaveUrl: false } satisfies RouteDataProperties,
-      },
-      {
+      }),
+      ...reactRoute({
         // Consolidated error view for the pre-auth open org invite link domain check
         // when the server returns 404. Reached via `router.navigate` from
         // `LoginComponent` / `RegistrationStartComponent`; component reads
         // `orgName` + `returnTo` query params to configure the anon-layout title
         // and the CTA.
         path: "organization-invite-link-invalid",
+        reactId: "invite-link-invalid",
+        react: InviteLinkInvalidPage,
+        angular: OpenOrgInviteLinkInvalidComponent,
         canActivate: [unauthGuardFn()],
-        component: OpenOrgInviteLinkInvalidComponent,
-      },
-      {
+      }),
+      ...reactRoute({
         // Terminal page for SSO-login failure states. Variant is selected via
         // a `kind` query param; chrome + body-copy mapping lives in
         // `getSsoLoginFailedUi`.
         path: "sso-login-failed",
+        reactId: "sso-login-failed",
+        react: SsoLoginFailedPage,
+        angular: SsoLoginFailedComponent,
         canActivate: [unauthGuardFn()],
-        component: SsoLoginFailedComponent,
-      },
+      }),
       {
         path: AuthRoute.Login,
         canActivate: [unauthGuardFn()],
@@ -259,15 +390,19 @@ const routes: Routes = [
           pageIcon: VaultIcon,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: LoginComponent,
-          },
-          {
+            reactId: "login",
+            react: LoginPage,
+            angular: LoginComponent,
+          }),
+          ...reactRoute({
             path: "",
-            component: LoginSecondaryContentComponent,
+            reactId: "login",
+            react: LoginSecondaryPage,
+            angular: LoginSecondaryContentComponent,
             outlet: "secondary",
-          },
+          }),
           {
             path: "",
             component: EnvironmentSelectorComponent,
@@ -288,7 +423,18 @@ const routes: Routes = [
           titleId: "loginInitiated",
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          { path: "", component: LoginViaAuthRequestComponent },
+          ...reactRoute({
+            path: "",
+            reactId: "login-with-device",
+            react: LoginWithDevicePage,
+            angular: LoginViaAuthRequestComponent,
+            reactComponentProviders: [
+              {
+                provide: LoginViaAuthRequestCacheService,
+                useClass: LoginViaAuthRequestCacheService,
+              },
+            ],
+          }),
           {
             path: "",
             component: EnvironmentSelectorComponent,
@@ -308,7 +454,20 @@ const routes: Routes = [
           },
           titleId: "adminApprovalRequested",
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [{ path: "", component: LoginViaAuthRequestComponent }],
+        children: [
+          ...reactRoute({
+            path: "",
+            reactId: "admin-approval-requested",
+            react: AdminApprovalRequestedPage,
+            angular: LoginViaAuthRequestComponent,
+            reactComponentProviders: [
+              {
+                provide: LoginViaAuthRequestCacheService,
+                useClass: LoginViaAuthRequestCacheService,
+              },
+            ],
+          }),
+        ],
       },
       {
         path: AuthRoute.PasswordHint,
@@ -324,7 +483,12 @@ const routes: Routes = [
           state: "hint",
         },
         children: [
-          { path: "", component: PasswordHintComponent },
+          ...reactRoute({
+            path: "",
+            reactId: "password-hint",
+            react: PasswordHintPage,
+            angular: PasswordHintComponent,
+          }),
           {
             path: "",
             component: EnvironmentSelectorComponent,
@@ -338,7 +502,14 @@ const routes: Routes = [
         data: {
           pageIcon: DevicesIcon,
         },
-        children: [{ path: "", component: LoginDecryptionOptionsComponent }],
+        children: [
+          ...reactRoute({
+            path: "",
+            reactId: "login-initiated",
+            react: LoginDecryptionOptionsPage,
+            angular: LoginDecryptionOptionsComponent,
+          }),
+        ],
       },
       {
         path: "send/:sendId/:key",
@@ -350,26 +521,32 @@ const routes: Routes = [
           pageIcon: ActiveSendIcon,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: AccessComponent,
-          },
-          {
+            reactId: "send-access",
+            react: SendAccessPage,
+            angular: AccessComponent,
+          }),
+          ...reactRoute({
             path: "",
             outlet: "secondary",
-            component: SendAccessExplainerComponent,
-          },
+            reactId: "send-access",
+            react: SendAccessExplainerPage,
+            angular: SendAccessExplainerComponent,
+          }),
         ],
       },
-      {
+      ...reactRoute({
         path: AuthRoute.SetInitialPassword,
+        reactId: "set-initial-password",
+        react: SetInitialPasswordPage,
+        angular: SetInitialPasswordComponent,
         canActivate: [authGuard],
-        component: SetInitialPasswordComponent,
         data: {
           maxWidth: "lg",
           pageIcon: LockIcon,
         } satisfies AnonLayoutWrapperData,
-      },
+      }),
       {
         path: AuthWebRoute.SignUpLinkExpired,
         canActivate: [unauthGuardFn()],
@@ -380,13 +557,15 @@ const routes: Routes = [
           },
         } satisfies AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: RegistrationLinkExpiredComponent,
+            reactId: "signup-link-expired",
+            react: SignupLinkExpiredPage,
+            angular: RegistrationLinkExpiredComponent,
             data: {
               loginRoute: `/${AuthRoute.Login}`,
             } satisfies RegistrationStartSecondaryComponentData,
-          },
+          }),
         ],
       },
       {
@@ -403,10 +582,12 @@ const routes: Routes = [
           pageIcon: SsoKeyIcon,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: SsoComponent,
-          },
+            reactId: "sso",
+            react: SsoPage,
+            angular: SsoComponent,
+          }),
           {
             path: "",
             component: EnvironmentSelectorComponent,
@@ -414,10 +595,25 @@ const routes: Routes = [
           },
         ],
       },
-      {
+      ...reactRoute({
         path: AuthRoute.TwoFactor,
-        component: TwoFactorAuthComponent,
+        reactId: "2fa",
+        react: TwoFactorAuthPage,
+        angular: TwoFactorAuthComponent,
+        // `TwoFactorAuthComponent` provides its cache; the email child provides its own. Both are
+        // keyed view caches, so one route-scoped instance of each matches the Angular state.
+        reactComponentProviders: [
+          {
+            provide: TwoFactorAuthComponentCacheService,
+            useClass: TwoFactorAuthComponentCacheService,
+          },
+          {
+            provide: TwoFactorAuthEmailComponentCacheService,
+            useClass: TwoFactorAuthEmailComponentCacheService,
+          },
+        ],
         canActivate: [unauthGuardFn(), TwoFactorAuthGuard],
+        // Unchanged from Angular: the page has no outlets, so these children never render.
         children: [
           {
             path: "",
@@ -436,15 +632,17 @@ const routes: Routes = [
           // `TwoFactorAuthComponent` manually sets its icon based on the 2fa type
           pageIcon: null,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-      },
+      }),
       {
         path: "lock",
         canActivate: [lockGuard()],
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: LockComponent,
-          },
+            reactId: "lock",
+            react: LockPage,
+            angular: LockComponent,
+          }),
         ],
         data: {
           pageTitle: {
@@ -458,10 +656,12 @@ const routes: Routes = [
         path: AuthRoute.AuthenticationTimeout,
         canActivate: [unauthGuardFn()],
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: AuthenticationTimeoutComponent,
-          },
+            reactId: "authentication-timeout",
+            react: AuthenticationTimeoutPage,
+            angular: AuthenticationTimeoutComponent,
+          }),
           {
             path: "",
             component: EnvironmentSelectorComponent,
@@ -480,10 +680,12 @@ const routes: Routes = [
         path: AuthWebRoute.RecoverTwoFactor,
         canActivate: [unauthGuardFn()],
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: RecoverTwoFactorComponent,
-          },
+            reactId: "recover-2fa",
+            react: RecoverTwoFactorPage,
+            angular: RecoverTwoFactorComponent,
+          }),
           {
             path: "",
             component: EnvironmentSelectorComponent,
@@ -502,10 +704,12 @@ const routes: Routes = [
         path: AuthRoute.NewDeviceVerification,
         canActivate: [unauthGuardFn(), activeAuthGuard()],
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: NewDeviceVerificationComponent,
-          },
+            reactId: "new-device-verification",
+            react: NewDeviceVerificationPage,
+            angular: NewDeviceVerificationComponent,
+          }),
         ],
         data: {
           pageIcon: EmailCodeSentIcon,
@@ -529,13 +733,13 @@ const routes: Routes = [
           pageIcon: VaultIcon,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            loadComponent: () =>
-              import("./auth/emergency-access/accept/accept-emergency.component").then(
-                (mod) => mod.AcceptEmergencyComponent,
-              ),
-          },
+            reactId: "accept-emergency",
+            react: AcceptEmergencyPage,
+            angular: AcceptEmergencyComponent,
+            reactProviders: [importProvidersFrom(EmergencyAccessModule)],
+          }),
         ],
       },
       {
@@ -549,10 +753,12 @@ const routes: Routes = [
           pageIcon: AccountWarning,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: RecoverDeleteComponent,
-          },
+            reactId: "recover-delete",
+            react: RecoverDeletePage,
+            angular: RecoverDeleteComponent,
+          }),
           {
             path: "",
             component: EnvironmentSelectorComponent,
@@ -571,15 +777,19 @@ const routes: Routes = [
           pageIcon: AccountWarning,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: VerifyRecoverDeleteComponent,
-          },
+            reactId: "verify-recover-delete",
+            react: VerifyRecoverDeletePage,
+            angular: VerifyRecoverDeleteComponent,
+          }),
         ],
       },
-      {
+      ...reactRoute({
         path: "remove-password",
-        component: RemovePasswordComponent,
+        reactId: "remove-password",
+        react: RemovePasswordPage,
+        angular: RemovePasswordComponent,
         canActivate: [authGuard],
         data: {
           pageTitle: {
@@ -588,10 +798,12 @@ const routes: Routes = [
           titleId: "verifyYourOrganization",
           pageIcon: LockIcon,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-      },
-      {
+      }),
+      ...reactRoute({
         path: "confirm-key-connector-domain",
-        component: ConfirmKeyConnectorDomainComponent,
+        reactId: "confirm-key-connector-domain",
+        react: ConfirmKeyConnectorDomainPage,
+        angular: ConfirmKeyConnectorDomainComponent,
         canActivate: [],
         data: {
           pageTitle: {
@@ -600,11 +812,13 @@ const routes: Routes = [
           titleId: "verifyYourOrganization",
           pageIcon: DomainIcon,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-      },
-      {
+      }),
+      ...reactRoute({
         path: "trial-initiation",
+        reactId: "trial-initiation",
+        react: CompleteTrialInitiationPage,
+        angular: CompleteTrialInitiationComponent,
         canActivate: [unauthGuardFn()],
-        component: CompleteTrialInitiationComponent,
         resolve: {
           pageTitle: freeTrialTextResolver,
         },
@@ -612,11 +826,13 @@ const routes: Routes = [
           maxWidth: "3xl",
           pageIcon: BusinessWelcome,
         } satisfies AnonLayoutWrapperData,
-      },
-      {
+      }),
+      ...reactRoute({
         path: "secrets-manager-trial-initiation",
+        reactId: "trial-initiation",
+        react: CompleteTrialInitiationPage,
+        angular: CompleteTrialInitiationComponent,
         canActivate: [unauthGuardFn()],
-        component: CompleteTrialInitiationComponent,
         resolve: {
           pageTitle: freeTrialTextResolver,
         },
@@ -624,22 +840,26 @@ const routes: Routes = [
           maxWidth: "3xl",
           pageIcon: BusinessWelcome,
         } satisfies AnonLayoutWrapperData,
-      },
+      }),
       {
         path: "browser-extension-prompt",
         data: {
           pageIcon: BrowserExtensionIcon,
         } satisfies AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: BrowserExtensionPromptComponent,
-          },
-          {
+            reactId: "browser-extension-prompt",
+            react: BrowserExtensionPromptPage,
+            angular: BrowserExtensionPromptComponent,
+          }),
+          ...reactRoute({
             path: "",
-            component: BrowserExtensionPromptInstallComponent,
             outlet: "secondary",
-          },
+            reactId: "browser-extension-prompt",
+            react: BrowserExtensionPromptInstallPage,
+            angular: BrowserExtensionPromptInstallComponent,
+          }),
         ],
       },
       {
@@ -650,16 +870,25 @@ const routes: Routes = [
           doNotSaveUrl: true,
           maxWidth: "lg",
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [{ path: "", component: PremiumCheckoutSuccessComponent }],
+        children: [
+          ...reactRoute({
+            path: "",
+            reactId: "premium-checkout-success",
+            react: PremiumCheckoutSuccessPage,
+            angular: PremiumCheckoutSuccessComponent,
+          }),
+        ],
       },
-      {
+      ...reactRoute({
         path: AuthRoute.ChangePassword,
-        component: ChangePasswordComponent,
+        reactId: "change-password",
+        react: ChangePasswordPage,
+        angular: ChangePasswordComponent,
         canActivate: [authGuard],
         data: {
           pageIcon: LockIcon,
         } satisfies AnonLayoutWrapperData,
-      },
+      }),
       {
         path: "setup-extension",
         data: {
@@ -668,10 +897,12 @@ const routes: Routes = [
           maxWidth: "4xl",
         } satisfies AnonLayoutWrapperData,
         children: [
-          {
+          ...reactRoute({
             path: "",
-            component: SetupExtensionComponent,
-          },
+            reactId: "setup-extension",
+            react: SetupExtensionPage,
+            angular: SetupExtensionComponent,
+          }),
         ],
       },
     ],
@@ -686,9 +917,11 @@ const routes: Routes = [
         canActivate: [premiumInterestRedirectGuard, setupExtensionRedirectGuard],
         loadChildren: () => VaultModule,
       },
-      {
+      ...reactRoute({
         path: "sends",
-        component: SendComponent,
+        reactId: "sends",
+        react: SendsPage,
+        angular: SendComponent,
         data: { titleId: "send" } satisfies RouteDataProperties,
         canActivate: [
           organizationPolicyGuard((userId, policyService, configService) =>
@@ -710,62 +943,79 @@ const routes: Routes = [
           ),
         ],
         canDeactivate: [unsavedSendEditsGuard],
-      },
+        providers: [DefaultSendFormConfigService],
+        // SendComponent gets SendFormService from `imports: [SendFormModule]`.
+        reactProviders: [importProvidersFrom(SendFormModule)],
+      }),
       {
         path: "folders",
         component: MyFoldersComponent,
         canActivate: [canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault")],
         data: { titleId: "myFolders" } satisfies RouteDataProperties,
       },
-      {
+      ...reactRoute({
         path: "sm-landing",
-        component: SMLandingComponent,
+        reactId: "sm-landing",
+        react: SmLandingPage,
+        angular: SMLandingComponent,
         data: { titleId: "moreProductsFromBitwarden" },
-      },
+      }),
       {
         path: "request-sm-access",
         component: RequestSMAccessComponent,
         data: { titleId: "requestAccessToSecretsManager" },
       },
-      {
+      ...reactRoute({
         path: "create-organization",
-        component: CreateOrganizationComponent,
+        reactId: "create-organization",
+        react: CreateOrganizationPage,
+        angular: CreateOrganizationComponent,
         canActivate: [addPlanRedirectGuard],
         data: { titleId: "newOrganization" } satisfies RouteDataProperties,
-      },
+      }),
       {
         path: "settings",
         children: [
           { path: "", pathMatch: "full", redirectTo: AuthWebRouteSegment.Account },
-          {
+          ...reactRoute({
             path: AuthWebRouteSegment.Account,
-            component: AccountComponent,
+            reactId: "account",
+            react: AccountPage,
+            angular: AccountComponent,
             data: { titleId: "myAccount" } satisfies RouteDataProperties,
-          },
-          {
+          }),
+          ...reactRoute({
             path: "appearance",
-            component: AppearanceComponent,
+            reactId: "appearance",
+            react: AppearancePage,
+            angular: AppearanceComponent,
             data: { titleId: "appearance" } satisfies RouteDataProperties,
-          },
+          }),
           {
             path: "security",
             loadChildren: () => SecurityRoutingModule,
           },
-          {
+          ...reactRoute({
             path: "data-recovery",
-            component: DataRecoveryComponent,
+            reactId: "data-recovery",
+            react: DataRecoveryPage,
+            angular: DataRecoveryComponent,
             data: { titleId: "troubleshooting" } satisfies RouteDataProperties,
-          },
-          {
+          }),
+          ...reactRoute({
             path: "domain-rules",
-            component: DomainRulesComponent,
+            reactId: "domain-rules",
+            react: DomainRulesPage,
+            angular: DomainRulesComponent,
             data: { titleId: "domainRules" } satisfies RouteDataProperties,
-          },
-          {
+          }),
+          ...reactRoute({
             path: "add-plan",
-            component: CreateOrganizationComponent,
+            reactId: "create-organization",
+            react: AddPlanPage,
+            angular: CreateOrganizationComponent,
             data: { titleId: "addPlan" } satisfies RouteDataProperties,
-          },
+          }),
           {
             path: "subscription",
             loadChildren: () =>
@@ -776,36 +1026,49 @@ const routes: Routes = [
           {
             path: AuthWebRouteSegment.EmergencyAccess,
             children: [
-              {
+              ...reactRoute({
                 path: "",
-                component: EmergencyAccessComponent,
+                reactId: "emergency-access",
+                react: EmergencyAccessPage,
+                angular: EmergencyAccessComponent,
                 canActivate: [organizationPolicyGuard(canAccessEmergencyAccess)],
                 data: { titleId: "emergencyAccess" } satisfies RouteDataProperties,
-              },
-              {
+              }),
+              ...reactRoute({
                 path: ":id",
-                component: EmergencyAccessViewComponent,
+                reactId: "emergency-access",
+                react: EmergencyAccessViewPage,
+                angular: EmergencyAccessViewComponent,
+                // The Angular component's own provider, for `app-cipher-view` in the view dialog.
+                reactComponentProviders: [
+                  {
+                    provide: CipherFormConfigService,
+                    useClass: DefaultCipherFormConfigService,
+                    deps: [],
+                  },
+                ],
                 canActivate: [organizationPolicyGuard(canAccessEmergencyAccess)],
                 data: { titleId: "emergencyAccess" } satisfies RouteDataProperties,
-              },
+              }),
             ],
           },
-          {
+          ...reactRoute({
             path: "sponsored-families",
-            component: SponsoredFamiliesComponent,
+            reactId: "sponsored-families",
+            react: SponsoredFamiliesPage,
+            angular: SponsoredFamiliesComponent,
             data: { titleId: "sponsoredFamilies" } satisfies RouteDataProperties,
-          },
-          {
+          }),
+          ...reactRoute({
             path: "export",
-            loadComponent: () =>
-              import("./tools/vault-export/export-web.component").then(
-                (mod) => mod.ExportWebComponent,
-              ),
+            reactId: "vault-export",
+            react: ExportPage,
+            angular: ExportWebComponent,
             canActivate: [canAccessFeature(FeatureFlag.VFO1Foundation)],
             data: {
               titleId: "exportNoun",
             } satisfies RouteDataProperties,
-          },
+          }),
         ],
       },
       {
@@ -813,70 +1076,175 @@ const routes: Routes = [
         canActivate: [authGuard],
         children: [
           { path: "", pathMatch: "full", redirectTo: "generator" },
-          {
+          ...(isReactRouteEnabled("import")
+            ? [
+                ...reactRoute({
+                  path: "import/:importType",
+                  reactId: "import",
+                  react: ImportControlsPage,
+                  canMatch: [
+                    () =>
+                      inject(ConfigService)
+                        .getFeatureFlag$(FeatureFlag.ImportUpgrade)
+                        .pipe(map((flagValue) => flagValue === true)),
+                  ],
+                  canActivate: [canActivateImportType("/tools/import")],
+                  reactProviders: [
+                    ...ImportUpgradeProviders,
+                    safeProvider({
+                      provide: ImportUpgradeMetadataServiceAbstraction,
+                      useClass: DefaultImportUpgradeMetadataService,
+                      deps: [SYSTEM_SERVICE_PROVIDER],
+                    }),
+                  ],
+                  data: { titleId: "importNoun" } satisfies RouteDataProperties,
+                }),
+                ...reactRoute({
+                  path: "import",
+                  reactId: "import",
+                  react: ImportSourcePage,
+                  canMatch: [
+                    () =>
+                      inject(ConfigService)
+                        .getFeatureFlag$(FeatureFlag.ImportUpgrade)
+                        .pipe(map((flagValue) => flagValue === true)),
+                  ],
+                  data: { titleId: "importNoun" } satisfies RouteDataProperties,
+                }),
+              ]
+            : [
+                {
+                  path: "import",
+                  canMatch: [
+                    () =>
+                      inject(ConfigService)
+                        .getFeatureFlag$(FeatureFlag.ImportUpgrade)
+                        .pipe(map((flagValue) => flagValue === true)),
+                  ],
+                  component: ImportShellWebComponent,
+                  data: { titleId: "importNoun" } satisfies RouteDataProperties,
+                  children: [
+                    {
+                      path: "",
+                      pathMatch: "full" as const,
+                      loadComponent: () =>
+                        import("./tools/import/import-source-select-web.component").then(
+                          (mod) => mod.ImportSourceSelectWebComponent,
+                        ),
+                      data: { titleId: "importNoun" } satisfies RouteDataProperties,
+                    },
+                    {
+                      path: ":importType",
+                      canActivate: [canActivateImportType("/tools/import")],
+                      loadComponent: () =>
+                        import("./tools/import/import-controls-web.component").then(
+                          (mod) => mod.ImportControlsWebComponent,
+                        ),
+                      data: { titleId: "importNoun" } satisfies RouteDataProperties,
+                    },
+                  ],
+                },
+              ]),
+          ...reactRoute({
             path: "import",
-            canMatch: [
-              () =>
-                inject(ConfigService)
-                  .getFeatureFlag$(FeatureFlag.ImportUpgrade)
-                  .pipe(map((flagValue) => flagValue === true)),
+            reactId: "import",
+            react: LegacyImportPage,
+            angular: ImportWebComponent,
+            reactProviders: [
+              ...ImporterProviders,
+              safeProvider({
+                provide: ImportMetadataServiceAbstraction,
+                useClass: DefaultImportMetadataService,
+                deps: [SYSTEM_SERVICE_PROVIDER],
+              }),
             ],
-            component: ImportShellWebComponent,
-            data: {
-              titleId: "importNoun",
-            } satisfies RouteDataProperties,
-            children: [
-              {
-                path: "",
-                pathMatch: "full",
-                // Lazy load vendor icon set
-                loadComponent: () =>
-                  import("./tools/import/import-source-select-web.component").then(
-                    (mod) => mod.ImportSourceSelectWebComponent,
-                  ),
-                data: {
-                  titleId: "importNoun",
-                } satisfies RouteDataProperties,
-              },
-              {
-                path: ":importType",
-                canActivate: [canActivateImportType("/tools/import")],
-                loadComponent: () =>
-                  import("./tools/import/import-controls-web.component").then(
-                    (mod) => mod.ImportControlsWebComponent,
-                  ),
-                data: {
-                  titleId: "importNoun",
-                } satisfies RouteDataProperties,
-              },
-            ],
-          },
-          {
-            path: "import",
-            loadComponent: () =>
-              import("./tools/import/import-web.component").then((mod) => mod.ImportWebComponent),
-            data: {
-              titleId: "importNoun",
-            } satisfies RouteDataProperties,
-          },
-          {
+            data: { titleId: "importNoun" } satisfies RouteDataProperties,
+          }),
+          ...reactRoute({
             path: "export",
-            loadComponent: () =>
-              import("./tools/vault-export/export-web.component").then(
-                (mod) => mod.ExportWebComponent,
-              ),
+            reactId: "vault-export",
+            react: ExportPage,
+            angular: ExportWebComponent,
             canActivate: [vfo1ConditionalRedirect],
             data: {
               titleId: "exportNoun",
             } satisfies RouteDataProperties,
-          },
-          {
+          }),
+          ...reactRoute({
             path: "generator",
-            component: CredentialGeneratorComponent,
+            reactId: "generator",
+            react: GeneratorPage,
+            angular: CredentialGeneratorComponent,
             data: { titleId: "generator" } satisfies RouteDataProperties,
-          },
+          }),
         ],
       },
+      ...reactRoute({
+        path: "reports/breach-report",
+        reactId: "reports",
+        reactProviders: personalReportProviders,
+        react: BreachReportPage,
+        data: { titleId: "dataBreachReport" } satisfies RouteDataProperties,
+      }),
+      ...reactRoute({
+        path: "reports/reused-passwords-report",
+        reactId: "reports",
+        reactProviders: personalReportProviders,
+        react: ReusedPasswordsReportPage,
+        canActivate: [hasPremiumGuard()],
+        data: { titleId: "reusedPasswordsReport" } satisfies RouteDataProperties,
+      }),
+      ...reactRoute({
+        path: "reports/weak-passwords-report",
+        reactId: "reports",
+        reactProviders: personalReportProviders,
+        react: WeakPasswordsReportPage,
+        canActivate: [hasPremiumGuard()],
+        data: { titleId: "weakPasswordsReport" } satisfies RouteDataProperties,
+      }),
+      ...reactRoute({
+        path: "reports/exposed-passwords-report",
+        reactId: "reports",
+        reactProviders: personalReportProviders,
+        react: ExposedPasswordsReportPage,
+        canActivate: [hasPremiumGuard()],
+        data: { titleId: "exposedPasswordsReport" } satisfies RouteDataProperties,
+      }),
+      ...reactRoute({
+        path: "reports/unsecured-websites-report",
+        reactId: "reports",
+        reactProviders: personalReportProviders,
+        react: UnsecuredWebsitesReportPage,
+        canActivate: [hasPremiumGuard()],
+        data: { titleId: "unsecuredWebsitesReport" } satisfies RouteDataProperties,
+      }),
+      ...reactRoute({
+        path: "reports/inactive-two-factor-report",
+        reactId: "reports",
+        reactProviders: personalReportProviders,
+        react: InactiveTwoFactorReportPage,
+        canActivate: [hasPremiumGuard()],
+        data: { titleId: "inactive2faReport" } satisfies RouteDataProperties,
+      }),
+      ...reactRoute({
+        path: "reports/passkey-report",
+        reactId: "reports",
+        reactProviders: personalReportProviders,
+        react: PasskeyReportPage,
+        canActivate: [
+          hasPremiumGuard(),
+          canAccessFeature(FeatureFlag.PasskeyLoginReport, true, "/reports", false),
+        ],
+        data: { titleId: "passkeyLoginReport" } satisfies RouteDataProperties,
+      }),
+      ...reactRoute({
+        path: "reports",
+        pathMatch: "full",
+        reactId: "reports",
+        reactProviders: personalReportProviders,
+        react: PersonalReportsHomePage,
+        data: { titleId: "reports" } satisfies RouteDataProperties,
+      }),
       {
         path: "reports",
         loadChildren: () => ReportsModule,

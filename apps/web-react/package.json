@@ -1,0 +1,7 @@
+{
+  "name": "@bitwarden/web-react",
+  "version": "0.0.1",
+  "description": "React shell for the Bitwarden web vault (Angular → React migration end state)",
+  "private": true,
+  "license": "GPL-3.0"
+}

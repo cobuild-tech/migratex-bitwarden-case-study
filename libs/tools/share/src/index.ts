@@ -6,3 +6,4 @@ export { ShareButtonComponent } from "./components/share-button/share-button.com
 export { ShareLinkMenuItemDirective } from "./components/share-link-menu-item/share-link-menu-item.directive";
 export { SHARE_ITEM_PRESENTER, ShareItemPresenter } from "./tokens/share-item-presenter.token";
 export { SHARE_PASSWORD_REPROMPT } from "./tokens/share-password-reprompt.token";
+export { ShareItemService } from "./services/share-item.service";

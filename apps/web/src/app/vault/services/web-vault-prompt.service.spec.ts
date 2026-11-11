@@ -2,6 +2,7 @@ import { signal } from "@angular/core";
 import { fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { BehaviorSubject, of } from "rxjs";
 
+import { ReactDialogBridge } from "@bitwarden/angular/react-bridge";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -285,6 +286,51 @@ describe("WebVaultPromptService", () => {
 
       dialogClosedSubject.next(null);
     }));
+
+    describe("with the organization-policies React flag on", () => {
+      const originalEnv = { ENV: process.env.ENV, DEV_FLAGS: process.env.DEV_FLAGS };
+
+      beforeEach(() => {
+        process.env.ENV = "development";
+        process.env.DEV_FLAGS = JSON.stringify({ reactRoutes: ["organization-policies"] });
+      });
+
+      afterEach(() => {
+        process.env.ENV = originalEnv.ENV;
+        process.env.DEV_FLAGS = originalEnv.DEV_FLAGS;
+      });
+
+      it("opens the React auto-confirm modal instead of the Angular one", fakeAsync(() => {
+        configurationAutoConfirm$.mockReturnValueOnce(
+          of({ showSetupDialog: true, enabled: false, showBrowserNotification: false }),
+        );
+        policies$.mockReturnValueOnce(of([]));
+        organizations$.mockReturnValueOnce(
+          of([{ id: mockOrganizationId, canEnableAutoConfirmPolicy: true } as Organization]),
+        );
+        const angularSpy = jest.spyOn(MultiStepPolicyEditModalComponent, "open");
+        const reactSpy = jest
+          .spyOn(ReactDialogBridge.prototype, "open")
+          .mockReturnValue({ closed: of(undefined) } as never);
+
+        void service.conditionallyPromptUser();
+        tick();
+
+        expect(angularSpy).not.toHaveBeenCalled();
+        expect(reactSpy).toHaveBeenCalledTimes(1);
+        const data = reactSpy.mock.calls[0][1]!.data as {
+          policy: AutoConfirmPolicy;
+          modal: boolean;
+          editor: unknown;
+        };
+        expect(data.policy).toBeInstanceOf(AutoConfirmPolicy);
+        expect(data.policy.firstTimeDialog).toBe(true);
+        expect(data.modal).toBe(true);
+        expect(data.editor).toBeDefined();
+        reactSpy.mockRestore();
+        angularSpy.mockRestore();
+      }));
+    });
 
     it("does not show dialog when policy is already enabled", fakeAsync(() => {
       configurationAutoConfirm$.mockReturnValueOnce(

@@ -4,7 +4,13 @@
     "allowSyntheticDefaultImports": true,
     "moduleResolution": "bundler"
   },
-  "exclude": ["../src/test.setup.ts", "../apps/**/*.spec.ts", "../libs/**/*.spec.ts"],
+  "exclude": [
+    "../src/test.setup.ts",
+    "../apps/**/*.spec.ts",
+    "../libs/**/*.spec.ts",
+    "../libs/**/*.spec.tsx",
+    "../libs/react-components/**"
+  ],
   "files": [
     "./preview.tsx",
     "../libs/components/src/main.ts",

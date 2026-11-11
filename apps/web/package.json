@@ -28,6 +28,7 @@
     "dist:bit:selfhost": "npm run build:bit:selfhost:prod",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:watch:all": "jest --watchAll"
+    "test:watch:all": "jest --watchAll",
+    "test:smoke": "node ../../node_modules/@playwright/test/cli.js test -c smoke/playwright.config.ts"
   }
 }

@@ -2,6 +2,7 @@ import { inject, NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 
 import { authGuard } from "@bitwarden/angular/auth/guards";
+import { reactRoute } from "@bitwarden/angular/react-bridge";
 import {
   canAccessOrgAdmin,
   canAccessAccessRulesTab,
@@ -14,6 +15,7 @@ import {
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 
+import { GroupsPage } from "../../../react/admin-console/groups";
 import { deepLinkGuard } from "../../auth/guards/deep-link/deep-link.guard";
 import { PAM_ORG_ADMIN_ROUTE } from "../../pam/pam-org-admin-route.token";
 
@@ -50,14 +52,16 @@ const routes: Routes = [
         path: "members",
         loadChildren: () => import("./members").then((m) => m.membersRoutes),
       },
-      {
-        component: GroupsComponent,
+      ...reactRoute({
         path: "groups",
+        reactId: "organization-groups",
+        react: GroupsPage,
+        angular: GroupsComponent,
         canActivate: [organizationPermissionsGuard(canAccessGroupsTab)],
         data: {
           titleId: "groups",
         },
-      },
+      }),
       {
         path: "reporting",
         loadChildren: () =>

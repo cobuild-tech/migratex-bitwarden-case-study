@@ -1,0 +1,11 @@
+{
+  "name": "@bitwarden/react-components",
+  "version": "0.0.1",
+  "description": "React port of the Bitwarden component library (CL)",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "GPL-3.0",
+  "author": "ui-foundation"
+}

@@ -1,11 +1,28 @@
 import { Routes } from "@angular/router";
 
 import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
+import { reactRoute } from "@bitwarden/angular/react-bridge";
 import { canAccessReportingTab } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { EventsComponent } from "@bitwarden/web-vault/app/dirt/event-logs";
 
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report routes.
+import {
+  OrganizationExposedPasswordsReportPage,
+  OrganizationInactiveTwoFactorReportPage,
+  OrganizationReusedPasswordsReportPage,
+  OrganizationUnsecuredWebsitesReportPage,
+  OrganizationWeakPasswordsReportPage,
+} from "../../../../react/reports/organization-cipher-reports";
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report route.
+import { OrganizationEventsPage } from "../../../../react/reports/organization-events";
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report route.
+import { OrganizationPasskeyReportPage } from "../../../../react/reports/passkey-report";
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report route providers.
+import { organizationReportProviders } from "../../../../react/reports/report-providers";
+// eslint-disable-next-line no-restricted-imports -- Unit 15 React report route.
+import { OrganizationReportsHomePage } from "../../../../react/reports/reports-home";
 // eslint-disable-next-line no-restricted-imports
 import { ExposedPasswordsReportComponent } from "../../../dirt/reports/pages/organizations/exposed-passwords-report.component";
 // eslint-disable-next-line no-restricted-imports
@@ -35,6 +52,67 @@ export const organizationReportingRoutes: Routes = [
         canActivate: [organizationRedirectGuard(getReportRoute)],
         children: [], // This is required to make the auto redirect work,
       },
+      ...reactRoute({
+        path: "reports/exposed-passwords-report",
+        reactId: "reports",
+        reactComponentProviders: organizationReportProviders,
+        react: OrganizationExposedPasswordsReportPage,
+        canActivate: [organizationPermissionsGuard(), isPaidOrgGuard()],
+        data: { titleId: "exposedPasswordsReport" },
+      }),
+      ...reactRoute({
+        path: "reports/inactive-two-factor-report",
+        reactId: "reports",
+        reactComponentProviders: organizationReportProviders,
+        react: OrganizationInactiveTwoFactorReportPage,
+        canActivate: [organizationPermissionsGuard(), isPaidOrgGuard()],
+        data: { titleId: "inactive2faReport" },
+      }),
+      ...reactRoute({
+        path: "reports/reused-passwords-report",
+        reactId: "reports",
+        reactComponentProviders: organizationReportProviders,
+        react: OrganizationReusedPasswordsReportPage,
+        canActivate: [organizationPermissionsGuard(), isPaidOrgGuard()],
+        data: { titleId: "reusedPasswordsReport" },
+      }),
+      ...reactRoute({
+        path: "reports/unsecured-websites-report",
+        reactId: "reports",
+        reactComponentProviders: organizationReportProviders,
+        react: OrganizationUnsecuredWebsitesReportPage,
+        canActivate: [organizationPermissionsGuard(), isPaidOrgGuard()],
+        data: { titleId: "unsecuredWebsitesReport" },
+      }),
+      ...reactRoute({
+        path: "reports/weak-passwords-report",
+        reactId: "reports",
+        reactComponentProviders: organizationReportProviders,
+        react: OrganizationWeakPasswordsReportPage,
+        canActivate: [organizationPermissionsGuard(), isPaidOrgGuard()],
+        data: { titleId: "weakPasswordsReport" },
+      }),
+      ...reactRoute({
+        path: "reports/passkey-report",
+        reactId: "reports",
+        reactComponentProviders: organizationReportProviders,
+        react: OrganizationPasskeyReportPage,
+        canActivate: [
+          organizationPermissionsGuard(),
+          isPaidOrgGuard(),
+          canAccessFeature(FeatureFlag.PasskeyLoginReport, true, "../reports", false),
+        ],
+        data: { titleId: "passkeyLoginReport" },
+      }),
+      ...reactRoute({
+        path: "reports",
+        pathMatch: "full",
+        reactId: "reports",
+        reactComponentProviders: organizationReportProviders,
+        react: OrganizationReportsHomePage,
+        canActivate: [organizationPermissionsGuard()],
+        data: { titleId: "reports" },
+      }),
       {
         path: "reports",
         component: ReportsHomeComponent,
@@ -96,6 +174,13 @@ export const organizationReportingRoutes: Routes = [
           },
         ],
       },
+      ...reactRoute({
+        path: "events",
+        reactId: "reports",
+        react: OrganizationEventsPage,
+        canActivate: [organizationPermissionsGuard((org) => org.canAccessEventLogs || org.isOwner)],
+        data: { titleId: "eventLogs" },
+      }),
       {
         path: "events",
         component: EventsComponent,

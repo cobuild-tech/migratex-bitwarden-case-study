@@ -23,6 +23,7 @@ export * from "./login-decryption-options/default-login-decryption-options.servi
 
 // login via auth request
 export * from "./login-via-auth-request/login-via-auth-request.component";
+export * from "../common/services/auth-request/default-login-via-auth-request-cache.service";
 
 // password callout
 export * from "./password-callout/password-callout.component";

@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "source": "angular",
+  "flavor": "angular-signals",
+  "scope": "apps/web + bitwarden_license/bit-web (phase 1)",
+  "strategy": "vertical-slice",
+  "secondary_strategies": [
+    "branch-by-abstraction"
+  ],
+  "phase": "execute",
+  "plan_approved": true,
+  "next_unit": "u25-bit-leaves",
+  "units": [
+    {
+      "id": "u01-scaffold",
+      "title": "Scaffold react-core, react-components, apps/web-react; React/RTL/Storybook deps; TSX builds in apps/web",
+      "status": "done",
+      "depends_on": [],
+      "blocked_reason": null
+    },
+    {
+      "id": "u02-bridge",
+      "title": "ReactRouteHost, reactRoute() flag, AngularInjectorLocator, hooks, navigation adapter",
+      "status": "done",
+      "depends_on": [
+        "u01-scaffold"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u03-characterization-e2e",
+      "title": "Playwright smoke tests per web route group (Angular baseline)",
+      "status": "done",
+      "depends_on": [
+        "u01-scaffold"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u04-cl-primitives",
+      "title": "CL primitives: typography, icon, badge, avatar, spinner, callout, banner, card, section, item...",
+      "status": "done",
+      "depends_on": [
+        "u01-scaffold"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u05-cl-actions",
+      "title": "CL actions: button, icon-button, link, async-actions, copy-click, chips, callout, banner (moved from u04)",
+      "status": "done",
+      "depends_on": [
+        "u04-cl-primitives"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u06-cl-forms",
+      "title": "CL forms: form-field, input, checkbox, radio, switch, search, toggle-group, form-control, file-upload (react-hook-form)",
+      "status": "done",
+      "depends_on": [
+        "u05-cl-actions"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u07-cl-select",
+      "title": "CL select and multi-select (react-select)",
+      "status": "done",
+      "depends_on": [
+        "u06-cl-forms"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u08-cl-overlays",
+      "title": "CL overlays: tooltip, popover/spotlight, menu, toast, badge tooltip (moved from u04)",
+      "status": "done",
+      "depends_on": [
+        "u05-cl-actions"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u09-cl-dialog",
+      "title": "CL dialog, simple-dialog, drawer, openDialog/DialogRef, close-on-lock, dialog bridge",
+      "status": "done",
+      "depends_on": [
+        "u08-cl-overlays",
+        "u02-bridge"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u10-cl-layout-nav",
+      "title": "CL tabs, breadcrumbs, stepper, accordion, side-nav, layout, anon/landing layout, header",
+      "status": "done",
+      "depends_on": [
+        "u08-cl-overlays"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u11-cl-table",
+      "title": "CL table v1/v2, virtual scroll, paginator, column prefs, filter-menu, bulk-actions-bar",
+      "status": "done",
+      "depends_on": [
+        "u06-cl-forms",
+        "u08-cl-overlays"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u12-static-pages",
+      "title": "404, appearance, domain-rules, sm-landing, extension prompts, checkout success",
+      "status": "done",
+      "depends_on": [
+        "u02-bridge",
+        "u10-cl-layout-nav"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u13-tools-generator-send",
+      "title": "Generator, sends, send access, export",
+      "status": "done",
+      "depends_on": [
+        "u09-cl-dialog",
+        "u11-cl-table"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u14-importer",
+      "title": "Importer flows",
+      "status": "done",
+      "depends_on": [
+        "u13-tools-generator-send"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u15-reports",
+      "title": "Web reports and event logs",
+      "status": "done",
+      "depends_on": [
+        "u11-cl-table"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u16-personal-settings",
+      "title": "Account, security, emergency access, sponsored families, key-management settings",
+      "status": "done",
+      "depends_on": [
+        "u09-cl-dialog"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u17-individual-billing",
+      "title": "Individual subscription, add-plan, pricing, subscription libs",
+      "status": "done",
+      "depends_on": [
+        "u09-cl-dialog"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u18-auth-registration",
+      "title": "Signup, finish, hint, recover, verify-email, invites",
+      "status": "done",
+      "depends_on": [
+        "u10-cl-layout-nav",
+        "u06-cl-forms"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u19-auth-login",
+      "title": "Login, login-with-device, passkey, sso, 2fa, new-device verification",
+      "status": "done",
+      "depends_on": [
+        "u18-auth-registration"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u20-lock-and-keys",
+      "title": "Lock, set/change password, key connector, TDE decryption options",
+      "status": "done",
+      "depends_on": [
+        "u19-auth-login"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u21-org-billing",
+      "title": "Org billing, trial initiation, organization-plans, change-plan",
+      "status": "done",
+      "depends_on": [
+        "u17-individual-billing"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u22-admin-groups-policies-settings",
+      "title": "Groups, policies (React registry), org settings",
+      "status": "done",
+      "depends_on": [
+        "u11-cl-table",
+        "u09-cl-dialog"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u23-admin-members",
+      "title": "Members page and dialogs",
+      "status": "done",
+      "depends_on": [
+        "u22-admin-groups-policies-settings"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u24-org-vault-collections",
+      "title": "Collections vault and collection dialogs",
+      "status": "in-progress",
+      "depends_on": [
+        "u23-admin-members",
+        "u29-vault-item-ui"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u25-bit-leaves",
+      "title": "Domain verification, sso, scim, device approvals, member-access, integrations, PAM",
+      "status": "pending",
+      "depends_on": [
+        "u22-admin-groups-policies-settings"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u26-bit-secrets-manager",
+      "title": "Secrets Manager #/sm tree",
+      "status": "pending",
+      "depends_on": [
+        "u11-cl-table",
+        "u09-cl-dialog"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u27-bit-providers",
+      "title": "Providers setup, clients, members, events, billing",
+      "status": "pending",
+      "depends_on": [
+        "u21-org-billing",
+        "u23-admin-members"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u28-bit-access-intelligence",
+      "title": "Access intelligence",
+      "status": "pending",
+      "depends_on": [
+        "u25-bit-leaves"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u29-vault-item-ui",
+      "title": "libs/vault React port: cipher-view, cipher-form, vault dialogs",
+      "status": "in_progress",
+      "depends_on": [
+        "u13-tools-generator-send",
+        "u11-cl-table"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u30-individual-vault",
+      "title": "#/vault page, vault filters, #/folders",
+      "status": "pending",
+      "depends_on": [
+        "u29-vault-item-ui"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u31-shell-flip",
+      "title": "React layouts + hash router owns URLs; guards to loaders; bootstrap(); createWebServices(); web-react becomes build",
+      "status": "pending",
+      "depends_on": [
+        "u01-scaffold",
+        "u02-bridge",
+        "u03-characterization-e2e",
+        "u04-cl-primitives",
+        "u05-cl-actions",
+        "u06-cl-forms",
+        "u07-cl-select",
+        "u08-cl-overlays",
+        "u09-cl-dialog",
+        "u10-cl-layout-nav",
+        "u11-cl-table",
+        "u12-static-pages",
+        "u13-tools-generator-send",
+        "u14-importer",
+        "u15-reports",
+        "u16-personal-settings",
+        "u17-individual-billing",
+        "u18-auth-registration",
+        "u19-auth-login",
+        "u20-lock-and-keys",
+        "u21-org-billing",
+        "u22-admin-groups-policies-settings",
+        "u23-admin-members",
+        "u24-org-vault-collections",
+        "u25-bit-leaves",
+        "u26-bit-secrets-manager",
+        "u27-bit-providers",
+        "u28-bit-access-intelligence",
+        "u29-vault-item-ui",
+        "u30-individual-vault"
+      ],
+      "blocked_reason": null
+    },
+    {
+      "id": "u32-cutover",
+      "title": "Remove Angular from web/bit-web build; remove bridge; docs",
+      "status": "pending",
+      "depends_on": [
+        "u31-shell-flip"
+      ],
+      "blocked_reason": null
+    }
+  ],
+  "updated": "2026-11-07"
+}

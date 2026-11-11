@@ -1,0 +1,53 @@
+{
+  "name": "react-components",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/react-components/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/react-components",
+        "main": "libs/react-components/src/index.ts",
+        "tsConfig": "libs/react-components/tsconfig.lib.json",
+        "assets": ["libs/react-components/*.md"],
+        "rootDir": "libs/react-components/src"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/react-components/**/*.ts", "libs/react-components/**/*.tsx"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/react-components/jest.config.js"
+      }
+    },
+    "build-storybook": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/storybook-react"],
+      "options": {
+        "command": "storybook build -c libs/react-components/.storybook -o dist/storybook-react"
+      }
+    },
+    "capture-angular-dom": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node libs/react-components/scripts/capture-angular-dom.mjs"
+      }
+    },
+    "visual-diff": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node libs/react-components/scripts/visual-diff.mjs"
+      }
+    }
+  }
+}
