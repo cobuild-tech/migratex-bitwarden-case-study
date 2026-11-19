@@ -77,6 +77,165 @@ export type ProductSwitcherItem = {
   };
 };
 
+export type ProductSwitcherInput = {
+  orgs: Organization[];
+  providers: Provider[];
+  userHasSingleOrgPolicy: boolean;
+  vfo1Enabled: boolean;
+  /** The `organizationId` route param, if the active route has one. */
+  organizationIdParam: string | null | undefined;
+  /** The router URL as Angular reports it ("/sm/<id>/..."), used for the active product. */
+  url: string;
+  platformUtilsService: PlatformUtilsService;
+  i18nService: I18nService;
+};
+
+/**
+ * Builds the product switcher's sections. Pure so the Angular service and the React Router-backed
+ * one share one implementation.
+ */
+export function buildProductSwitcherProducts({
+  orgs,
+  providers,
+  userHasSingleOrgPolicy,
+  vfo1Enabled,
+  organizationIdParam,
+  url,
+  platformUtilsService,
+  i18nService,
+}: ProductSwitcherInput): { bento: ProductSwitcherItem[]; other: ProductSwitcherItem[] } {
+  // Sort orgs by name to match the order within the sidebar
+  orgs.sort((a, b) => a.name.localeCompare(b.name));
+
+  let routeOrg = orgs.find((o) => o.id === organizationIdParam);
+
+  let organizationIdViaPath: string | null = null;
+
+  if (["/sm/", "/organizations/"].some((path) => url.includes(path))) {
+    // Grab the organization ID from the URL
+    organizationIdViaPath = url.split("/")[2] ?? null;
+  }
+
+  // When the user is already viewing an organization within an application use it as the active route org
+  if (organizationIdViaPath && !routeOrg) {
+    routeOrg = orgs.find((o) => o.id === organizationIdViaPath);
+  }
+
+  // If the active route org doesn't have access to SM, find the first org that does.
+  const smOrg =
+    routeOrg?.canAccessSecretsManager && routeOrg?.enabled == true
+      ? routeOrg
+      : orgs.find((o) => o.canAccessSecretsManager && o.enabled == true);
+
+  // If the active route org doesn't have access to AC, find the first org that does.
+  const acOrg =
+    routeOrg != null && canAccessOrgAdmin(routeOrg)
+      ? routeOrg
+      : orgs.find((o) => canAccessOrgAdmin(o));
+
+  const providerPortalName =
+    providers[0]?.providerType === ProviderType.BusinessUnit
+      ? "Business Unit Portal"
+      : "Provider Portal";
+
+  const orgsMarketingRoute = platformUtilsService.isSelfHost()
+    ? {
+        route: "https://bitwarden.com/products/business/",
+        external: true,
+      }
+    : {
+        route: "/create-organization",
+        external: false,
+      };
+
+  // Check if SM ads should be disabled for any organization
+  // SM ads are disabled if the user is a regular User (not Admin or Owner)
+  // in an organization that has useDisableSMAdsForUsers enabled
+  const shouldDisableSMAds = orgs.some(
+    (org) => org.useDisableSMAdsForUsers === true && org.type === OrganizationUserType.User,
+  );
+
+  const products = {
+    pm: {
+      name: "Password Manager",
+      icon: "bwi-lock",
+      appRoute: "/vault",
+      marketingRoute: {
+        route: "https://bitwarden.com/products/personal/",
+        external: true,
+      },
+      isActive:
+        !url.includes("/sm/") && !url.includes("/organizations/") && !url.includes("/providers/"),
+    },
+    sm: {
+      name: "Secrets Manager",
+      icon: "bwi-cli",
+      appRoute: ["/sm", smOrg?.id],
+      marketingRoute: {
+        route: "/sm-landing",
+        external: false,
+      },
+      isActive: url.includes("/sm/"),
+      otherProductOverrides: {
+        name: vfo1Enabled ? i18nService.t("getSecretsManager") : undefined,
+        supportingText: i18nService.t("secureYourInfrastructure"),
+      },
+    },
+    ac: {
+      name: "Admin Console",
+      icon: vfo1Enabled ? "bwi-admin-console" : "bwi-business",
+      appRoute: ["/organizations", acOrg?.id],
+      marketingRoute: {
+        route: "https://bitwarden.com/products/business/",
+        external: true,
+      },
+      isActive: url.includes("/organizations/"),
+    },
+    provider: {
+      name: providerPortalName,
+      icon: "bwi-provider",
+      appRoute: ["/providers", providers[0]?.id],
+      isActive: url.includes("/providers/"),
+    },
+    orgs: {
+      name: "Organizations",
+      icon: "bwi-business",
+      marketingRoute: orgsMarketingRoute,
+      otherProductOverrides: {
+        name: "Share your passwords",
+        supportingText: i18nService.t("protectYourFamilyOrBusiness"),
+      },
+    },
+  } satisfies Record<string, ProductSwitcherItem>;
+
+  const bento: ProductSwitcherItem[] = [products.pm];
+  const other: ProductSwitcherItem[] = [];
+
+  if (smOrg) {
+    bento.push(products.sm);
+  } else if (!shouldDisableSMAds) {
+    // Only show SM in "other" section if ads are not disabled
+    other.push(products.sm);
+  }
+
+  if (acOrg) {
+    bento.push(products.ac);
+  } else if (!userHasSingleOrgPolicy && !vfo1Enabled) {
+    // Offered only while VFO1 is off — flag-on, "Add plan" in Settings
+    // replaces the Organizations entry point.
+    other.push(products.orgs);
+  }
+
+  if (providers.length > 0) {
+    bento.push(products.provider);
+  }
+
+  return {
+    bento,
+    other,
+  };
+}
+
 @Injectable({
   providedIn: "root",
 })
@@ -169,140 +328,17 @@ export class ProductSwitcherService {
         boolean,
         ParamMap,
         void,
-      ]) => {
-        // Sort orgs by name to match the order within the sidebar
-        orgs.sort((a, b) => a.name.localeCompare(b.name));
-
-        let routeOrg = orgs.find((o) => o.id === paramMap.get("organizationId"));
-
-        let organizationIdViaPath: string | null = null;
-
-        if (["/sm/", "/organizations/"].some((path) => this.router.url.includes(path))) {
-          // Grab the organization ID from the URL
-          organizationIdViaPath = this.router.url.split("/")[2] ?? null;
-        }
-
-        // When the user is already viewing an organization within an application use it as the active route org
-        if (organizationIdViaPath && !routeOrg) {
-          routeOrg = orgs.find((o) => o.id === organizationIdViaPath);
-        }
-
-        // If the active route org doesn't have access to SM, find the first org that does.
-        const smOrg =
-          routeOrg?.canAccessSecretsManager && routeOrg?.enabled == true
-            ? routeOrg
-            : orgs.find((o) => o.canAccessSecretsManager && o.enabled == true);
-
-        // If the active route org doesn't have access to AC, find the first org that does.
-        const acOrg =
-          routeOrg != null && canAccessOrgAdmin(routeOrg)
-            ? routeOrg
-            : orgs.find((o) => canAccessOrgAdmin(o));
-
-        const providerPortalName =
-          providers[0]?.providerType === ProviderType.BusinessUnit
-            ? "Business Unit Portal"
-            : "Provider Portal";
-
-        const orgsMarketingRoute = this.platformUtilsService.isSelfHost()
-          ? {
-              route: "https://bitwarden.com/products/business/",
-              external: true,
-            }
-          : {
-              route: "/create-organization",
-              external: false,
-            };
-
-        // Check if SM ads should be disabled for any organization
-        // SM ads are disabled if the user is a regular User (not Admin or Owner)
-        // in an organization that has useDisableSMAdsForUsers enabled
-        const shouldDisableSMAds = orgs.some(
-          (org) => org.useDisableSMAdsForUsers === true && org.type === OrganizationUserType.User,
-        );
-
-        const products = {
-          pm: {
-            name: "Password Manager",
-            icon: "bwi-lock",
-            appRoute: "/vault",
-            marketingRoute: {
-              route: "https://bitwarden.com/products/personal/",
-              external: true,
-            },
-            isActive:
-              !this.router.url.includes("/sm/") &&
-              !this.router.url.includes("/organizations/") &&
-              !this.router.url.includes("/providers/"),
-          },
-          sm: {
-            name: "Secrets Manager",
-            icon: "bwi-cli",
-            appRoute: ["/sm", smOrg?.id],
-            marketingRoute: {
-              route: "/sm-landing",
-              external: false,
-            },
-            isActive: this.router.url.includes("/sm/"),
-            otherProductOverrides: {
-              name: vfo1Enabled ? this.i18nService.t("getSecretsManager") : undefined,
-              supportingText: this.i18nService.t("secureYourInfrastructure"),
-            },
-          },
-          ac: {
-            name: "Admin Console",
-            icon: vfo1Enabled ? "bwi-admin-console" : "bwi-business",
-            appRoute: ["/organizations", acOrg?.id],
-            marketingRoute: {
-              route: "https://bitwarden.com/products/business/",
-              external: true,
-            },
-            isActive: this.router.url.includes("/organizations/"),
-          },
-          provider: {
-            name: providerPortalName,
-            icon: "bwi-provider",
-            appRoute: ["/providers", providers[0]?.id],
-            isActive: this.router.url.includes("/providers/"),
-          },
-          orgs: {
-            name: "Organizations",
-            icon: "bwi-business",
-            marketingRoute: orgsMarketingRoute,
-            otherProductOverrides: {
-              name: "Share your passwords",
-              supportingText: this.i18nService.t("protectYourFamilyOrBusiness"),
-            },
-          },
-        } satisfies Record<string, ProductSwitcherItem>;
-
-        const bento: ProductSwitcherItem[] = [products.pm];
-        const other: ProductSwitcherItem[] = [];
-
-        if (smOrg) {
-          bento.push(products.sm);
-        } else if (!shouldDisableSMAds) {
-          // Only show SM in "other" section if ads are not disabled
-          other.push(products.sm);
-        }
-
-        if (acOrg) {
-          bento.push(products.ac);
-        } else if (!userHasSingleOrgPolicy && !vfo1Enabled) {
-          // Offered only while VFO1 is off — flag-on, "Add plan" in Settings
-          // replaces the Organizations entry point.
-          other.push(products.orgs);
-        }
-
-        if (providers.length > 0) {
-          bento.push(products.provider);
-        }
-
-        return {
-          bento,
-          other,
-        };
-      },
+      ]) =>
+        buildProductSwitcherProducts({
+          orgs,
+          providers,
+          userHasSingleOrgPolicy,
+          vfo1Enabled,
+          organizationIdParam: paramMap.get("organizationId"),
+          url: this.router.url,
+          platformUtilsService: this.platformUtilsService,
+          i18nService: this.i18nService,
+        }),
     ),
   );
 

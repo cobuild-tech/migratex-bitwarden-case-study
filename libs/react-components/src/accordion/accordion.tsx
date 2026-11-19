@@ -110,7 +110,7 @@ export function Accordion({
     [group, id, onOpenChange, open],
   );
   useEffect(() => {
-    if (requestedOpen && group?.active == null) group.open(id);
+    if (group && requestedOpen && group.active == null) group.open(id);
   }, [group, id, requestedOpen]);
   const setOpen = (next: boolean) => {
     if (disabled) return;

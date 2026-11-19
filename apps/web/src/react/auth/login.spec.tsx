@@ -129,9 +129,7 @@ function renderWithServices(
   return render(
     <StrictMode>
       <ServicesProvider locator={locator}>
-        <NavigationProvider
-          navigation={{ navigate, params$: of({}), queryParams$: of(query) }}
-        >
+        <NavigationProvider navigation={{ navigate, params$: of({}), queryParams$: of(query) }}>
           {page}
         </NavigationProvider>
       </ServicesProvider>
@@ -182,9 +180,7 @@ describe("unit 19 login route", () => {
       mpEntryLayoutOverride: override,
     });
     renderWithServices(<LoginPage />, { query: { email: "query@example.com" } });
-    await waitFor(() =>
-      expect(layout.setAnonLayoutWrapperData).toHaveBeenCalledWith(override),
-    );
+    await waitFor(() => expect(layout.setAnonLayoutWrapperData).toHaveBeenCalledWith(override));
     expect(loginComponent.showBackButton).toHaveBeenCalledWith(true);
   });
 
@@ -202,10 +198,7 @@ describe("unit 19 login route", () => {
     renderWithServices(<LoginPage />);
     fireEvent.input(emailInput(), { target: { value: "valid@example.com" } });
     await waitFor(() =>
-      expect(loginEmail.setRememberedEmailChoice).toHaveBeenCalledWith(
-        "valid@example.com",
-        false,
-      ),
+      expect(loginEmail.setRememberedEmailChoice).toHaveBeenCalledWith("valid@example.com", false),
     );
     fireEvent.input(emailInput(), { target: { value: "invalid" } });
     await waitFor(() => expect(loginEmail.clearLoginEmail).toHaveBeenCalled());
@@ -243,7 +236,9 @@ describe("unit 19 login route", () => {
     );
     fireEvent.input(emailInput(), { target: { value: "person@example.com" } });
     fireEvent.click(screen.getByTestId("login-continue-button"));
-    await waitFor(() => expect(screen.getByText("openOrgInviteEmailDomainNotAllowed")).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText("openOrgInviteEmailDomainNotAllowed")).toBeTruthy(),
+    );
     expect(loginComponent.showBackButton).not.toHaveBeenCalledWith(true);
   });
 
@@ -267,9 +262,7 @@ describe("unit 19 login route", () => {
 
   it("locks password and passkey actions when cached policy requires SSO", async () => {
     renderWithServices(<LoginPage />, {
-      ssoRequired: [
-        { email: "person@example.com", webVaultUrl: "https://vault.example.com" },
-      ],
+      ssoRequired: [{ email: "person@example.com", webVaultUrl: "https://vault.example.com" }],
     });
     fireEvent.input(emailInput(), { target: { value: "PERSON@example.com" } });
     await waitFor(() =>
@@ -344,30 +337,34 @@ describe("unit 19 login route", () => {
   });
 
   it("redirects an SSO-required token result with its organization identifier", async () => {
-    loginStrategy.logIn.mockResolvedValue(
-      authResult({ ssoOrganizationIdentifier: "org-sso-id" }),
-    );
+    loginStrategy.logIn.mockResolvedValue(authResult({ ssoOrganizationIdentifier: "org-sso-id" }));
     renderWithServices(<LoginPage />);
     await goToPassword();
     fireEvent.input(passwordInput(), { target: { value: "correct horse battery staple" } });
     fireEvent.submit(screen.getByTestId("login-submit-button").closest("form")!);
     await waitFor(() =>
-      expect(
-        loginComponent.redirectToSsoLoginWithOrganizationSsoIdentifier,
-      ).toHaveBeenCalledWith("person@example.com", "org-sso-id"),
+      expect(loginComponent.redirectToSsoLoginWithOrganizationSsoIdentifier).toHaveBeenCalledWith(
+        "person@example.com",
+        "org-sso-id",
+      ),
     );
   });
 
   it("shows the host-specific inline error for incorrect credentials", async () => {
     loginStrategy.logIn.mockRejectedValue(
-      new ErrorResponse({ Message: "Username or password is incorrect" }, HttpStatusCode.BadRequest),
+      new ErrorResponse(
+        { Message: "Username or password is incorrect" },
+        HttpStatusCode.BadRequest,
+      ),
     );
     renderWithServices(<LoginPage />);
     await goToPassword();
     fireEvent.input(passwordInput(), { target: { value: "incorrect password" } });
     fireEvent.submit(screen.getByTestId("login-submit-button").closest("form")!);
     await waitFor(() =>
-      expect(screen.getByText("invalidMasterPasswordConfirmEmailAndHost:vault.example.com")).toBeTruthy(),
+      expect(
+        screen.getByText("invalidMasterPasswordConfirmEmailAndHost:vault.example.com"),
+      ).toBeTruthy(),
     );
     expect(validation.showError).not.toHaveBeenCalled();
 

@@ -3,7 +3,6 @@ import { firstValueFrom, map, switchMap } from "rxjs";
 
 import {
   OrganizationUserApiService,
-  OrganizationUserBulkResponse,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
@@ -12,7 +11,11 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { KeyService } from "@bitwarden/key-management";
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import {
+  EncryptService,
+  LegacyCompatKeyService,
+  SymmetricCryptoKey,
+} from "@bitwarden/legacy-crypto";
 import {
   Avatar,
   Button,
@@ -32,10 +35,24 @@ import { useI18n, useService } from "@bitwarden/react-core";
 import { BulkMember } from "./bulk-dialogs";
 import { memberName, resolveAvatarId } from "./member-helpers";
 
-export type BulkConfirmDialogData = {
-  organization: Organization;
-  users: BulkMember[];
+/**
+ * The abstract members of `BaseBulkConfirmComponent`. The organization dialog builds its own;
+ * the provider members page (u27) passes provider implementations so both share this view.
+ */
+export type BulkConfirmSource = {
+  isAccepted: (user: BulkMember) => boolean;
+  getPublicKeys: (
+    userIds: string[],
+  ) => Promise<{ data: { id: string; userId: string; key: string }[] }>;
+  getCryptoKey: () => Promise<SymmetricCryptoKey>;
+  postConfirmRequest: (
+    userIdsWithKeys: { id: string; key: string }[],
+  ) => Promise<{ data: { id: string; error: string }[] }>;
 };
+
+export type BulkConfirmDialogData =
+  | { organization: Organization; users: BulkMember[] }
+  | { source: BulkConfirmSource; users: BulkMember[] };
 
 function errorMessage(error: unknown): string {
   return (error as { message?: string } | null | undefined)?.message ?? String(error);
@@ -54,7 +71,8 @@ function MemberAvatar({ user }: { user: BulkMember }) {
 /** React port of `BulkConfirmDialogComponent` and `BaseBulkConfirmComponent`. */
 export function BulkConfirmDialog() {
   const { t } = useI18n();
-  const { organization, users } = useDialogData<BulkConfirmDialogData>();
+  const data = useDialogData<BulkConfirmDialogData>();
+  const { users } = data;
   const ref = useDialogRef();
   const accountService = useService(AccountService);
   const keyService = useService(KeyService);
@@ -63,13 +81,56 @@ export function BulkConfirmDialog() {
   const organizationUserApiService = useService(OrganizationUserApiService);
   const organizationUserService = useService(OrganizationUserService);
 
+  const organization = "organization" in data ? data.organization : undefined;
+  const providedSource = "source" in data ? data.source : undefined;
+  const source = useMemo<BulkConfirmSource>(() => {
+    if (providedSource != null) {
+      return providedSource;
+    }
+    const org = organization as Organization;
+    return {
+      isAccepted: (user) => user.status === OrganizationUserStatusType.Accepted,
+      getPublicKeys: async (userIds) => {
+        const userId = await firstValueFrom(accountService.activeAccount$.pipe(getUserId));
+        return await organizationUserApiService.postOrganizationUsersPublicKey(
+          org.id,
+          userIds,
+          userId,
+        );
+      },
+      getCryptoKey: () =>
+        firstValueFrom(
+          accountService.activeAccount$.pipe(
+            getUserId,
+            switchMap((userId) => keyService.orgKeys$(userId)),
+            map((orgKeys) => {
+              const key = orgKeys?.[org.id] ?? undefined;
+              if (key == null) {
+                throw new Error(`Organization key not found for org ${org.id}`);
+              }
+              return key;
+            }),
+          ),
+        ),
+      postConfirmRequest: async (userIdsWithKeys) =>
+        await firstValueFrom(organizationUserService.bulkConfirmUsers(org, userIdsWithKeys)),
+    };
+  }, [
+    accountService,
+    keyService,
+    organization,
+    organizationUserApiService,
+    organizationUserService,
+    providedSource,
+  ]);
+
   const filteredUsers = useMemo(
-    () => users.filter((user) => user.status === OrganizationUserStatusType.Accepted),
-    [users],
+    () => users.filter((user) => source.isAccepted(user)),
+    [source, users],
   );
   const excludedUsers = useMemo(
-    () => users.filter((user) => user.status !== OrganizationUserStatusType.Accepted),
-    [users],
+    () => users.filter((user) => !source.isAccepted(user)),
+    [source, users],
   );
   const [publicKeys, setPublicKeys] = useState(new Map<string, Uint8Array>());
   const [fingerprints, setFingerprints] = useState(new Map<string, string>());
@@ -86,12 +147,7 @@ export function BulkConfirmDialog() {
     let active = true;
     void (async () => {
       try {
-        const userId = await firstValueFrom(accountService.activeAccount$.pipe(getUserId));
-        const response = await organizationUserApiService.postOrganizationUsersPublicKey(
-          organization.id,
-          filteredUsers.map((user) => user.id),
-          userId,
-        );
+        const response = await source.getPublicKeys(filteredUsers.map((user) => user.id));
         const nextPublicKeys = new Map<string, Uint8Array>();
         const nextFingerprints = new Map<string, string>();
         for (const entry of response.data) {
@@ -120,30 +176,12 @@ export function BulkConfirmDialog() {
     return () => {
       active = false;
     };
-  }, [
-    accountService,
-    filteredUsers,
-    legacyCompatKeyService,
-    organization.id,
-    organizationUserApiService,
-  ]);
+  }, [filteredUsers, legacyCompatKeyService, source]);
 
   const submit = async () => {
     setLoading(true);
     try {
-      const organizationKey = await firstValueFrom(
-        accountService.activeAccount$.pipe(
-          getUserId,
-          switchMap((userId) => keyService.orgKeys$(userId)),
-          map((orgKeys) => {
-            const key = orgKeys?.[organization.id] ?? undefined;
-            if (key == null) {
-              throw new Error(`Organization key not found for org ${organization.id}`);
-            }
-            return key;
-          }),
-        ),
-      );
+      const organizationKey = await source.getCryptoKey();
       const userIdsWithKeys: { id: string; key: string }[] = [];
       for (const user of filteredUsers) {
         const publicKey = publicKeys.get(user.id);
@@ -160,12 +198,10 @@ export function BulkConfirmDialog() {
         userIdsWithKeys.push({ id: user.id, key: encryptedKey.encryptedString });
       }
 
-      const response = await firstValueFrom(
-        organizationUserService.bulkConfirmUsers(organization, userIdsWithKeys),
-      );
+      const response = await source.postConfirmRequest(userIdsWithKeys);
       setStatuses(
         new Map(
-          response.data.map((entry: OrganizationUserBulkResponse) => [
+          response.data.map((entry) => [
             entry.id,
             entry.error !== "" ? entry.error : t("bulkConfirmMessage"),
           ]),

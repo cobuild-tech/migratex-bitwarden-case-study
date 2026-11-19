@@ -1,3 +1,4 @@
+import { Router, UrlTree } from "@angular/router";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
@@ -232,6 +233,12 @@ describe("org VaultHeader (React)", () => {
     it("canDeleteCollection: false without collection", () => {
       expect(canDeleteCollection(undefined, makeOrg())).toBe(false);
     });
+    // A collectionId that is not in the tree gives null (ServiceUtils.getTreeNodeObjectFromList).
+    it("is false, not a crash, for a null collection (unknown collectionId)", () => {
+      expect(canEditCollection(null, makeOrg())).toBe(false);
+      expect(canDeleteCollection(null, makeOrg())).toBe(false);
+      expect(canViewCollectionInfo(null, makeOrg())).toBe(false);
+    });
     it("canDeleteCollection: true when org.canDeleteAnyCollection", () => {
       expect(canDeleteCollection(node(makeCollection("T")), makeOrg())).toBe(true);
     });
@@ -287,6 +294,7 @@ describe("org VaultHeader (React)", () => {
     let dialogs: MockProxy<AngularDialogService>;
     let collectionAdmin: MockProxy<CollectionAdminService>;
     let accounts: ReturnType<typeof mockAccountServiceWith>;
+    let router: MockProxy<Router>;
     let vfo1: boolean;
 
     beforeEach(() => {
@@ -295,6 +303,11 @@ describe("org VaultHeader (React)", () => {
       dialogs = mock<AngularDialogService>();
       collectionAdmin = mock<CollectionAdminService>();
       accounts = mockAccountServiceWith(userId);
+      router = mock<Router>();
+      router.createUrlTree.mockImplementation(
+        (_c, extras) => JSON.stringify(extras?.queryParams) as unknown as UrlTree,
+      );
+      router.serializeUrl.mockImplementation((tree) => `/vault?${tree as unknown as string}`);
     });
 
     const renderHeader = (props: Partial<VaultHeaderProps> = {}) => {
@@ -306,12 +319,38 @@ describe("org VaultHeader (React)", () => {
           [AngularDialogService, dialogs],
           [CollectionAdminService, collectionAdmin],
           [AccountService, accounts],
+          [Router, router],
         ],
       );
     };
 
     const openMenu = () =>
       fireEvent.click(document.querySelector('[aria-label="editCollection"]')!);
+
+    it("renders breadcrumbs as routerLink-style anchors with merged query params", () => {
+      const root = makeCollection("Root", { id: "root" as CollectionId });
+      const child = makeCollection("Child", { id: "child" as CollectionId });
+      renderHeader({
+        filter: { organizationId: orgId, collectionId: "child" as CollectionId },
+        collection: node(child, node(root)),
+      });
+      const links = [...document.querySelectorAll("bit-breadcrumbs a")].map((a) => [
+        a.textContent?.replace(/\s+/g, " ").trim(),
+        a.getAttribute("href"),
+      ]);
+      expect(links).toEqual([
+        [
+          "Acme Corp collections",
+          '#/vault?{"organizationId":"org-1","collectionId":null,"sharedFolderId":null}',
+        ],
+        ["Root", '#/vault?{"collectionId":"root","sharedFolderId":null}'],
+      ]);
+      expect(document.querySelector("bit-breadcrumbs button:not([aria-label])")).toBeNull();
+      expect(router.createUrlTree).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ queryParamsHandling: "merge" }),
+      );
+    });
 
     it("renders title, icon and the React New menu with the computed inputs", () => {
       renderHeader({ organization: makeOrg({ enabled: false }) });
@@ -344,25 +383,19 @@ describe("org VaultHeader (React)", () => {
       expect(onOpenAddItemDialog).toHaveBeenCalled();
     });
 
-    it("breadcrumbs navigate to the org root and to ancestors (VFO1 key)", () => {
+    it("breadcrumb links target the org root and ancestors (VFO1 key)", () => {
       vfo1 = true;
       const parent = node(makeCollection("Parent", { id: "p" as CollectionId }));
-      const { navigate } = renderHeader({
+      renderHeader({
         filter: { organizationId: orgId, collectionId: "c" as CollectionId },
         collection: node(makeCollection("Child", { id: "c" as CollectionId }), parent),
       });
-      fireEvent.click(screen.getByText("Parent"));
-      expect(navigate).toHaveBeenLastCalledWith([], {
-        relative: true,
-        queryParams: { sharedFolderId: "p", collectionId: null },
-        queryParamsHandling: "merge",
-      });
-      fireEvent.click(screen.getByText("Acme Corp"));
-      expect(navigate).toHaveBeenLastCalledWith([], {
-        relative: true,
-        queryParams: { organizationId: orgId, collectionId: null, sharedFolderId: null },
-        queryParamsHandling: "merge",
-      });
+      expect(screen.getByText("Parent").closest("a")?.getAttribute("href")).toBe(
+        '#/vault?{"sharedFolderId":"p","collectionId":null}',
+      );
+      expect(screen.getByText("Acme Corp").closest("a")?.getAttribute("href")).toBe(
+        '#/vault?{"organizationId":"org-1","collectionId":null,"sharedFolderId":null}',
+      );
     });
 
     it("collection menu emits edit (info/access) and delete for an editor", () => {

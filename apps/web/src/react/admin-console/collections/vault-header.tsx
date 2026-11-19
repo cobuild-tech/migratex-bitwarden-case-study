@@ -1,3 +1,4 @@
+import { Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
@@ -10,7 +11,6 @@ import { DialogService as AngularDialogService } from "@bitwarden/components";
 import {
   Breadcrumb,
   Breadcrumbs,
-  Icon,
   IconButton,
   Menu,
   MenuItem,
@@ -83,14 +83,12 @@ export function VaultHeader({
   const angularDialogs = useService(AngularDialogService);
   const accountService = useService(AccountService);
   const collectionAdminService = useService(CollectionAdminService);
+  const router = useService(Router);
 
   const canEdit = canEditCollection(collection, organization);
   const canDelete = canDeleteCollection(collection, organization);
   const canViewInfo = canViewCollectionInfo(collection, organization);
   const tv = (legacyKey: string, vfo1Key: string) => t(vfo1 ? vfo1Key : legacyKey);
-
-  const goTo = (queryParams: Record<string, string | null>) =>
-    void navigate([], { relative: true, queryParams, queryParamsHandling: "merge" });
 
   const handleAddCollection = async () => {
     if (await reachedFreeOrgCollectionLimit(organization, accountService, collectionAdminService)) {
@@ -111,16 +109,22 @@ export function VaultHeader({
   const edit = (tab: CollectionDialogTabType, readonly: boolean) =>
     onEditCollection?.({ tab, readonly });
 
+  // `<bit-breadcrumb [route]="[]" [queryParams] queryParamsHandling="merge">` renders a routerLink
+  // `<a href>`: a link (new tab, link role), not a button. Same merged URL as the routerLink.
+  const crumbHref = (queryParams: Record<string, string | null>): string =>
+    "#" +
+    router.serializeUrl(router.createUrlTree([], { queryParams, queryParamsHandling: "merge" }));
+
   const breadcrumbs = showBreadcrumbs(filter) ? (
     <Breadcrumbs showTrailingArrow>
-      <Breadcrumb key="org-root" onClick={() => goTo(orgRootQueryParams(organization.id))}>
+      <Breadcrumb key="org-root" href={crumbHref(orgRootQueryParams(organization.id))}>
         {organization.name} <span>{tv("collections", "sharedFolders").toLowerCase()}</span>
       </Breadcrumb>
       {breadcrumbCollections(collection).map((c) => (
         <Breadcrumb
           key={c.id}
           icon={collectionIcon(vfo1) as never}
-          onClick={() => goTo(collectionQueryParams(c.id, vfo1))}
+          href={crumbHref(collectionQueryParams(c.id, vfo1))}
         >
           {c.name}
         </Breadcrumb>
@@ -174,7 +178,11 @@ export function VaultHeader({
       )}
       {loading && (
         <small>
-          <Icon name="bwi-spinner" className="bwi-spin tw-text-muted" title={t("loading")} />
+          <i
+            className="bwi bwi-spinner bwi-spin tw-text-muted"
+            title={t("loading")}
+            aria-hidden="true"
+          ></i>
           <span className="tw-sr-only">{t("loading")}</span>
         </small>
       )}

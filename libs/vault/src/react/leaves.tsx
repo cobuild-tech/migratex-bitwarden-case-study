@@ -62,11 +62,7 @@ export function OrgIcon({
   title?: string;
 }) {
   return (
-    <i
-      aria-hidden="true"
-      className={cx(className, orgIconClasses(tierType, size))}
-      title={title}
-    />
+    <i aria-hidden="true" className={cx(className, orgIconClasses(tierType, size))} title={title} />
   );
 }
 

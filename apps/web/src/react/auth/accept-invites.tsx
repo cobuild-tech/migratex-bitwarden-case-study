@@ -318,12 +318,12 @@ export function AcceptOrgOpenInvitePage() {
   );
 }
 
-type BaseAcceptConfig = {
+export type BaseAcceptConfig = {
   requiredParameters: readonly string[];
   failedShortMessage: string;
   failedMessage: string;
-  authedHandler: (query: RouteParams) => Promise<void>;
-  unauthedHandler: (query: RouteParams) => Promise<void>;
+  authedHandler: (query: RouteParams) => Promise<unknown>;
+  unauthedHandler: (query: RouteParams) => Promise<unknown>;
 };
 
 function readThrownMessage(error: unknown): string | null {
@@ -332,7 +332,7 @@ function readThrownMessage(error: unknown): string | null {
   return message == null ? null : String(message);
 }
 
-function useBaseAcceptFlow(config: BaseAcceptConfig) {
+export function useBaseAcceptFlow(config: BaseAcceptConfig) {
   const query = useQueryParams();
   const [initialQuery] = useState(query);
   const configRef = useRef(config);
@@ -342,6 +342,7 @@ function useBaseAcceptFlow(config: BaseAcceptConfig) {
   const navigate = useNavigate();
   const started = useRef(false);
   const [loading, setLoading] = useState(true);
+  const [authed, setAuthed] = useState(false);
   const [email, setEmail] = useState("");
 
   useEffect(() => {
@@ -358,6 +359,7 @@ function useBaseAcceptFlow(config: BaseAcceptConfig) {
         setEmail(initialQuery.email);
         const status = await firstValueFrom(auth.activeAccountStatus$);
         if (status !== AuthenticationStatus.LoggedOut) {
+          setAuthed(true);
           try {
             await flow.authedHandler(initialQuery);
           } catch (error: unknown) {
@@ -383,7 +385,7 @@ function useBaseAcceptFlow(config: BaseAcceptConfig) {
     })();
   }, [auth, i18n, initialQuery, navigate, platform]);
 
-  return { loading, email };
+  return { loading, authed, email };
 }
 
 /** `accept-emergency`: emergency-access invite landing. */

@@ -1,4 +1,17 @@
-import { formatRemaining } from "./format-remaining";
+import { formatRemaining, remainingTime } from "./format-remaining";
+
+describe("remainingTime", () => {
+  const now = Date.parse("2026-01-01T00:00:00.000Z");
+
+  it("formats the remaining time until notAfter relative to nowMs", () => {
+    expect(remainingTime("en-US", "2026-01-01T02:05:00.000Z", now)).toBe("2h 5m");
+  });
+
+  it("returns zero once notAfter has passed or cannot be parsed", () => {
+    expect(remainingTime("en-US", "2025-12-31T23:00:00.000Z", now)).toBe("0s");
+    expect(remainingTime("en-US", "not-a-date", now)).toBe("0s");
+  });
+});
 
 describe("formatRemaining", () => {
   it.each([

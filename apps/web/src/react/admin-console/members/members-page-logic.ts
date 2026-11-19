@@ -125,19 +125,22 @@ export function userTypeLabel(t: Translate, value?: OrganizationUserType | null)
  */
 export type MemberSelection = ReadonlySet<string>;
 
+/** Anything the selection helpers can track; provider users (u27) share them. */
+type Identified = { id: string };
+
 /** Checked members in data order (`getCheckedUsers`). */
-export function checkedMembers(
-  data: readonly OrganizationUserView[],
+export function checkedMembers<T extends Identified = OrganizationUserView>(
+  data: readonly T[],
   selection: MemberSelection,
-): OrganizationUserView[] {
+): T[] {
   return data.filter((m) => selection.has(m.id));
 }
 
 /** Checked members in the filtered/sorted order (`getCheckedUsersInVisibleOrder`). */
-export function checkedMembersInVisibleOrder(
-  visible: readonly OrganizationUserView[],
+export function checkedMembersInVisibleOrder<T extends Identified = OrganizationUserView>(
+  visible: readonly T[],
   selection: MemberSelection,
-): OrganizationUserView[] {
+): T[] {
   return visible.filter((m) => selection.has(m.id));
 }
 
@@ -145,11 +148,11 @@ export function checkedMembersInVisibleOrder(
  * `limitAndUncheckExcess`: keeps the first `limit` members and returns the selection with the
  * rest unchecked.
  */
-export function limitAndUncheckExcess(
-  members: OrganizationUserView[],
+export function limitAndUncheckExcess<T extends Identified = OrganizationUserView>(
+  members: T[],
   limit: number,
   selection: MemberSelection,
-): { members: OrganizationUserView[]; selection: MemberSelection } {
+): { members: T[]; selection: MemberSelection } {
   if (members.length <= limit) {
     return { members, selection };
   }
@@ -159,13 +162,13 @@ export function limitAndUncheckExcess(
 }
 
 /** `getCheckedUsersWithLimit`. */
-export function checkedMembersWithLimit(
-  data: readonly OrganizationUserView[],
-  visible: readonly OrganizationUserView[],
+export function checkedMembersWithLimit<T extends Identified = OrganizationUserView>(
+  data: readonly T[],
+  visible: readonly T[],
   selection: MemberSelection,
   limit: number,
   increasedBulkLimit: boolean,
-): { members: OrganizationUserView[]; selection: MemberSelection } {
+): { members: T[]; selection: MemberSelection } {
   if (increasedBulkLimit) {
     return limitAndUncheckExcess(
       checkedMembersInVisibleOrder(visible, selection),
@@ -182,7 +185,7 @@ export function checkedMembersWithLimit(
  * Unchecking only clears the visible rows.
  */
 export function checkAllVisible(
-  visible: readonly OrganizationUserView[],
+  visible: readonly Identified[],
   selection: MemberSelection,
   select: boolean,
   increasedBulkLimit: boolean,

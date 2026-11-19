@@ -15,7 +15,6 @@ const services = new Map<unknown, unknown>([
   [
     PlatformUtilsService,
     {
-       
       copyToClipboard: (text: string) => console.log(`"${text}" copied to clipboard`),
     },
   ],

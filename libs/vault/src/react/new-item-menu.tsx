@@ -92,18 +92,41 @@ export type NewCipherMenuProps = {
 
 /**
  * A `Button` with `[bitTooltip]` that keeps the caller's `ref`, so it can be the child of
- * `MenuTrigger` / `PopoverAnchor` (the `Tooltip` wrapper would swallow their ref).
+ * `MenuTrigger` (the `Tooltip` wrapper would swallow its ref). With `coachmark`, the popover is
+ * anchored to the button element itself, as Angular's `[bitPopoverAnchorFor]` on the `<button>`.
+ * It must sit inside `MenuTrigger`: that trigger's own `ref` is an imperative handle, not an
+ * element, and a `PopoverAnchor` around it would re-anchor on every render.
  */
 function TooltipButton({
   tooltip: content,
+  coachmark,
   ref,
   ...props
-}: ComponentProps<typeof Button> & { tooltip: string; ref?: Ref<HTMLElement> }) {
+}: ComponentProps<typeof Button> & {
+  tooltip: string;
+  coachmark?: NewCipherMenuCoachmark;
+  ref?: Ref<HTMLElement>;
+}) {
   const { tooltip, triggerRef, triggerProps } = useTooltip({ content });
   const mergedRef = useMergeRefs(ref, triggerRef);
+  /* React 19 passes `ref` as a prop; Button spreads it onto the element. */
+  const button = <Button {...({ ...props, ref: mergedRef } as object)} {...triggerProps} />;
   return (
     <>
-      <Button {...(props as object)} {...triggerProps} ref={mergedRef as never} />
+      {coachmark ? (
+        <PopoverAnchor
+          popover={coachmark.popover}
+          open={coachmark.open}
+          onOpenChange={coachmark.onOpenChange}
+          position={coachmark.position}
+          spotlight={coachmark.open}
+          host={null}
+        >
+          {button}
+        </PopoverAnchor>
+      ) : (
+        button
+      )}
       {tooltip}
     </>
   );
@@ -155,6 +178,7 @@ export function NewCipherMenu({
       type="button"
       id={id ?? (useNewItemDialog ? "newItemButton" : "newItemDropdown")}
       disabled={disabled}
+      coachmark={coachmark}
       title={label}
       aria-label={label}
       startIcon={icon}
@@ -209,21 +233,6 @@ export function NewCipherMenu({
       >
         {button}
       </MenuTrigger>
-    );
-  }
-
-  if (coachmark) {
-    button = (
-      <PopoverAnchor
-        popover={coachmark.popover}
-        open={coachmark.open}
-        onOpenChange={coachmark.onOpenChange}
-        position={coachmark.position}
-        spotlight={coachmark.open}
-        host={null}
-      >
-        {button}
-      </PopoverAnchor>
     );
   }
 

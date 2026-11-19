@@ -1,3 +1,21 @@
+const formatters = new Map<string, Intl.RelativeTimeFormat>();
+
+/** React-friendly equivalent of the `relativeTime` Angular pipe. */
+export function relativeTime(
+  locale: string,
+  value: string | null | undefined,
+  nowMs = Date.now(),
+): string {
+  if (!value) {
+    return "";
+  }
+  const epochMs = Date.parse(value);
+  if (Number.isNaN(epochMs)) {
+    return "";
+  }
+  return formatRelativeTime(epochMs, nowMs, formatterFor(locale));
+}
+
 /**
  * An instant as a relative phrase in the first unit its distance from `nowMs` fits. The formatter
  * is passed in so the caller picks the locale and can reuse it across rows.
@@ -24,4 +42,13 @@ export function formatRelativeTime(
     duration /= division.amount;
   }
   return "";
+}
+
+function formatterFor(locale: string): Intl.RelativeTimeFormat {
+  let formatter = formatters.get(locale);
+  if (!formatter) {
+    formatter = new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "narrow" });
+    formatters.set(locale, formatter);
+  }
+  return formatter;
 }

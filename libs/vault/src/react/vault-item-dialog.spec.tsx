@@ -1,3 +1,4 @@
+import { mock } from "jest-mock-extended";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { BehaviorSubject, firstValueFrom, of, Subject } from "rxjs";
 
@@ -19,6 +20,8 @@ import { DialogService, ToastService } from "@bitwarden/react-components";
 import type { CipherFormConfig } from "../cipher-form/abstractions/cipher-form-config.service";
 
 import type { CipherFormProps } from "./cipher-form";
+import { CipherFormService } from "../cipher-form/abstractions/cipher-form.service";
+
 import { buttonNamed, buttonsNamed, renderWithServices } from "./spec-kit";
 import {
   decryptionFailureKeys,
@@ -135,6 +138,8 @@ describe("VaultItemDialog", () => {
     [MessagingService, messaging],
     [LogService, { error: jest.fn() }],
     [CipherService, cipherService],
+    // The form is mocked; the dialog only needs a provided `CipherFormService`.
+    [CipherFormService, mock<CipherFormService>()],
     [AccountService, { activeAccount$: of({ id: "user-id" }) }],
     [BillingAccountProfileStateService, { hasPremiumFromAnySource$: () => hasPremium$ }],
     [PremiumUpgradePromptService, premium],

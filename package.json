@@ -237,6 +237,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "7.89.0",
+    "react-router-dom": "7.18.4",
     "rxjs": "7.8.1",
     "semver": "7.7.3",
     "tabbable": "6.4.0",

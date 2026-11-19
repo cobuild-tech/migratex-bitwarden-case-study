@@ -17,6 +17,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { KeyService } from "@bitwarden/key-management";
 import {
+  Hint,
   Button,
   Dialog,
   DialogConfig,
@@ -378,14 +379,14 @@ export function AssignCollectionsDialog() {
         ) : (
           <p className="tw-text-muted">
             {warning &&
-              (warning.italicize ? (
+              ("text" in warning ? (
+                warning.text
+              ) : (
                 <>
                   {warning.before}
                   <span className="tw-italic">{warning.orgName}</span>
                   {warning.after}
                 </>
-              ) : (
-                warning.text
               ))}{" "}
             {t(
               totalItemCount === 1
@@ -421,7 +422,7 @@ export function AssignCollectionsDialog() {
             control={collectionsControl.state}
             hint={
               state && state.readOnlyNames.length > 0 ? (
-                <span data-testid="view-only-hint">
+                <Hint data-testid="view-only-hint">
                   {t(
                     vfo1Key(
                       vfo1,
@@ -430,7 +431,7 @@ export function AssignCollectionsDialog() {
                     ),
                     state.readOnlyNames.join(", "),
                   )}
-                </span>
+                </Hint>
               ) : undefined
             }
           >
@@ -598,10 +599,10 @@ export function openBulkDeleteDialog(
   dialogService: Pick<DialogService, "open">,
   config: DialogConfig<BulkDeleteDialogParams>,
 ) {
-  return dialogService.open<BulkDeleteDialogResult, BulkDeleteDialogParams>(
-    BulkDeleteDialog,
-    { ...config, centerPosition: true },
-  );
+  return dialogService.open<BulkDeleteDialogResult, BulkDeleteDialogParams>(BulkDeleteDialog, {
+    ...config,
+    centerPosition: true,
+  });
 }
 
 export interface BulkDeleteDialogOpener {

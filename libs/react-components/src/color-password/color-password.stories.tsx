@@ -18,7 +18,6 @@ export default {
         [
           PlatformUtilsService,
           {
-             
             copyToClipboard: (text: string) => console.log(`${text} copied to clipboard`),
           },
         ],

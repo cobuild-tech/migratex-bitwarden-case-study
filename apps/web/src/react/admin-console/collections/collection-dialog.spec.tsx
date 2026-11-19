@@ -64,6 +64,7 @@ type Setup = {
   encrypted?: { organizationId: string }[];
   confirm?: boolean;
   vfo1?: boolean;
+  otherOrg?: boolean;
 };
 
 function setup({
@@ -82,6 +83,7 @@ function setup({
   encrypted = [],
   confirm = true,
   vfo1 = false,
+  otherOrg = false,
 }: Setup = {}) {
   const org = {
     id: "org-1",
@@ -96,6 +98,7 @@ function setup({
     productTierType: 0,
     ...organization,
   };
+  const orgs = otherOrg ? [org, { ...org, id: "org-2", name: "Other" }] : [org];
   const ref = { close: jest.fn().mockResolvedValue(undefined) };
   const showToast = jest.fn();
   const openSimpleDialog = jest.fn().mockResolvedValue(confirm);
@@ -117,13 +120,20 @@ function setup({
       [DialogService, { openSimpleDialog }],
       [AngularDialogService, { open: angularOpen }],
       [AccountService, { activeAccount$: of({ id: "user-1" }) }],
-      [OrganizationService, { organizations$: () => of([org]) }],
+      [OrganizationService, { organizations$: () => of(orgs) }],
       [
         CollectionAdminService,
         { collectionAdminViews$: () => of(collections), create, update, delete: del },
       ],
       [CollectionService, { encryptedCollections$: () => of(encrypted) }],
-      [OrganizationUserApiService, { getAllMiniUserDetails: async () => ({ data: miniUsers }) }],
+      [
+        OrganizationUserApiService,
+        {
+          getAllMiniUserDetails: async (orgId: string) => ({
+            data: orgId === "org-2" ? [{ ...miniUsers[0], id: "ou-me-2" }] : miniUsers,
+          }),
+        },
+      ],
       [GroupApiService, { getAll: async () => [{ id: "g-1", name: "Eng" }] }],
       [ConfigService, { getFeatureFlag$: () => of(vfo1) }],
       [PlatformUtilsService, { copyToClipboard: jest.fn() }],
@@ -175,6 +185,29 @@ describe("CollectionDialog", () => {
         action: CollectionDialogAction.Saved,
         collection: { id: "new" },
       });
+    });
+
+    it("switching org re-applies that org's initial access, not the previous org's", async () => {
+      const { create } = setup({ params: { showOrgSelector: true }, otherOrg: true });
+      await loaded();
+      const field = [...document.querySelectorAll("bit-form-field")].find((f) =>
+        f.textContent?.includes("organization"),
+      )!;
+      fireEvent.mouseDown(field.querySelector("[role=combobox]")!);
+      fireEvent.click(
+        [...document.querySelectorAll<HTMLElement>("[role=option]")].find(
+          (o) => o.textContent?.trim() === "Other",
+        )!,
+      );
+      await waitFor(() =>
+        expect(document.querySelector("bit-select")?.getAttribute("aria-label")).toContain("Other"),
+      );
+      fireEvent.change(nameInput(), { target: { value: "New" } });
+      fireEvent.click(button("save"));
+      await waitFor(() => expect(create).toHaveBeenCalled());
+      const [view] = create.mock.calls[0];
+      expect(view.organizationId).toBe("org-2");
+      expect(view.users).toEqual([expect.objectContaining({ id: "ou-me-2", manage: true })]);
     });
 
     it("rejects an empty name or a slash and stays open", async () => {

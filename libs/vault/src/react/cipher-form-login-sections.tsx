@@ -15,6 +15,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 import {
+  Hint,
   announce,
   Button,
   Card,
@@ -240,20 +241,23 @@ export function LoginDetailsSection() {
     }
   };
 
+  // `<bit-hint>`: a JSX hint is not wrapped by `asHint`, so wrap it here.
   const passwordHint = passwordEnabled ? (
-    newPasswordGenerated ? (
-      t("securePasswordGenerated")
-    ) : (
-      <>
-        <span className="tw-sr-only">
-          {t("useGeneratorHelpTextPartOne")} {t("useGeneratorHelpTextPartTwo")}
-        </span>
-        <span aria-hidden="true">
-          {t("useGeneratorHelpTextPartOne")} <i className="bwi bwi-generate" aria-hidden="true" />{" "}
-          {t("useGeneratorHelpTextPartTwo")}
-        </span>
-      </>
-    )
+    <Hint>
+      {newPasswordGenerated ? (
+        t("securePasswordGenerated")
+      ) : (
+        <>
+          <span className="tw-sr-only">
+            {t("useGeneratorHelpTextPartOne")} {t("useGeneratorHelpTextPartTwo")}
+          </span>
+          <span aria-hidden="true">
+            {t("useGeneratorHelpTextPartOne")} <i className="bwi bwi-generate" aria-hidden="true" />{" "}
+            {t("useGeneratorHelpTextPartTwo")}
+          </span>
+        </>
+      )}
+    </Hint>
   ) : undefined;
 
   const passwordSuffix = [
@@ -365,6 +369,7 @@ export function LoginDetailsSection() {
             <FormField
               controlId="loginPasskey"
               label={t("typePasskey")}
+              readOnly
               suffix={
                 usernameEnabled && viewHiddenFields ? (
                   <IconButton
@@ -627,7 +632,7 @@ export function UriOption({
           className="!tw-mb-0"
           label={t("matchDetection")}
           hint={
-            <>
+            <Hint>
               {t(hints[0])}
               {hints.length > 1 && (
                 <>
@@ -635,7 +640,7 @@ export function UriOption({
                   <b>{t("warningCapitalized")}:</b> {t(hints[1])}
                 </>
               )}
-            </>
+            </Hint>
           }
         >
           <Select

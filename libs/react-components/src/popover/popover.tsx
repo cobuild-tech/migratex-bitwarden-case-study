@@ -73,8 +73,15 @@ export function PopoverHeader({ media }: { /** `[slot=media]` */ media?: ReactNo
 }
 
 /** `<bit-popover-footer>` */
-export function PopoverFooter({ children }: { children?: ReactNode }) {
-  return <bit-popover-footer>{children}</bit-popover-footer>;
+export function PopoverFooter({
+  className,
+  children,
+}: {
+  /** Classes on the host, as Angular templates set them on `<bit-popover-footer>`. */
+  className?: string;
+  children?: ReactNode;
+}) {
+  return <bit-popover-footer className={className}>{children}</bit-popover-footer>;
 }
 
 export type PopoverProps = {

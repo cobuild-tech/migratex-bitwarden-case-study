@@ -1,10 +1,13 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, map } from "rxjs";
 
 import {
   Navigation,
   NavigationProvider,
+  NavigationCommands,
   RouteParams,
+  useActiveFlags,
+  useIsActive,
   useNavigate,
   useParams,
   useQueryParams,
@@ -75,5 +78,66 @@ describe("navigation hooks", () => {
     );
 
     expect(seen.size).toBe(1);
+  });
+});
+
+describe("active link hooks", () => {
+  const url$ = new BehaviorSubject("/vault/org-a");
+  const isActive$ = jest.fn((commands: NavigationCommands, options: { exact?: boolean } = {}) =>
+    url$.pipe(
+      map((url) => {
+        const target = typeof commands === "string" ? commands : commands.join("/");
+        return options.exact ? url === target : url.startsWith(target);
+      }),
+    ),
+  );
+  const navigation: Navigation = {
+    params$: new BehaviorSubject<RouteParams>({}),
+    queryParams$: new BehaviorSubject<RouteParams>({}),
+    navigate: jest.fn(),
+    isActive$,
+  };
+
+  function Flags({ list, exact }: { list: string[][]; exact?: boolean }) {
+    const flags = useActiveFlags(list, { exact });
+    const single = useIsActive(list[0] ?? [], false, exact);
+    return (
+      <>
+        <p data-testid="flags">{flags.join(",")}</p>
+        <p data-testid="single">{String(single)}</p>
+      </>
+    );
+  }
+
+  const renderFlags = (list: string[][], exact?: boolean) =>
+    render(
+      <NavigationProvider navigation={navigation}>
+        <Flags list={list} exact={exact} />
+      </NavigationProvider>,
+    );
+
+  beforeEach(() => {
+    url$.next("/vault/org-a");
+    isActive$.mockClear();
+  });
+
+  it("reports each link, in order, on the subset match by default", () => {
+    renderFlags([["/vault"], ["/vault/org-a"], ["/vault/org-b"]]);
+    expect(screen.getByTestId("flags")).toHaveTextContent("true,true,false");
+    expect(screen.getByTestId("single")).toHaveTextContent("true");
+  });
+
+  it("passes exact through and follows navigation", () => {
+    renderFlags([["/vault"], ["/vault/org-a"]], true);
+    expect(screen.getByTestId("flags")).toHaveTextContent("false,true");
+    expect(screen.getByTestId("single")).toHaveTextContent("false");
+    act(() => url$.next("/vault"));
+    expect(screen.getByTestId("flags")).toHaveTextContent("true,false");
+    expect(isActive$).toHaveBeenCalledWith(["/vault"], { exact: true });
+  });
+
+  it("reports nothing for an empty list", () => {
+    renderFlags([]);
+    expect(screen.getByTestId("flags")).toBeEmptyDOMElement();
   });
 });

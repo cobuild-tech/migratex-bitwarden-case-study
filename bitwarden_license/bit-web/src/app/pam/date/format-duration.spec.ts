@@ -1,4 +1,30 @@
-import { formatCompoundDuration, formatDuration } from "./format-duration";
+import {
+  durationLong,
+  durationShort,
+  formatCompoundDuration,
+  formatDuration,
+} from "./format-duration";
+
+describe("duration functions", () => {
+  const narrow = (value: number, unit: "day" | "hour" | "minute" | "second") =>
+    new Intl.NumberFormat("en-US", { style: "unit", unit, unitDisplay: "narrow" }).format(value);
+
+  it("matches every durationLong pipe scenario", () => {
+    expect(durationLong("en-US", 60 * 60)).toBe("1 hour");
+    expect(durationLong("en-US", 24 * 60 * 60)).toBe("1 day");
+    expect(durationLong("en-US", 4 * 60 * 60)).toBe("4 hours");
+    expect(durationLong("en-US", 15 * 60)).toBe("15 minutes");
+  });
+
+  it("matches every durationShort pipe scenario", () => {
+    expect(durationShort("en-US", 24 * 60 * 60)).toBe(narrow(1, "day"));
+    expect(durationShort("en-US", 7 * 24 * 60 * 60)).toBe(narrow(7, "day"));
+    expect(durationShort("en-US", 60 * 60)).toBe(narrow(1, "hour"));
+    expect(durationShort("en-US", 4 * 60 * 60)).toBe(narrow(4, "hour"));
+    expect(durationShort("en-US", 15 * 60)).toBe(narrow(15, "minute"));
+    expect(durationShort("en-US", 45)).toBe(narrow(45, "second"));
+  });
+});
 
 describe("formatDuration", () => {
   // Asserts against Intl.NumberFormat's own output, so this doesn't hardcode ICU's wording.

@@ -427,7 +427,9 @@ describe("PassportSection", () => {
 
     type(birthDay, "15");
 
-    await waitFor(() => expect(setInvalidCount).toHaveBeenLastCalledWith("passportDetails", 2));
+    await waitFor(() =>
+      expect(setInvalidCount).toHaveBeenLastCalledWith("passportDetails", 2, true),
+    );
   });
 });
 

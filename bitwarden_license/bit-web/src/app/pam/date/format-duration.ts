@@ -2,6 +2,16 @@ import { DurationUnit, pickDurationUnit } from "..";
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
+/** React-friendly equivalent of the `durationLong` Angular pipe. */
+export function durationLong(locale: string, seconds: number): string {
+  return formatDuration(locale, seconds, "long");
+}
+
+/** React-friendly equivalent of the `durationShort` Angular pipe. */
+export function durationShort(locale: string, seconds: number): string {
+  return formatDuration(locale, seconds, "narrow");
+}
+
 /**
  * A duration in its largest whole unit, localized through `Intl.NumberFormat`'s `style: "unit"`.
  */

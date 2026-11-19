@@ -179,6 +179,10 @@ const submit = async () => {
   });
 };
 
+function fail(message: string): never {
+  throw new Error(message);
+}
+
 describe("CipherForm (CipherFormComponent)", () => {
   function ZeroCountInvalidSection() {
     useInvalidCount("zeroCountInvalid", 0, true);
@@ -210,9 +214,13 @@ describe("CipherForm (CipherFormComponent)", () => {
   });
 
   it("does not save an invalid form when it has zero countable invalid fields", async () => {
-    const { formService, toast } = await renderForm(baseConfig(), {}, {
-      renderTypeSection: () => <ZeroCountInvalidSection />,
-    });
+    const { formService, toast } = await renderForm(
+      baseConfig(),
+      {},
+      {
+        renderTypeSection: () => <ZeroCountInvalidSection />,
+      },
+    );
     fireEvent.change(nameInput(), { target: { value: "valid name" } });
     await submit();
     expect(formService.saveCipher).not.toHaveBeenCalled();
@@ -372,11 +380,25 @@ describe("CipherForm (CipherFormComponent)", () => {
         } as never),
         { policySources: [o2Policies, o3Policies] },
       );
-      const owner = document.querySelector("bit-select")!;
-      fireEvent.mouseDown(owner);
-      fireEvent.click(await screen.findByRole("option", { name: "Two" }));
-      fireEvent.mouseDown(owner);
-      fireEvent.click(await screen.findByRole("option", { name: "Three" }));
+      const owner = document.querySelector<HTMLInputElement>("bit-select [role=combobox]")!;
+      fireEvent.keyDown(owner, { key: "ArrowDown" });
+      fireEvent.click(
+        await waitFor(
+          () =>
+            Array.from(document.querySelectorAll<HTMLElement>("[role=option]")).find(
+              (o) => o.textContent?.trim() === "Two",
+            ) ?? fail("option Two not open"),
+        ),
+      );
+      fireEvent.keyDown(owner, { key: "ArrowDown" });
+      fireEvent.click(
+        await waitFor(
+          () =>
+            Array.from(document.querySelectorAll<HTMLElement>("[role=option]")).find(
+              (o) => o.textContent?.trim() === "Three",
+            ) ?? fail("option Three not open"),
+        ),
+      );
       await act(async () => {
         o3Policies.next([{ organizationId: "o3" }]);
         o3Policies.complete();
@@ -627,17 +649,14 @@ describe("CipherForm (CipherFormComponent)", () => {
     it("keeps a hidden field's reveal state with that field when reordered", async () => {
       const hidden = (name: string) =>
         Object.assign(new FieldView(), { type: FieldType.Hidden, name, value: name });
-      await renderForm(
-        baseConfig({ mode: "edit", originalCipher: {} as Cipher } as never),
-        {
-          decrypted: Object.assign(new CipherView(), {
-            id: "c1",
-            name: "Item",
-            viewPassword: true,
-            fields: [hidden("First"), hidden("Second")],
-          }),
-        },
-      );
+      await renderForm(baseConfig({ mode: "edit", originalCipher: {} as Cipher } as never), {
+        decrypted: Object.assign(new CipherView(), {
+          id: "c1",
+          name: "Item",
+          viewPassword: true,
+          fields: [hidden("First"), hidden("Second")],
+        }),
+      });
       fireEvent.click(screen.getAllByTestId("visibility-for-custom-hidden-field")[0]);
       expect(screen.getByTestId("First-entry").querySelector("input")?.type).toBe("text");
       fireEvent.keyDown(screen.getAllByTestId("reorder-toggle-button")[0], {

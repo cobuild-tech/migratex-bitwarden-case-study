@@ -189,6 +189,22 @@ describe("PasswordInputToggle (ported from password-input-toggle.spec.ts)", () =
     expect(button).toHaveAttribute("aria-pressed", "false");
   });
 
+  it("is type=button and never submits the surrounding form", () => {
+    const onSubmit = jest.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    renderWithServices(
+      <form onSubmit={onSubmit}>
+        <FormField label={<Label>Password</Label>} suffix={<PasswordInputToggle />}>
+          <Input type="password" />
+        </FormField>
+      </form>,
+      { i18n },
+    );
+    const button = screen.getByRole("button", { name: "Toggle visibility" });
+    expect(button).toHaveAttribute("type", "button");
+    fireEvent.click(button);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("toggled: eye-slash icon, text type, spellcheck off", () => {
     const { input, button } = setup();
     fireEvent.click(button);

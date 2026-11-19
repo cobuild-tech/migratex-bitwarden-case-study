@@ -160,12 +160,19 @@ export function CollectionDialog() {
       params.limitNestedCollections,
     ],
   );
-  const [state, setState] = useState<CollectionDialogState | null>(null);
+  // Tagged with the org it was loaded for, so a previous org's state is never shown or patched
+  // after the org select changes (Angular derives everything from `selectedOrgId$` via switchMap).
+  const [loaded, setLoaded] = useState<{
+    org: string | undefined;
+    state: CollectionDialogState;
+  } | null>(null);
   useEffect(() => {
     // eslint-disable-next-line no-restricted-syntax -- one owned subscription; see above.
-    const subscription = state$.subscribe(setState);
+    const subscription = state$.subscribe((s) => setLoaded({ org: selectedOrg, state: s }));
     return () => subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `state$` already changes with `selectedOrg`.
   }, [state$]);
+  const state = loaded != null && loaded.org === selectedOrg ? loaded.state : null;
 
   const organizationOptions$ = useMemo(() => creatableOrganizations$(deps), [deps]);
   const organizationOptions = useObservable(organizationOptions$, [] as Organization[]);

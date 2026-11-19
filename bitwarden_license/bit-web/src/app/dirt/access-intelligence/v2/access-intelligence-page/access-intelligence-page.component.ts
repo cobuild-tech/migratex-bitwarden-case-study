@@ -35,12 +35,8 @@ import { JslibModule } from "@bitwarden/angular/jslib.module";
 import {
   AccessIntelligenceDataService,
   DrawerStateService,
-  DrawerType,
 } from "@bitwarden/bit-common/dirt/access-intelligence";
-import {
-  MemberRegistryEntryView,
-  AccessReportView,
-} from "@bitwarden/bit-common/dirt/access-intelligence/models";
+import { AccessReportView } from "@bitwarden/bit-common/dirt/access-intelligence/models";
 import { ReportProgress } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -73,16 +69,17 @@ import { NewApplicationsDialogV2Component } from "../activity-tab/new-applicatio
 import { AllApplicationsTabComponent } from "../all-applications-tab/all-applications-tab.component";
 import { ApplicationsTabComponent } from "../applications-tab/applications-tab.component";
 import { CriticalApplicationsTabComponent } from "../critical-applications-tab/critical-applications-tab.component";
-import {
-  AppAtRiskMembersData,
-  CriticalAtRiskAppsData,
-  CriticalAtRiskMembersData,
-  DrawerContentData,
-  DrawerMemberData,
-  OrgAtRiskAppsData,
-  OrgAtRiskMembersData,
-} from "../models/drawer-content-data.types";
+import { DrawerContentData } from "../models/drawer-content-data.types";
 import { AccessIntelligenceDrawerV2Component } from "../shared/access-intelligence-drawer-v2/access-intelligence-drawer-v2.component";
+
+import {
+  buildDrawerContent,
+  getAppAtRiskMembersContent,
+  getCriticalAtRiskAppsContent,
+  getCriticalAtRiskMembersContent,
+  getOrgAtRiskAppsContent,
+  getOrgAtRiskMembersContent,
+} from "./drawer-content";
 
 type ProgressStep = ReportProgress | null;
 
@@ -394,27 +391,9 @@ export class AccessIntelligencePageComponent implements OnInit, OnDestroy {
             prevState.invokerId === currState.invokerId &&
             prevReport === currReport,
         ),
-        map(([drawerState, report]): DrawerContentData | null => {
-          if (!drawerState.open || !report) {
-            return null;
-          }
-
-          // Derive content based on drawer type
-          switch (drawerState.type) {
-            case DrawerType.AppAtRiskMembers:
-              return this.getAppAtRiskMembersContent(report, drawerState.invokerId);
-            case DrawerType.OrgAtRiskMembers:
-              return this.getOrgAtRiskMembersContent(report);
-            case DrawerType.OrgAtRiskApps:
-              return this.getOrgAtRiskAppsContent(report);
-            case DrawerType.CriticalAtRiskMembers:
-              return this.getCriticalAtRiskMembersContent(report);
-            case DrawerType.CriticalAtRiskApps:
-              return this.getCriticalAtRiskAppsContent(report);
-            default:
-              return null;
-          }
-        }),
+        map(([drawerState, report]): DrawerContentData | null =>
+          buildDrawerContent(drawerState, report),
+        ),
         switchMap((content) => {
           if (!content) {
             void this.currentDialogRef()?.close();
@@ -439,90 +418,26 @@ export class AccessIntelligencePageComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
-  /**
-   * Builds drawer content for a specific application's at-risk members.
-   */
-  private getAppAtRiskMembersContent(
-    report: AccessReportView,
-    applicationName: string,
-  ): AppAtRiskMembersData | null {
-    const app = report.getApplicationByName(applicationName);
-    if (!app) {
-      return null;
-    }
-
-    const members = app.getAtRiskMembers(report.memberRegistry);
-    return {
-      type: DrawerType.AppAtRiskMembers,
-      applicationName: app.applicationName,
-      members: this.mapMembersToDrawerData(members, report),
-    };
+  // Drawer content builders live in `./drawer-content` (shared with the React page); these
+  // delegates keep the existing spec's entry points.
+  private getAppAtRiskMembersContent(report: AccessReportView, applicationName: string) {
+    return getAppAtRiskMembersContent(report, applicationName);
   }
 
-  /**
-   * Builds drawer content for organization-wide at-risk members, deduplicated across apps.
-   */
-  private getOrgAtRiskMembersContent(report: AccessReportView): OrgAtRiskMembersData {
-    const members = report.getAtRiskMembers();
-    return {
-      type: DrawerType.OrgAtRiskMembers,
-      members: this.mapMembersToDrawerData(members, report),
-    };
+  private getOrgAtRiskMembersContent(report: AccessReportView) {
+    return getOrgAtRiskMembersContent(report);
   }
 
-  /**
-   * Derives organization-wide at-risk applications drawer content.
-   */
-  private getOrgAtRiskAppsContent(report: AccessReportView): OrgAtRiskAppsData {
-    return {
-      type: DrawerType.OrgAtRiskApps,
-      applications: report.getAtRiskApplications().map((app) => ({
-        applicationName: app.applicationName,
-        atRiskPasswordCount: app.atRiskPasswordCount,
-      })),
-    };
+  private getOrgAtRiskAppsContent(report: AccessReportView) {
+    return getOrgAtRiskAppsContent(report);
   }
 
-  /**
-   * Derives critical applications' at-risk members drawer content.
-   */
-  private getCriticalAtRiskMembersContent(report: AccessReportView): CriticalAtRiskMembersData {
-    const members = report.getCriticalAtRiskMembers();
-    return {
-      type: DrawerType.CriticalAtRiskMembers,
-      members: members.map((member) => ({
-        email: member.email,
-        atRiskApplicationCount: report.getAtRiskApplicationCountForMember(member.id, {
-          criticalOnly: true,
-        }),
-      })),
-    };
+  private getCriticalAtRiskMembersContent(report: AccessReportView) {
+    return getCriticalAtRiskMembersContent(report);
   }
 
-  /**
-   * Derives critical applications' at-risk apps drawer content.
-   */
-  private getCriticalAtRiskAppsContent(report: AccessReportView): CriticalAtRiskAppsData {
-    return {
-      type: DrawerType.CriticalAtRiskApps,
-      applications: report.getCriticalAtRiskApplications().map((app) => ({
-        applicationName: app.applicationName,
-        atRiskPasswordCount: app.atRiskPasswordCount,
-      })),
-    };
-  }
-
-  /**
-   * Maps member registry entries to the data shape expected by the drawer component.
-   */
-  private mapMembersToDrawerData(
-    members: MemberRegistryEntryView[],
-    report: AccessReportView,
-  ): DrawerMemberData[] {
-    return members.map((member) => ({
-      email: member.email,
-      atRiskApplicationCount: report.getAtRiskApplicationCountForMember(member.id),
-    }));
+  private getCriticalAtRiskAppsContent(report: AccessReportView) {
+    return getCriticalAtRiskAppsContent(report);
   }
 
   private async handleReturnParams(

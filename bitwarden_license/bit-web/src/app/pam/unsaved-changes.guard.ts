@@ -4,7 +4,11 @@ import { firstValueFrom } from "rxjs";
 
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { DialogService, SimpleDialogOptions } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
+import type { SimpleDialogOptions } from "@bitwarden/components";
+
+import { unsavedChangesHandler } from "./unsaved-changes-handler";
+import type { UnsavedChanges } from "./unsaved-changes-handler";
 
 /** Default discard dialog props. */
 const discardDialog: SimpleDialogOptions = Object.freeze({
@@ -22,7 +26,7 @@ export interface HasUnsavedChangesDialog {
    * `false` when there is nothing to lose, `true` to ask with the default discard dialog, or
    * options overriding parts of it.
    */
-  unsavedChanges(): boolean | Partial<SimpleDialogOptions>;
+  unsavedChanges(): UnsavedChanges;
 }
 
 /** Shows a discard dialog when the component reports unsaved changes. */
@@ -30,7 +34,12 @@ export const unsavedChangesDialogGuard: CanDeactivateFn<HasUnsavedChangesDialog>
   const dialogService = inject(DialogService);
 
   return leaveUnlessLocked(component, (target) => {
-    const changes = target.unsavedChanges();
+    // The Angular page owns this method. A React page is mounted inside a route host instead and
+    // registers the equivalent check for the lifetime of the page.
+    const changes =
+      typeof target.unsavedChanges === "function"
+        ? target.unsavedChanges()
+        : (unsavedChangesHandler()?.() ?? false);
     if (changes === false) {
       return true;
     }

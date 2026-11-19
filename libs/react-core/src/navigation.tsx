@@ -1,5 +1,5 @@
-import { createContext, ReactNode, useContext, useMemo } from "react";
-import { Observable, of } from "rxjs";
+import { createContext, ReactNode, useCallback, useContext, useMemo } from "react";
+import { combineLatest, Observable, of } from "rxjs";
 
 import { useObservable } from "./use-observable";
 
@@ -8,6 +8,17 @@ export type RouteParams = Readonly<Record<string, string>>;
 /** A path (`"/vault"`, `"settings/account"`) or Angular-style command segments. */
 export type NavigationCommands = string | readonly (string | number)[];
 
+/** How `isActive$` matches; see {@link Navigation.isActive$}. */
+export interface IsActiveOptions {
+  /** Resolve the commands against the current route rather than the root. */
+  relative?: boolean;
+  /**
+   * Match the path exactly (Angular `paths: "exact"`) instead of as a subset, still ignoring query
+   * params, matrix params and fragment (the vault nav's `EXACT_PATH`).
+   */
+  exact?: boolean;
+}
+
 export interface NavigateOptions {
   queryParams?: Record<string, string | number | boolean | null | undefined>;
   /** Preserve or merge existing query params, matching Angular route navigation. */
@@ -15,6 +26,12 @@ export interface NavigateOptions {
   replaceUrl?: boolean;
   /** Resolve the commands against the current route rather than the root, like Angular's `relativeTo`. */
   relative?: boolean;
+  /**
+   * Where focus goes after the navigation, as Angular's router `state.focusAfterNav`
+   * (`RouterFocusManagerService`): omitted focuses `<main>`, `false` leaves focus where it is
+   * (filters, search), a selector focuses that element.
+   */
+  focusAfterNav?: boolean | string;
 }
 
 /**
@@ -23,23 +40,30 @@ export interface NavigateOptions {
  */
 export interface Navigation {
   navigate(commands: NavigationCommands, options?: NavigateOptions): Promise<boolean>;
+  /** Builds the hash href for a router link without navigating. */
+  createHref?(
+    commands: NavigationCommands,
+    options?: Pick<NavigateOptions, "queryParamsHandling">,
+  ): string;
   /** Route params, including those inherited from parent routes. */
   readonly params$: Observable<RouteParams>;
   readonly queryParams$: Observable<RouteParams>;
+  /** Data inherited from the currently matched route handles. */
+  readonly routeData$?: Observable<NavigationRouteData>;
   /**
    * Whether the commands' URL is active, as `routerLinkActive` with `paths: "subset"` and query
-   * params, matrix params and fragment ignored (the options `bit-tab-link` uses). Optional:
-   * without it, `useIsActive` reports `false`.
+   * params, matrix params and fragment ignored (the options `bit-tab-link` uses), or with
+   * `exact` the path matched exactly. Optional: without it, `useIsActive` reports `false`.
    */
-  isActive$?(
-    commands: NavigationCommands,
-    options?: Pick<NavigateOptions, "relative">,
-  ): Observable<boolean>;
+  isActive$?(commands: NavigationCommands, options?: IsActiveOptions): Observable<boolean>;
 }
 
 const NavigationContext = createContext<Navigation | null>(null);
 
 const NO_PARAMS: RouteParams = Object.freeze({});
+export type NavigationRouteData = Readonly<Record<string, unknown>>;
+const NO_ROUTE_DATA: NavigationRouteData = Object.freeze({});
+const NO_ROUTE_DATA$ = of(NO_ROUTE_DATA);
 
 export function NavigationProvider({
   navigation,
@@ -65,19 +89,74 @@ export function useNavigate(): Navigation["navigate"] {
   return useMemo(() => navigation.navigate.bind(navigation), [navigation]);
 }
 
+/**
+ * Builds router-link hrefs while retaining the Angular call-site shape used by the vault nav.
+ * Passing `true` is the legacy shorthand for `queryParamsHandling: "preserve"`.
+ */
+export function useRouteHref(): (
+  commands: NavigationCommands | undefined,
+  queryParamsHandling?: boolean | "preserve" | "merge",
+) => string | undefined {
+  const navigation = useNavigation();
+  // Keep the caller subscribed so preserved/merged hrefs are rebuilt after query navigation.
+  useQueryParams();
+  return useCallback(
+    (commands, queryParamsHandling) =>
+      commands == null
+        ? undefined
+        : navigation.createHref?.(commands, {
+            queryParamsHandling:
+              queryParamsHandling === true ? "preserve" : queryParamsHandling || undefined,
+          }),
+    [navigation],
+  );
+}
+
 const NEVER_ACTIVE = of(false);
 
 /** Whether a link to `commands` is active; see {@link Navigation.isActive$}. */
-export function useIsActive(commands: NavigationCommands, relative = false): boolean {
+export function useIsActive(
+  commands: NavigationCommands,
+  relative = false,
+  exact = false,
+): boolean {
   const navigation = useNavigation();
   const key = typeof commands === "string" ? commands : JSON.stringify(commands);
   const active$ = useMemo(
-    () => navigation.isActive$?.(commands, { relative }) ?? NEVER_ACTIVE,
+    () => navigation.isActive$?.(commands, { relative, exact }) ?? NEVER_ACTIVE,
     // `commands` is keyed by value so inline arrays don't resubscribe on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [navigation, key, relative],
+    [navigation, key, relative, exact],
   );
   return useObservable(active$, false);
+}
+
+const NO_FLAGS: readonly boolean[] = Object.freeze([]);
+
+/**
+ * Whether each of several links is active, in order — {@link useIsActive} for a list whose length
+ * varies (hooks can't run in a loop). Every flag is `false` until the router reports.
+ */
+export function useActiveFlags(
+  list: readonly NavigationCommands[],
+  options: Omit<IsActiveOptions, "relative"> = {},
+): readonly boolean[] {
+  const navigation = useNavigation();
+  const exact = options.exact ?? false;
+  const key = JSON.stringify(list);
+  const flags$ = useMemo(
+    () =>
+      list.length === 0
+        ? of(NO_FLAGS)
+        : combineLatest(
+            list.map((commands) => navigation.isActive$?.(commands, { exact }) ?? NEVER_ACTIVE),
+          ),
+    // `list` is keyed by value so inline arrays don't resubscribe on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [navigation, key, exact],
+  );
+  const flags = useObservable(flags$, NO_FLAGS);
+  return flags.length === list.length ? flags : list.map(() => false);
 }
 
 export function useParams(): RouteParams {
@@ -86,4 +165,9 @@ export function useParams(): RouteParams {
 
 export function useQueryParams(): RouteParams {
   return useObservable(useNavigation().queryParams$, NO_PARAMS);
+}
+
+/** Route `data` from Angular today or merged React Router route handles after the shell flip. */
+export function useRouteData(): NavigationRouteData {
+  return useObservable(useNavigation().routeData$ ?? NO_ROUTE_DATA$, NO_ROUTE_DATA);
 }

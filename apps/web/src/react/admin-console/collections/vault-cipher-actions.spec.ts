@@ -914,6 +914,7 @@ describe("createVaultCipherActions", () => {
       await service.bulkDelete([assigned, unassigned], [], organization);
 
       expect(dialogService.open).toHaveBeenCalledWith(expect.anything(), {
+        centerPosition: true,
         data: {
           permanent: false,
           cipherIds: ["a"],

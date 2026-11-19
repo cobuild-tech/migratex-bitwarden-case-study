@@ -290,6 +290,8 @@ export type NavItemProps = {
   onClick?: () => void;
   ariaExpanded?: boolean;
   ariaControls?: string;
+  /** Overrides the accessible name; otherwise the text, which only collapsed navs expose by label. */
+  ariaLabel?: string;
   className?: string;
 };
 export function NavItem({
@@ -303,6 +305,7 @@ export function NavItem({
   onClick,
   ariaExpanded,
   ariaControls,
+  ariaLabel,
   className,
 }: NavItemProps) {
   const state = useSideNav();
@@ -330,7 +333,7 @@ export function NavItem({
           aria-expanded={ariaExpanded}
           aria-controls={ariaControls}
           title={state.open ? text : undefined}
-          aria-label={!state.open ? text : undefined}
+          aria-label={ariaLabel ?? (!state.open ? text : undefined)}
           className={classes}
           onClick={onClick}
         >
@@ -343,7 +346,7 @@ export function NavItem({
           aria-expanded={ariaExpanded}
           aria-controls={ariaControls}
           title={state.open ? text : undefined}
-          aria-label={!state.open ? text : undefined}
+          aria-label={ariaLabel ?? (!state.open ? text : undefined)}
           className={classes}
           onClick={onClick}
         >
@@ -358,7 +361,10 @@ export function NavGroup({
   text,
   icon,
   href,
+  active,
+  ariaLabel,
   children,
+  open: openInput,
   defaultOpen = false,
   hideIfEmpty = false,
   disableToggleOnClick = false,
@@ -366,37 +372,82 @@ export function NavGroup({
   end,
 }: NavItemProps & {
   children?: ReactNode;
+  /**
+   * Angular's `[open]` input: each new value opens or closes the group, and the user can still
+   * toggle it in between. Leave unset to start from `defaultOpen`.
+   */
+  open?: boolean;
   defaultOpen?: boolean;
   hideIfEmpty?: boolean;
   disableToggleOnClick?: boolean;
 }) {
   const sideNav = useSideNav();
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(openInput ?? defaultOpen);
+  const [lastOpenInput, setLastOpenInput] = useState(openInput);
+  if (openInput !== lastOpenInput) {
+    setLastOpenInput(openInput);
+    if (openInput != null) {
+      setOpen(openInput);
+    }
+  }
   if (hideIfEmpty && !children) return null;
   const id = `nav-group-${text.replace(/\W+/g, "-").toLowerCase()}`;
-  return (
-    <bit-nav-group>
-      <NavItem
-        text={text}
-        icon={icon}
-        href={sideNav.version === "vfo1" ? undefined : href}
-        start={start}
-        end={
+  const chevron = (
+    <Icon
+      name="bwi-angle-down"
+      className={cx("tw-transition-transform", open && "tw-rotate-180")}
+    />
+  );
+  // A row that navigates (a route with toggling disabled) keeps its link even in VFO1, and only
+  // its chevron toggles the group, as `disableToggleOnClick` does in Angular.
+  const rowNavigates = disableToggleOnClick && href != null;
+  const row = (
+    <NavItem
+      text={text}
+      ariaLabel={ariaLabel}
+      icon={icon}
+      href={rowNavigates || sideNav.version !== "vfo1" ? href : undefined}
+      active={active}
+      start={start}
+      end={
+        rowNavigates ? (
+          end
+        ) : (
           <>
             {end}
-            <Icon
-              name="bwi-angle-down"
-              className={cx("tw-transition-transform", open && "tw-rotate-180")}
-            />
+            {chevron}
           </>
-        }
-        ariaExpanded={sideNav.version === "vfo1" ? open : undefined}
-        ariaControls={sideNav.version === "vfo1" ? id : undefined}
-        onClick={() => {
-          if (!sideNav.open) sideNav.setOpen(true);
-          if (!disableToggleOnClick) setOpen(!open);
-        }}
-      />
+        )
+      }
+      ariaExpanded={!rowNavigates && sideNav.version === "vfo1" ? open : undefined}
+      ariaControls={!rowNavigates && sideNav.version === "vfo1" ? id : undefined}
+      onClick={() => {
+        if (!sideNav.open) sideNav.setOpen(true);
+        if (!disableToggleOnClick) setOpen(!open);
+      }}
+    />
+  );
+  return (
+    <bit-nav-group>
+      {rowNavigates ? (
+        <div className="tw-flex tw-items-center">
+          <div className="tw-min-w-0 tw-flex-1">{row}</div>
+          {sideNav.open && (
+            <button
+              type="button"
+              aria-label={text}
+              aria-expanded={open}
+              aria-controls={id}
+              className="tw-rounded-lg tw-p-3 hover:tw-bg-bg-nav-hover focus-visible:tw-ring-2"
+              onClick={() => setOpen(!open)}
+            >
+              {chevron}
+            </button>
+          )}
+        </div>
+      ) : (
+        row
+      )}
       <div
         id={id}
         role="group"

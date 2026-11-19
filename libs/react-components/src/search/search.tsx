@@ -44,6 +44,10 @@ export type SearchProps = {
   /** Enables the ⌘/Ctrl+F shortcut and its hints. Esc clears the field regardless. */
   useKeyShortcuts?: boolean;
   className?: string;
+  /** An `id` attribute on the `<bit-search>` host, as Angular templates set it. */
+  id?: string;
+  /** An `aria-label` attribute on the `<bit-search>` host. */
+  "aria-label"?: string;
   ref?: Ref<SearchHandle>;
 };
 
@@ -60,6 +64,8 @@ export function Search({
   size = "base",
   useKeyShortcuts = false,
   className,
+  id: hostId,
+  "aria-label": hostAriaLabel,
   ref,
 }: SearchProps) {
   const { t } = useI18n();
@@ -113,7 +119,7 @@ export function Search({
   };
 
   return (
-    <bit-search className={className}>
+    <bit-search className={className} id={hostId} aria-label={hostAriaLabel}>
       <form
         {...{ bitfieldcontainer: "" }}
         noValidate

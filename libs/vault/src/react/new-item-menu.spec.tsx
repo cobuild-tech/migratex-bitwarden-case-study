@@ -149,6 +149,28 @@ describe("React new item flow", () => {
       expect(container.querySelector("button")).toBeNull();
     });
 
+    it.each([false, true])(
+      "renders inside a coachmark anchor without an update loop (open=%s)",
+      async (open) => {
+        // A fresh coachmark object each render, as useCoachmarkAnchor returns it.
+        function Host() {
+          const coachmark = {
+            open,
+            popover: <div>tour step</div>,
+            onOpenChange: () => {},
+            position: "below-center" as never,
+          };
+          return <NewCipherMenu canCreateCipher canCreateFolder coachmark={coachmark} />;
+        }
+        renderWithServices(<Host />, services());
+        await act(async () => {});
+        expect(document.body.textContent?.includes("tour step")).toBe(open);
+        // The menu still opens from the anchored button.
+        await act(async () => fireEvent.click(buttonNamed("add")));
+        expect(buttonNamed("typeLogin")).toBeTruthy();
+      },
+    );
+
     it("legacy dropdown lists the allowed types and emits cipherAdded", async () => {
       const onCipherAdded = jest.fn();
       const onFolderAdded = jest.fn();

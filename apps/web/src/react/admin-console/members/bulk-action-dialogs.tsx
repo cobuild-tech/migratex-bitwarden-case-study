@@ -40,14 +40,25 @@ import { memberName, resolveAvatarId } from "./member-helpers";
 type BulkActionMember = BulkMember & { hasMasterPassword?: boolean };
 type BulkResponse = { data: OrganizationUserBulkResponse[] };
 
-export type BulkRemoveDialogData = {
+type OrganizationBulkDialogData = {
   organizationId: string;
   users: BulkActionMember[];
 };
 
-export type BulkDeleteDialogData = BulkRemoveDialogData;
+/**
+ * Organization members pass `organizationId`; the provider members page (u27) passes its own
+ * `deleteUsers` (`BaseBulkRemoveComponent.deleteUsers`) and shares this view.
+ */
+export type BulkRemoveDialogData =
+  | OrganizationBulkDialogData
+  | {
+      users: BulkActionMember[];
+      deleteUsers: (userIds: string[]) => Promise<{ data: { id: string; error: string }[] }>;
+    };
 
-export type BulkRestoreRevokeDialogData = BulkRemoveDialogData & {
+export type BulkDeleteDialogData = OrganizationBulkDialogData;
+
+export type BulkRestoreRevokeDialogData = OrganizationBulkDialogData & {
   isRevoking: boolean;
 };
 
@@ -168,7 +179,8 @@ function NoMasterPasswordDetails({ user }: { user: BulkActionMember }) {
 /** React port of `BulkRemoveDialogComponent`. */
 export function BulkRemoveDialog() {
   const { t } = useI18n();
-  const { organizationId, users } = useDialogData<BulkRemoveDialogData>();
+  const data = useDialogData<BulkRemoveDialogData>();
+  const { users } = data;
   const ref = useDialogRef();
   const api = useService(OrganizationUserApiService);
   const [done, setDone] = useState(false);
@@ -183,10 +195,11 @@ export function BulkRemoveDialog() {
 
   const submit = async () => {
     try {
-      const response = await api.removeManyOrganizationUsers(
-        organizationId,
-        users.map((user) => user.id),
-      );
+      const userIds = users.map((user) => user.id);
+      const response =
+        "deleteUsers" in data
+          ? await data.deleteUsers(userIds)
+          : await api.removeManyOrganizationUsers(data.organizationId, userIds);
       setStatuses(
         new Map(
           response.data.map((entry) => [

@@ -1,3 +1,4 @@
+import { EnvironmentInjector, runInInjectionContext } from "@angular/core";
 import { ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { firstValueFrom, map, of, switchMap } from "rxjs";
 
@@ -50,6 +51,8 @@ import {
 } from "@bitwarden/react-core";
 
 import type { CipherFormConfig } from "../cipher-form/abstractions/cipher-form-config.service";
+import { CipherFormService } from "../cipher-form/abstractions/cipher-form.service";
+import { DefaultCipherFormService } from "../cipher-form/services/default-cipher-form.service";
 
 import { openAttachmentsDialog } from "./cipher-attachments";
 import { AttachmentDialogResult } from "./cipher-form-login-data";
@@ -125,6 +128,28 @@ type VaultItemDialogData = VaultItemDialogParams & {
   host: VaultItemDialogHostOptions;
 };
 
+/**
+ * `CipherFormModule`'s `CipherFormService` provider. The Angular dialog gets it from that module's
+ * import, not from the root injector, so the React dialog creates the same default in Angular's
+ * environment injector, unless something above already provides one. (`CipherFormGenerationService`
+ * comes from the host's `serviceOverrides`.)
+ */
+function useCipherFormModuleServices(): ReadonlyArray<readonly [ServiceToken<unknown>, unknown]> {
+  const locator = useServiceLocator();
+  return useMemo(() => {
+    if (locator.getOptional(CipherFormService)) {
+      return [];
+    }
+    const injector = locator.get(EnvironmentInjector);
+    return [
+      [
+        CipherFormService as unknown as ServiceToken<unknown>,
+        runInInjectionContext(injector, () => new DefaultCipherFormService()),
+      ],
+    ];
+  }, [locator]);
+}
+
 /** Overrides some service tokens for a subtree, falling back to the surrounding locator. */
 export function ServiceOverrides({
   overrides,
@@ -150,9 +175,11 @@ export function ServiceOverrides({
 export function VaultItemDialog() {
   const data = useDialogData<VaultItemDialogData>();
   const dialogs = useService(DialogService);
+  const cipherFormServices = useCipherFormModuleServices();
   const overrides = useMemo(
     () =>
       [
+        ...cipherFormServices,
         // `VaultViewPasswordHistoryService`, opening the React history dialog.
         [
           ViewPasswordHistoryService,
@@ -164,7 +191,7 @@ export function VaultItemDialog() {
         ] as const,
         ...(data.host.serviceOverrides ?? []),
       ] as ReadonlyArray<readonly [ServiceToken<unknown>, unknown]>,
-    [dialogs, data.host.serviceOverrides],
+    [cipherFormServices, dialogs, data.host.serviceOverrides],
   );
   return (
     <ServiceOverrides overrides={overrides}>

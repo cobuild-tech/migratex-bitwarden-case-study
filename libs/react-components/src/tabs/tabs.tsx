@@ -170,7 +170,8 @@ export function TabGroup({
                     <Icon name={tab.props.startIcon} className="tw-text-base" />
                   )}
                   <span className="tw-min-w-0 tw-truncate">{tab.props.label}</span>
-                  {tab.props.berryValue != null && <Berry value={tab.props.berryValue} />}
+                  {/* `@if (tab.berryValue())`: 0 shows no berry. */}
+                  {!!tab.props.berryValue && <Berry value={tab.props.berryValue} />}
                   {tab.props.endIcon && <Icon name={tab.props.endIcon} className="tw-text-base" />}
                 </span>
               </button>
@@ -232,6 +233,8 @@ export type TabLink = {
   berryValue?: number;
   startIcon?: BitwardenIcon;
   endIcon?: BitwardenIcon;
+  /** `<ng-content select="[slot=end]">`, after the end icon. */
+  end?: ReactNode;
   onClick?: () => void;
 };
 
@@ -305,8 +308,10 @@ export function TabNavBar({ links, label = "" }: { links: TabLink[]; label?: str
                 <span className={TAB_LABEL_CONTENT_CLASSES}>
                   {link.startIcon && <Icon name={link.startIcon} className="tw-text-base" />}
                   <span className="tw-min-w-0 tw-truncate">{link.label}</span>
-                  {link.berryValue != null && <Berry value={link.berryValue} />}
+                  {/* `@if (berryValue())`: 0 shows no berry. */}
+                  {!!link.berryValue && <Berry value={link.berryValue} />}
                   {link.endIcon && <Icon name={link.endIcon} className="tw-text-base" />}
+                  {link.end}
                 </span>
               </a>
             </bit-tab-link>

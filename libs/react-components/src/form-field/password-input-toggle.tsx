@@ -21,6 +21,9 @@ export function PasswordInputToggle({
   toggled: toggledProp,
   onToggledChange,
   onClick,
+  // Every Angular `bitPasswordInputToggle` is a `type="button"`; a visibility toggle inside a
+  // form must never submit it.
+  type = "button",
   ...rest
 }: PasswordInputToggleProps) {
   const { t } = useI18n();
@@ -42,6 +45,7 @@ export function PasswordInputToggle({
   return (
     <IconButton
       {...rest}
+      type={type}
       icon={toggled ? "bwi-eye-slash" : "bwi-eye"}
       title={t("toggleVisibility")}
       aria-label={t("toggleVisibility")}

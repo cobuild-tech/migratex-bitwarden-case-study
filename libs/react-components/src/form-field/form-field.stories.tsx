@@ -192,7 +192,11 @@ export const Required: Story = {
 export const HiddenLabel: Story = {
   render: () => (
     <div className="tw-flex tw-items-center tw-gap-2">
-      <FormField disableMargin className="tw-w-44" label={<Label className="tw-sr-only">Rows per page</Label>}>
+      <FormField
+        disableMargin
+        className="tw-w-44"
+        label={<Label className="tw-sr-only">Rows per page</Label>}
+      >
         <AdvancedSelectControl
           items={[
             { value: 10, label: "10 rows per page" },

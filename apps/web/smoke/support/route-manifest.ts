@@ -319,7 +319,15 @@ export const ROUTES: SmokeRoute[] = [
   ]),
 
   // u29–u30: vault
-  ...guarded("u30-individual-vault", ["#/vault", "#/folders"]),
+  ...guarded("u30-individual-vault", [
+    "#/vault",
+    // VFO1 scope routes. Logged out, authGuard runs before the VFO1 and scope guards, so each
+    // saves its own path.
+    `#/vault/${PLACEHOLDER_ORG_ID}`,
+    `#/vault/${PLACEHOLDER_ORG_ID}/my-items`,
+    `#/vault/${PLACEHOLDER_ORG_ID}/shared-folders`,
+    "#/folders",
+  ]),
 
   // u31: shell. The root redirect guard and the wildcard both end on the login page.
   ...bouncesToLogin("u31-shell-flip", ["#/", "#/does-not-exist"]),

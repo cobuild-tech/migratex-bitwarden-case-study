@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base",
+  "angularCompilerOptions": {
+    "strictTemplates": true
+  },
+  "files": [
+    "../web/src/polyfills.ts",
+    "../web/src/theme.ts",
+    "src/main.tsx",
+    "../web/src/app/app.module.ts"
+  ],
+  "include": ["../web/src/connectors/*.ts", "../web/src/connectors/platform/*.ts"]
+}

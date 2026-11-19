@@ -72,16 +72,25 @@ function FullExampleForm() {
   const submit = (event: FormEvent) => event.preventDefault();
   return (
     <form onSubmit={submit}>
-      <FormField label={<Label>Name</Label>} required><Input /></FormField>
-      <FormField label={<Label>Email</Label>} required><Input type="email" /></FormField>
+      <FormField label={<Label>Name</Label>} required>
+        <Input />
+      </FormField>
+      <FormField label={<Label>Email</Label>} required>
+        <Input type="email" />
+      </FormField>
       <FormField label={<Label>Country</Label>} required>
         <Select items={countries} value={country} onChange={setCountry} />
       </FormField>
       <FormField label={<Label>Groups</Label>} required>
         <MultiSelect baseItems={groups} value={selectedGroups} onChange={setSelectedGroups} />
       </FormField>
-      <FormField label={<Label>Age</Label>}><Input type="number" min={0} max={150} /></FormField>
-      <FormControl label={<Label>Agree to terms</Label>} hint={<Hint>Required for the service to work properly</Hint>}>
+      <FormField label={<Label>Age</Label>}>
+        <Input type="number" min={0} max={150} />
+      </FormField>
+      <FormControl
+        label={<Label>Agree to terms</Label>}
+        hint={<Hint>Required for the service to work properly</Hint>}
+      >
         <Checkbox checked={terms} onChange={(event) => setTerms(event.target.checked)} />
       </FormControl>
       <FormControlGroup value={updates} onChange={(value) => setUpdates(String(value))}>
@@ -89,7 +98,9 @@ function FullExampleForm() {
         <RadioButton value="no" label={<Label>No</Label>} />
         <RadioButton value="later" label={<Label>Decide later</Label>} />
       </FormControlGroup>
-      <Button type="submit" buttonType="primary">Submit</Button>
+      <Button type="submit" buttonType="primary">
+        Submit
+      </Button>
     </form>
   );
 }

@@ -106,6 +106,10 @@ export function VaultFilter({
     undefined,
   );
   const trashTree = useObservable<TreeNode<VaultFilterType> | undefined>(trashTree$, undefined);
+  const bridgeCollectionTree = useObservable<TreeNode<VaultFilterType> | undefined>(
+    vaultFilterService.collectionTree$,
+    undefined,
+  );
   const collapsed = useObservable(vaultFilterService.collapsedFilterNodes$, EMPTY_COLLAPSED);
 
   const loaded = typeTree != null && collectionTree != null && trashTree != null;
@@ -121,6 +125,8 @@ export function VaultFilter({
       relative: true,
       queryParams: filterNodeQueryParams(node.id, vfo1),
       queryParamsHandling: "merge",
+      // RoutedVaultFilterService.createRoute: filter clicks keep focus on the filter.
+      focusAfterNav: false,
     });
   };
 
@@ -163,7 +169,11 @@ export function VaultFilter({
             </a>
           </div>
           <div className="tw-p-5" data-testid="filters-body">
-            <div className="tw-mb-4">
+            {/* Angular's `<bit-search appAutofocus>`: RouterFocusManagerService skips moving focus
+                to <main> on navigation while <main> has an `[appAutofocus]` element, so every vault
+                navigation (deep links, crumbs, back/forward) keeps focus as in Angular. The focus
+                itself is the effect above. */}
+            <div className="tw-mb-4" {...{ appautofocus: "" }}>
               <Search
                 ref={searchRef}
                 placeholder={t(searchPlaceholderKey(filter, vfo1))}
@@ -177,6 +187,7 @@ export function VaultFilter({
               showHeader
               filter={filter}
               collapsed={collapsed}
+              bridgeCollectionTree={bridgeCollectionTree}
               onSelect={select}
               onToggle={toggleCollapse}
             />
@@ -184,6 +195,7 @@ export function VaultFilter({
               tree={collectionTree}
               filter={filter}
               collapsed={collapsed}
+              bridgeCollectionTree={bridgeCollectionTree}
               onSelect={select}
               onToggle={toggleCollapse}
             />
@@ -191,6 +203,7 @@ export function VaultFilter({
               tree={trashTree}
               filter={filter}
               collapsed={collapsed}
+              bridgeCollectionTree={bridgeCollectionTree}
               onSelect={select}
               onToggle={toggleCollapse}
             />
@@ -203,6 +216,11 @@ export function VaultFilter({
 
 type FilterSectionProps = {
   tree: TreeNode<VaultFilterType>;
+  /**
+   * `vaultFilterService.collectionTree$`, the tree `RoutedVaultFilterBridgeService` resolves the
+   * selected collection in (the section trees only hold the "All collections" node).
+   */
+  bridgeCollectionTree: TreeNode<VaultFilterType> | undefined;
   showHeader?: boolean;
   filter: ACRoutedVaultFilterModel;
   collapsed: Set<string>;
@@ -216,6 +234,7 @@ function FilterSection({
   showHeader = false,
   filter,
   collapsed,
+  bridgeCollectionTree,
   onSelect,
   onToggle,
 }: FilterSectionProps) {
@@ -252,7 +271,11 @@ function FilterSection({
             className="filter-button"
             onClick={() => onSelect(head)}
           >
-            <h3 className={cx(isFilterNodeSelected(head.id, filter) && "active")}>
+            <h3
+              className={cx(
+                isFilterNodeSelected(head.id, filter, bridgeCollectionTree) && "active",
+              )}
+            >
               &nbsp;{headName}
             </h3>
           </button>
@@ -264,6 +287,7 @@ function FilterSection({
             nodes={tree.children}
             filter={filter}
             collapsed={collapsed}
+            bridgeCollectionTree={bridgeCollectionTree}
             onSelect={onSelect}
             onToggle={onToggle}
           />
@@ -277,6 +301,7 @@ function FilterOptions({
   nodes,
   filter,
   collapsed,
+  bridgeCollectionTree,
   onSelect,
   onToggle,
 }: Omit<FilterSectionProps, "tree" | "showHeader"> & { nodes: TreeNode<VaultFilterType>[] }) {
@@ -289,7 +314,10 @@ function FilterOptions({
         return (
           <li
             key={f.node.id}
-            className={cx("filter-option", isFilterNodeSelected(f.node.id, filter) && "active")}
+            className={cx(
+              "filter-option",
+              isFilterNodeSelected(f.node.id, filter, bridgeCollectionTree) && "active",
+            )}
           >
             <span className="filter-buttons">
               {hasChildren && (
@@ -331,6 +359,7 @@ function FilterOptions({
                   nodes={f.children}
                   filter={filter}
                   collapsed={collapsed}
+                  bridgeCollectionTree={bridgeCollectionTree}
                   onSelect={onSelect}
                   onToggle={onToggle}
                 />

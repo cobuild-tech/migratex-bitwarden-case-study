@@ -121,7 +121,11 @@ export function RemovePasswordPage() {
   if (loading || !organization) {
     return (
       <div className="tw-text-center">
-        <Icon name="bwi-spinner" className="bwi-spin bwi-2x tw-text-muted" ariaLabel={t("loading")} />
+        <Icon
+          name="bwi-spinner"
+          className="bwi-spin bwi-2x tw-text-muted"
+          ariaLabel={t("loading")}
+        />
       </div>
     );
   }

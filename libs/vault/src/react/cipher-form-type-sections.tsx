@@ -606,6 +606,7 @@ export function SshKeySection({ originalCipherView = null }: TypeSectionProps) {
         <FormField
           controlId="privateKey"
           label={t("sshPrivateKey")}
+          readOnly
           suffix={[
             <PasswordInputToggle key="toggle" data-testid="toggle-privateKey-visibility" />,
             ...(showImport
@@ -624,10 +625,10 @@ export function SshKeySection({ originalCipherView = null }: TypeSectionProps) {
         >
           <Input type="password" readOnly disabled={off} value={value?.privateKey ?? ""} />
         </FormField>
-        <FormField controlId="publicKey" label={t("sshPublicKey")}>
+        <FormField controlId="publicKey" label={t("sshPublicKey")} readOnly>
           <Input readOnly disabled={off} value={value?.publicKey ?? ""} />
         </FormField>
-        <FormField controlId="keyFingerprint" label={t("sshFingerprint")}>
+        <FormField controlId="keyFingerprint" label={t("sshFingerprint")} readOnly>
           <Input readOnly disabled={off} value={value?.keyFingerprint ?? ""} />
         </FormField>
       </Card>

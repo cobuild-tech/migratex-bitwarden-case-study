@@ -2,6 +2,11 @@ import { formatUnit } from "./format-duration";
 
 const lists = new Map<string, Intl.ListFormat>();
 
+/** React-friendly equivalent of the `remainingTime` Angular pipe. */
+export function remainingTime(locale: string, notAfter: string, nowMs: number): string {
+  return formatRemaining(locale, Date.parse(notAfter) - nowMs);
+}
+
 /**
  * A short countdown such as "2h 5m" or "47m", localized through `Intl`. Rounds up, so it never
  * undersells the time left.

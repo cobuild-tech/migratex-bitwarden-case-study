@@ -1,6 +1,34 @@
 import { AccessCondition } from "../abstractions/access-rule";
 
-import { approvalMethodLabelKeys } from "./approval-method";
+import { approvalMethod, approvalMethodLabelKeys } from "./approval-method";
+
+describe("approvalMethod", () => {
+  const messages: Record<string, string> = {
+    pamAccessRuleConditionRequiresApproval: "Requires approval",
+    pamAccessRuleConditionIpRestricted: "IP restricted",
+    pamAccessRuleConditionAutoApproved: "Auto-approved",
+  };
+  const translate = (key: string) => messages[key] ?? key;
+
+  it("matches every approvalMethod pipe scenario", () => {
+    expect(approvalMethod([], translate)).toBe("Auto-approved");
+    expect(
+      approvalMethod(
+        [{ kind: "ip_allowlist", cidrs: ["10.0.0.0/8"] }] as AccessCondition[],
+        translate,
+      ),
+    ).toBe("IP restricted");
+    expect(
+      approvalMethod(
+        [
+          { kind: "human_approval" },
+          { kind: "ip_allowlist", cidrs: ["10.0.0.0/8"] },
+        ] as AccessCondition[],
+        translate,
+      ),
+    ).toBe("Requires approval, IP restricted");
+  });
+});
 
 describe("approvalMethodLabelKeys", () => {
   it("returns only the auto-approved key when there are no conditions", () => {

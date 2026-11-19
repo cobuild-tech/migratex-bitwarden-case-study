@@ -19,6 +19,8 @@ export type HeaderProps = {
   subtitle?: ReactNode;
   tabs?: ReactNode;
   children?: ReactNode;
+  /** `[slot=secondary]`: a right-aligned row under the actions. The VFO1 header has no such slot. */
+  secondary?: ReactNode;
   promotedHeading?: ReactNode;
   version?: "default" | "vfo1";
   className?: string;
@@ -34,6 +36,7 @@ export function Header({
   subtitle,
   tabs,
   children,
+  secondary,
   promotedHeading,
   version = "vfo1",
   className,
@@ -70,7 +73,12 @@ export function Header({
               </h1>
               {subtitle}
             </div>
-            <div className="tw-ml-auto tw-flex tw-items-center tw-gap-2">{children}</div>
+            <div className="tw-ml-auto tw-flex tw-flex-col tw-gap-4">
+              <div className="tw-flex tw-min-w-max tw-items-center tw-justify-end tw-gap-2">
+                {children}
+              </div>
+              <div className="tw-ml-auto empty:tw-hidden">{secondary}</div>
+            </div>
           </div>
           {tabs && (
             <div data-tabs className="-tw-mb-px">

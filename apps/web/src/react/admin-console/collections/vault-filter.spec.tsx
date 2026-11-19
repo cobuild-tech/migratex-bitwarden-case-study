@@ -3,6 +3,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { createElement } from "react";
 import { BehaviorSubject, firstValueFrom, Observable, of } from "rxjs";
 
+import { Unassigned } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -15,7 +16,12 @@ import {
   RestrictedCipherType,
   RestrictedItemTypesService,
 } from "@bitwarden/common/vault/services/restricted-item-types.service";
-import { CipherTypeFilter, VaultFilterServiceAbstraction } from "@bitwarden/vault";
+import {
+  CipherTypeFilter,
+  CollectionFilter,
+  VaultFilterServiceAbstraction,
+  VaultFilterType,
+} from "@bitwarden/vault";
 
 import { ACRoutedVaultFilterModel } from "../../../app/admin-console/organizations/collections/models/ac-routed-vault-filter.model";
 import { renderWithServices } from "../../billing/billing-test-utils";
@@ -64,6 +70,13 @@ describe("org VaultFilter (React)", () => {
     });
     collapsed$ = new BehaviorSubject(new Set<string>());
     vaultFilterService.collapsedFilterNodes$ = collapsed$;
+    // The bridge's collection tree: All collections > Unassigned (null) + COLLECTION_ID.
+    const bridgeRoot = new TreeNode<CollectionFilter>({ id: "AllCollections" } as never, null);
+    bridgeRoot.children.push(
+      new TreeNode<CollectionFilter>({ id: COLLECTION_ID } as never, bridgeRoot),
+      new TreeNode<CollectionFilter>({ id: null } as never, bridgeRoot),
+    );
+    vaultFilterService.collectionTree$ = of(bridgeRoot);
     vaultFilterService.cipherTypeFilters$ = of([
       { id: "favorites", name: "favorites", type: "favorites", icon: "bwi-star" },
       { id: "login", name: "typeLogin", type: CipherType.Login, icon: "bwi-globe" },
@@ -170,7 +183,8 @@ describe("org VaultFilter (React)", () => {
         "searchDriversLicense",
       );
       expect(searchPlaceholderKey(f({ type: "all" }), false)).toBe("searchVault");
-      expect(searchPlaceholderKey(f({}), false)).toBe("searchVault");
+      // No type and no collection: the bridge selects "All collections" (Angular parity).
+      expect(searchPlaceholderKey(f({}), false)).toBe("searchCollection");
     });
   });
 
@@ -203,6 +217,25 @@ describe("org VaultFilter (React)", () => {
       expect(isFilterNodeSelected("login", filter({ type: "login" }))).toBe(true);
       expect(isFilterNodeSelected("trash", filter({ type: "trash" }))).toBe(true);
       expect(isFilterNodeSelected("trash", filter({}))).toBe(false);
+    });
+
+    it("selects Collections only when the bridge finds the collection node (unknown id: none)", () => {
+      const tree = new TreeNode<VaultFilterType>(
+        { id: "AllCollections", name: "c" } as never,
+        null,
+      );
+      const known = new TreeNode<VaultFilterType>({ id: COLLECTION_ID, name: "k" } as never, tree);
+      const unassigned = new TreeNode<VaultFilterType>({ id: null, name: "u" } as never, tree);
+      tree.children.push(known, unassigned);
+      const sel = (f: Parameters<typeof filter>[0]) =>
+        isFilterNodeSelected("AllCollections", filter(f), tree);
+      expect(sel({})).toBe(true);
+      expect(sel({ collectionId: COLLECTION_ID })).toBe(true);
+      expect(sel({ collectionId: Unassigned })).toBe(true);
+      expect(sel({ collectionId: "not-in-tree" as never })).toBe(false);
+      expect(sel({ type: "card" })).toBe(false);
+      // createLegacyFilterForAdminConsole sets both nodes when a type and a collection are set.
+      expect(sel({ type: "card", collectionId: COLLECTION_ID })).toBe(true);
     });
 
     it("writes the createRoute query params", () => {
@@ -276,6 +309,13 @@ describe("org VaultFilter (React)", () => {
       expect(button("filter: trash")).not.toBeNull();
     });
 
+    it("marks the search with appAutofocus so the router focus manager leaves focus alone", async () => {
+      await setup();
+      // queryForAutofocusDescendents(main) uses "[appAutofocus], [bitAutofocus]".
+      expect(document.querySelectorAll("[appAutofocus], [bitAutofocus]")).toHaveLength(1);
+      expect(document.querySelector("[appAutofocus] input")).not.toBeNull();
+    });
+
     it("navigates with the bridge query params on click", async () => {
       const { navigate } = await setup();
 
@@ -284,6 +324,8 @@ describe("org VaultFilter (React)", () => {
         relative: true,
         queryParams: filterNodeQueryParams("card", false),
         queryParamsHandling: "merge",
+        // RoutedVaultFilterService.createRoute: focus stays on the filter (no jump to <main>).
+        focusAfterNav: false,
       });
 
       fireEvent.click(button("filter: allItems")!);
@@ -298,6 +340,19 @@ describe("org VaultFilter (React)", () => {
       const active = container.querySelectorAll("li.active");
       expect(active).toHaveLength(1);
       expect(active[0].textContent).toContain("trash");
+    });
+
+    it("marks Collections active for a known collection and not for an unknown one", async () => {
+      const activeCollections = async (collectionId: string) => {
+        const { container, unmount } = await setup({
+          filter: { organizationId: ORG_ID, collectionId: collectionId as CollectionId },
+        });
+        const active = [...container.querySelectorAll("li.active")].map((li) => li.textContent);
+        unmount();
+        return active.some((text) => /collections/i.test(text ?? ""));
+      };
+      expect(await activeCollections(COLLECTION_ID)).toBe(true);
+      expect(await activeCollections("not-in-tree")).toBe(false);
     });
 
     it("toggles collapse of the type section", async () => {

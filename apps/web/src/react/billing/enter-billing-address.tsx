@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { FormField, Icon, Input, Select } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
@@ -72,7 +72,7 @@ export function EnterBillingAddress({
   }, [scenario]);
   const [internal, setInternal] = useState(initial);
   const fields = value ?? internal;
-  const previousSupportsTaxId = useRef<boolean>();
+  const previousSupportsTaxId = useRef<boolean | undefined>(undefined);
   const supportsTaxId =
     scenario.supportsTaxId &&
     fields.country !== "US" &&
@@ -124,7 +124,9 @@ export function EnterBillingAddress({
     <FormField label={t(label)} disableMargin>
       <Input
         value={fields[key] ?? ""}
-        onChange={(event) => update({ [key]: event.currentTarget.value })}
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+          update({ [key]: event.currentTarget.value })
+        }
         autoComplete={autocomplete}
         data-testid={testId}
       />
@@ -180,7 +182,9 @@ export function EnterBillingAddress({
           >
             <Input
               value={fields.taxId ?? ""}
-              onChange={(event) => update({ taxId: event.currentTarget.value })}
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                update({ taxId: event.currentTarget.value })
+              }
               data-testid="tax-id"
             />
           </FormField>

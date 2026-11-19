@@ -39,6 +39,7 @@ import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
 import {
+  Hint,
   Button,
   Card,
   CardContent,
@@ -433,11 +434,7 @@ export function ItemDetails({
               data-testid="item-details-list"
             >
               {showOwnership && index === 0 ? (
-                <OrgIcon
-                  tierType={organization!.productTierType}
-                  size="large"
-                  title={ownerTitle}
-                />
+                <OrgIcon tierType={organization!.productTierType} size="large" title={ownerTitle} />
               ) : (
                 <i
                   className={cx("bwi bwi-lg", itemIconClass(item, vfo1))}
@@ -560,7 +557,7 @@ export function LoginCredentialsView({
             }
             hint={
               showChangePasswordLink ? (
-                <span className="tw-flex tw-mb-3 tw-items-center">
+                <Hint className="tw-flex tw-mb-3 tw-items-center">
                   <i className="bwi bwi-exclamation-triangle tw-text-warning" aria-hidden="true" />
                   <span className="tw-ml-2 tw-mr-1">{t("atRiskPassword")}</span>
                   {changePasswordLink && (
@@ -576,7 +573,7 @@ export function LoginCredentialsView({
                       {t("changeNow")}
                     </Link>
                   )}
-                </span>
+                </Hint>
               ) : undefined
             }
             suffix={flat(

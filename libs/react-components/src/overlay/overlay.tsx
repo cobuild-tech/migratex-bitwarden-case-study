@@ -152,6 +152,9 @@ export type OverlayDom = {
   pane: HTMLElement;
 };
 
+/** Focus inside an overlay host when its attach effect cleaned up; restored if it re-attaches. */
+const focusedBeforeDetach = new WeakMap<HTMLElement, HTMLElement>();
+
 export function createOverlayDom(): OverlayDom {
   const host = document.createElement("div");
   const pane = document.createElement("div");
@@ -268,6 +271,14 @@ function AttachedConnectedOverlay({
     }
 
     container.appendChild(host);
+    // React re-runs this effect on the same host when it hides and re-shows the subtree (a
+    // suspended child, for example). Detaching the host blurred whatever was focused inside it,
+    // such as a menu's first item, so give focus back on re-attach.
+    const refocus = focusedBeforeDetach.get(host);
+    focusedBeforeDetach.delete(host);
+    if (refocus != null && host.contains(refocus) && document.activeElement !== refocus) {
+      refocus.focus();
+    }
     try {
       (host as HTMLElement & { showPopover?: () => void }).showPopover?.();
     } catch {
@@ -294,6 +305,10 @@ function AttachedConnectedOverlay({
       window.removeEventListener("resize", reposition);
       removeAttached(entry);
       backdrop?.remove();
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && host.contains(active)) {
+        focusedBeforeDetach.set(host, active);
+      }
       host.remove();
     };
     // Created once per attachment, like `OverlayRef`; later prop changes are read from `latest`.

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, signal, inject } from "@angular/core";
+import { Component, DestroyRef, OnInit, StaticProvider, signal, inject } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
 import { BehaviorSubject, combineLatest, map, merge, shareReplay, switchMap } from "rxjs";
@@ -28,28 +28,34 @@ import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
 import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
 
+export const deviceApprovalsProviders = [
+  safeProvider({
+    provide: OrganizationAuthRequestApiService,
+    deps: [ApiService],
+  }),
+  safeProvider({
+    provide: OrganizationAuthRequestService,
+    deps: [
+      OrganizationAuthRequestApiService,
+      KeyService,
+      LegacyCompatKeyService,
+      EncryptService,
+      OrganizationUserApiService,
+      AccountService,
+    ],
+  }),
+] satisfies SafeProvider[];
+
+// SafeProvider adds compile-time DI tags to Angular's runtime-compatible provider objects.
+export const deviceApprovalsReactProviders =
+  deviceApprovalsProviders as unknown as StaticProvider[];
+
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   selector: "app-org-device-approvals",
   templateUrl: "./device-approvals.component.html",
-  providers: [
-    safeProvider({
-      provide: OrganizationAuthRequestApiService,
-      deps: [ApiService],
-    }),
-    safeProvider({
-      provide: OrganizationAuthRequestService,
-      deps: [
-        OrganizationAuthRequestApiService,
-        KeyService,
-        LegacyCompatKeyService,
-        EncryptService,
-        OrganizationUserApiService,
-        AccountService,
-      ],
-    }),
-  ] satisfies SafeProvider[],
+  providers: deviceApprovalsProviders,
   imports: [SharedModule, StatusLockupComponent, HeaderModule, IconModule],
 })
 export class DeviceApprovalsComponent implements OnInit {

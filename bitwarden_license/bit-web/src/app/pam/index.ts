@@ -58,14 +58,15 @@ export { conflictingCollectionIds } from "./helpers/collection-conflicts";
 export { accessRuleDeleteConfirmOptions } from "./helpers/access-rule-delete-confirm";
 export { accessRuleDeactivateConfirmOptions } from "./helpers/access-rule-deactivate-confirm";
 export { filterRulesToToggle } from "./helpers/filter-rules-to-toggle";
-export { approvalMethodLabelKeys } from "./helpers/approval-method";
+export { approvalMethod, approvalMethodLabelKeys } from "./helpers/approval-method";
 export {
   AccessRuleStatusFilter,
   AccessRuleFilter,
   accessRuleMatchesFilter,
 } from "./helpers/access-rule-table";
-export { formatRelativeTime } from "./date/relative-time";
-export { formatRemaining } from "./date/format-remaining";
+export { durationLong, durationShort } from "./date/format-duration";
+export { formatRelativeTime, relativeTime } from "./date/relative-time";
+export { formatRemaining, remainingTime } from "./date/format-remaining";
 export { liveActiveLease, rereadOnLapse } from "./helpers/lease-liveness";
 export { requestedWindowSeconds } from "./helpers/requested-window";
 export { elapsedLabel } from "./date/elapsed";

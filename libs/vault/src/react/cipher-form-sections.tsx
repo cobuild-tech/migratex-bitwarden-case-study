@@ -28,6 +28,7 @@ import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/gu
 import { CipherRepromptType, CipherType, FieldType } from "@bitwarden/common/vault/enums";
 import type { AlgorithmInfo } from "@bitwarden/generator-core";
 import {
+  Hint,
   announce,
   Button,
   Callout,
@@ -438,9 +439,9 @@ export function ItemDetailsSection() {
             disableMargin={!!config.hideIndividualVaultFields}
             hint={
               readOnlyNames.length > 0 ? (
-                <span data-testid="view-only-hint">
+                <Hint data-testid="view-only-hint">
                   {t("cannotRemoveViewOnlyCollections", readOnlyNames.join(", "))}
-                </span>
+                </Hint>
               ) : undefined
             }
           >

@@ -51,15 +51,21 @@ export class TableSelectionModel<T> {
 
   select(...rows: T[]): void {
     const allowed = rows.filter(this.canSelect);
-    if (!allowed.length) {return;}
+    if (!allowed.length) {
+      return;
+    }
     if (!this.multiSelect) {
       this.set([allowed[allowed.length - 1]]);
       return;
     }
     const next = [...this.current];
     for (const row of allowed) {
-      if (next.length >= this.max) {break;}
-      if (!next.includes(row)) {next.push(row);}
+      if (next.length >= this.max) {
+        break;
+      }
+      if (!next.includes(row)) {
+        next.push(row);
+      }
     }
     this.set(next);
   }
@@ -87,8 +93,9 @@ export class TableSelectionModel<T> {
   }
 
   private set(rows: readonly T[]): void {
-    if (rows.length === this.current.length && rows.every((row, i) => row === this.current[i]))
-      {return;}
+    if (rows.length === this.current.length && rows.every((row, i) => row === this.current[i])) {
+      return;
+    }
     this.current = rows;
     this.listeners.forEach((listener) => listener());
   }

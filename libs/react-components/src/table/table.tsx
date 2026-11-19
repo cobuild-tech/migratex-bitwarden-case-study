@@ -1,6 +1,7 @@
 import {
   HTMLAttributes,
   ReactNode,
+  TdHTMLAttributes,
   ThHTMLAttributes,
   useEffect,
   useMemo,
@@ -81,7 +82,7 @@ export function TableRow({
 /** The classes `[bitCell]` puts on its host. */
 export const tableCellClasses = "tw-p-3 has-[[biticonbutton]]:tw-py-1";
 
-export function TableCell({ className, ...props }: HTMLAttributes<HTMLTableCellElement>) {
+export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
   return <td {...props} {...{ bitcell: "" }} className={cx(className, tableCellClasses)} />;
 }
 

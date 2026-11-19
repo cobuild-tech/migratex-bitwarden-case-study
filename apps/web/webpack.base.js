@@ -43,7 +43,16 @@ const DEFAULT_PARAMS = {
  *      LOGGING?: boolean;
  *    };
  *  importAliases?: import("webpack").ResolveOptions["alias"];
+ *  react?: {
+ *      postcssConfig?: string;
+ *      indexTemplate?: string;
+ *      replaceModules?: [RegExp, string][];
+ *  };
  * }} params
+ *
+ * `app.entryModule` is optional: the React build (apps/web-react) has no Angular root module.
+ * `react` switches the main index.html template, the PostCSS config and module replacements.
+ * Everything else (connectors, WASM, env config, locales, CSP, assets) is shared unchanged.
  */
 module.exports.buildConfig = function buildConfig(params) {
   params = { ...DEFAULT_PARAMS, ...params };
@@ -89,7 +98,7 @@ module.exports.buildConfig = function buildConfig(params) {
           options: {
             sourceMap: true,
             postcssOptions: {
-              config: path.resolve(__dirname, "postcss.config.js"),
+              config: params.react?.postcssConfig ?? path.resolve(__dirname, "postcss.config.js"),
             },
           },
         },
@@ -116,7 +125,7 @@ module.exports.buildConfig = function buildConfig(params) {
 
   const plugins = [
     new HtmlWebpackPlugin({
-      template: path.resolve(__dirname, "src/index.html"),
+      template: params.react?.indexTemplate ?? path.resolve(__dirname, "src/index.html"),
       filename: "index.html",
       chunks: ["theme_head", "app/polyfills", "app/vendor", "app/main", "styles"],
     }),
@@ -213,11 +222,16 @@ module.exports.buildConfig = function buildConfig(params) {
       DEV_FLAGS: NODE_ENV === "development" ? envConfig["devFlags"] : {},
       ADDITIONAL_REGIONS: envConfig["additionalRegions"] ?? [],
     }),
+    // Kept in the React build: Angular libs and the Angular component islands still compile and
+    // run (headless Angular host) until u32 removes Angular. No entryModule is needed for React.
     new AngularWebpackPlugin({
       tsconfig: params.tsConfig,
-      entryModule: params.app.entryModule,
+      ...(params.app.entryModule ? { entryModule: params.app.entryModule } : {}),
       sourceMap: true,
     }),
+    ...(params.react?.replaceModules ?? []).map(
+      ([pattern, replacement]) => new webpack.NormalModuleReplacementPlugin(pattern, replacement),
+    ),
   ];
 
   // ref: https://webpack.js.org/configuration/dev-server/#devserver

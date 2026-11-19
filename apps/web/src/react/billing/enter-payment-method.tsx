@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useId, useImperativeHandle, useState } from "react";
+import { ChangeEvent, forwardRef, useEffect, useId, useImperativeHandle, useState } from "react";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -187,13 +187,20 @@ export const EnterPaymentMethod = forwardRef<
       disableMargin
       control={
         bankTouched && !fields.bankAccount[key]
-          ? { status: "INVALID", touched: true, errors: { required: true }, required: true }
+          ? {
+              status: "INVALID",
+              touched: true,
+              dirty: false,
+              errors: { required: true },
+              required: true,
+              requiredTrue: false,
+            }
           : undefined
       }
     >
       <Input
         value={fields.bankAccount[key]}
-        onChange={(event) =>
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
           patch({ bankAccount: { ...fields.bankAccount, [key]: event.currentTarget.value } })
         }
       />
@@ -319,7 +326,7 @@ export const EnterPaymentMethod = forwardRef<
               <FormField label={t("zipPostalCodeLabel")} disableMargin>
                 <Input
                   value={fields.billingAddress.postalCode}
-                  onChange={(event) =>
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
                     patch({
                       billingAddress: {
                         ...fields.billingAddress,

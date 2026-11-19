@@ -29,7 +29,10 @@ import { CollectionDialogOpener, useVaultCollectionDialogs } from "./use-vault-c
 import { collectionQueryParams } from "./vault-header-data";
 
 /** `router.navigate([], { queryParams, queryParamsHandling: "merge", replaceUrl: true })`. */
-export type VaultQueryNavigate = (queryParams: Record<string, string | null>) => void;
+export type VaultQueryNavigate = (
+  queryParams: Record<string, string | null>,
+  options?: { replaceUrl?: boolean },
+) => void;
 
 export type VaultCollectionActionsDeps = {
   api: Pick<ApiService, "deleteCollection">;
@@ -70,7 +73,9 @@ export function createVaultCollectionActions(deps: VaultCollectionActionsDeps) {
     .subscribe(() => refresh());
 
   const navigateToParent = (selected: TreeNode<CollectionAdminView>) =>
-    deps.navigate(collectionQueryParams(selected.parent?.node.id, deps.vfo1()));
+    deps.navigate(collectionQueryParams(selected.parent?.node.id, deps.vfo1()), {
+      replaceUrl: true,
+    });
 
   const showMissingPermissionsError = () =>
     deps.toast.showToast({ variant: "error", message: deps.i18n.t("missingPermissions") });

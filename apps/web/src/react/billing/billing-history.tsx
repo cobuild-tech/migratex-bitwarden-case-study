@@ -46,7 +46,7 @@ export function paymentMethodClasses(type: PaymentMethodType): string[] {
   }
 }
 
-function useLocale(): string {
+export function useLocale(): string {
   const i18n = useService(I18nService);
   const locale$ = useMemo(() => i18n.locale$ ?? of(""), [i18n]);
   return useObservable(locale$, "");

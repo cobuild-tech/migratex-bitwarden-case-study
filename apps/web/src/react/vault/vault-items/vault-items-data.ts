@@ -325,7 +325,11 @@ export function showDelete<C extends CipherViewLike>(
     return true;
   }
   const hasPersonalItems = selected.some(({ cipher }) => !cipher?.organizationId);
-  const uniqueCipherOrgIds = new Set(selected.flatMap((i) => i.cipher?.organizationId ?? []));
+  const uniqueCipherOrgIds = new Set(
+    selected.flatMap((i): string[] =>
+      i.cipher?.organizationId ? [i.cipher.organizationId as string] : [],
+    ),
+  );
   const canManageCollectionCiphers = selected
     .filter((item) => item.cipher)
     .every(({ cipher }) => canManageCollection(cipher!, ctx));
@@ -500,7 +504,10 @@ export function collectionGroups(collection: CollectionView) {
 }
 
 /** `Vfo1TerminologyService.collectionQueryParams`. */
-export function collectionQueryParams(collectionId: string | null | undefined, vfo1: boolean) {
+export function collectionQueryParams(
+  collectionId: string | null | undefined,
+  vfo1: boolean,
+): { collectionId: string | null; sharedFolderId: string | null } {
   const value = collectionId ?? null;
   return vfo1
     ? { sharedFolderId: value, collectionId: null }

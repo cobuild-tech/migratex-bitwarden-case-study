@@ -141,6 +141,78 @@
             "NODE_ENV": "development",
             "ENV": "selfhosted"
           }
+        },
+        "oss-react": {
+          "mode": "production",
+          "outputPath": "dist/apps/web/oss-react",
+          "webpackConfig": "apps/web-react/webpack.config.js",
+          "main": "apps/web-react/src/main.tsx"
+        },
+        "oss-react-dev": {
+          "mode": "development",
+          "outputPath": "dist/apps/web/oss-react-dev",
+          "webpackConfig": "apps/web-react/webpack.config.js",
+          "main": "apps/web-react/src/main.tsx",
+          "env": {
+            "NODE_ENV": "development",
+            "ENV": "development"
+          }
+        },
+        "commercial-react": {
+          "mode": "production",
+          "outputPath": "dist/apps/web/commercial-react",
+          "webpackConfig": "bitwarden_license/bit-web/webpack.react.config.js",
+          "main": "bitwarden_license/bit-web/src/main.tsx"
+        },
+        "commercial-react-dev": {
+          "mode": "development",
+          "outputPath": "dist/apps/web/commercial-react-dev",
+          "webpackConfig": "bitwarden_license/bit-web/webpack.react.config.js",
+          "main": "bitwarden_license/bit-web/src/main.tsx",
+          "env": {
+            "NODE_ENV": "development",
+            "ENV": "development"
+          }
+        },
+        "oss-selfhost-react": {
+          "mode": "production",
+          "outputPath": "dist/apps/web/oss-selfhost-react",
+          "webpackConfig": "apps/web-react/webpack.config.js",
+          "main": "apps/web-react/src/main.tsx",
+          "env": {
+            "NODE_ENV": "production",
+            "ENV": "selfhosted"
+          }
+        },
+        "oss-selfhost-react-dev": {
+          "mode": "development",
+          "outputPath": "dist/apps/web/oss-selfhost-react-dev",
+          "webpackConfig": "apps/web-react/webpack.config.js",
+          "main": "apps/web-react/src/main.tsx",
+          "env": {
+            "NODE_ENV": "development",
+            "ENV": "selfhosted"
+          }
+        },
+        "commercial-selfhost-react": {
+          "mode": "production",
+          "outputPath": "dist/apps/web/commercial-selfhost-react",
+          "webpackConfig": "bitwarden_license/bit-web/webpack.react.config.js",
+          "main": "bitwarden_license/bit-web/src/main.tsx",
+          "env": {
+            "NODE_ENV": "production",
+            "ENV": "selfhosted"
+          }
+        },
+        "commercial-selfhost-react-dev": {
+          "mode": "development",
+          "outputPath": "dist/apps/web/commercial-selfhost-react-dev",
+          "webpackConfig": "bitwarden_license/bit-web/webpack.react.config.js",
+          "main": "bitwarden_license/bit-web/src/main.tsx",
+          "env": {
+            "NODE_ENV": "development",
+            "ENV": "selfhosted"
+          }
         }
       }
     },
@@ -164,6 +236,18 @@
         },
         "commercial-selfhost-dev": {
           "buildTarget": "web:build:commercial-selfhost-dev"
+        },
+        "oss-react-dev": {
+          "buildTarget": "web:build:oss-react-dev"
+        },
+        "commercial-react-dev": {
+          "buildTarget": "web:build:commercial-react-dev"
+        },
+        "oss-selfhost-react-dev": {
+          "buildTarget": "web:build:oss-selfhost-react-dev"
+        },
+        "commercial-selfhost-react-dev": {
+          "buildTarget": "web:build:commercial-selfhost-react-dev"
         }
       }
     },

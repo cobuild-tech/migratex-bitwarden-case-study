@@ -7,6 +7,7 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { DialogService } from "@bitwarden/components";
 
+import { registerUnsavedChangesHandler } from "./unsaved-changes-handler";
 import { HasUnsavedChangesDialog, unsavedChangesDialogGuard } from "./unsaved-changes.guard";
 
 describe("unsaved changes guard", () => {
@@ -92,6 +93,31 @@ describe("unsaved changes guard", () => {
 
     it("lets the navigation through when Angular passes no component", async () => {
       await expect(run(unsavedChangesDialogGuard, null)).resolves.toBe(true);
+    });
+
+    it("uses the React page's handler when the routed component is the React host", async () => {
+      const release = registerUnsavedChangesHandler(() => true);
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      await expect(run(unsavedChangesDialogGuard, {} as HasUnsavedChangesDialog)).resolves.toBe(
+        true,
+      );
+      expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(DISCARD_DIALOG);
+
+      release();
+    });
+
+    it("does not ask the React page while the account is locked", async () => {
+      const check = jest.fn(() => true);
+      const release = registerUnsavedChangesHandler(check);
+      status$.next(AuthenticationStatus.Locked);
+
+      await expect(run(unsavedChangesDialogGuard, {} as HasUnsavedChangesDialog)).resolves.toBe(
+        true,
+      );
+      expect(check).not.toHaveBeenCalled();
+
+      release();
     });
   });
 });

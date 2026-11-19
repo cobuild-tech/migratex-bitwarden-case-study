@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { MouseEvent, ReactNode } from "react";
 
 import { cx } from "../../shared/cx";
 
@@ -9,6 +9,10 @@ export type TableCellV2Props = {
   end?: ReactNode;
   truncate?: boolean;
   presentation?: "table" | "list";
+  /** Extra classes for the cell element, as on `<bit-cell [class]>`. */
+  className?: string;
+  /** `(click)` bound on the `<bit-cell>` host. */
+  onClick?: (event: MouseEvent<HTMLDivElement>) => void;
 };
 
 /** V2 body cell with the Angular component's four content slots. */
@@ -19,12 +23,18 @@ export function TableCellV2({
   end,
   truncate = true,
   presentation = "table",
+  className,
+  onClick,
 }: TableCellV2Props) {
   const contentClasses = truncate
     ? "tw-overflow-clip [overflow-clip-margin:4px] tw-text-ellipsis tw-whitespace-nowrap"
     : "tw-text-wrap tw-break-words";
   return (
-    <div role="cell" className="tw-flex tw-gap-2 tw-items-center tw-min-w-0 tw-px-4 tw-py-2">
+    <div
+      role="cell"
+      className={cx("tw-flex tw-gap-2 tw-items-center tw-min-w-0 tw-px-4 tw-py-2", className)}
+      onClick={onClick}
+    >
       {start}
       <div className="tw-flex tw-flex-col tw-min-w-0 tw-flex-grow">
         <div className={contentClasses}>{children}</div>

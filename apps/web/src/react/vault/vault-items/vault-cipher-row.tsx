@@ -352,7 +352,9 @@ export function VaultCipherRow<C extends CipherViewLike>(props: VaultCipherRowPr
                     <MenuItem
                       type="button"
                       start={fw("bwi-share-link")}
-                      onClick={() => void shareItemService.share(cipher)}
+                      onClick={() => {
+                        void shareItemService.share(cipher);
+                      }}
                     >
                       {t("shareViaLink")}
                     </MenuItem>
@@ -377,7 +379,9 @@ export function VaultCipherRow<C extends CipherViewLike>(props: VaultCipherRowPr
                     ) : (
                       <MenuItem
                         type="button"
-                        onClick={() => void premiumPrompt.promptForPremium()}
+                        onClick={() => {
+                          void premiumPrompt.promptForPremium();
+                        }}
                         end={
                           <div className="-tw-mt-0.5" aria-hidden>
                             <PremiumBadge />

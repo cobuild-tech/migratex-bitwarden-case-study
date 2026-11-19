@@ -28,6 +28,7 @@ type LayoutRuntime = {
   scrolled: boolean;
   direction: ScrollDirection;
   reportScroll: (top: number) => void;
+  restoring: boolean;
 };
 const LayoutRuntimeContext = createContext<LayoutRuntime | null>(null);
 
@@ -73,7 +74,8 @@ export function CollapseOnScroll({
   return (
     <div
       className={cx(
-        "tw-min-h-0 tw-overflow-hidden motion-safe:tw-transition-[max-height,padding]",
+        "tw-min-h-0 tw-overflow-hidden",
+        !runtime?.restoring && "motion-safe:tw-transition-[max-height,padding]",
         collapsed ? "tw-max-h-0 tw-py-0" : "tw-max-h-[100vh]",
         runtime?.scrolled &&
           !collapsed &&
@@ -100,6 +102,8 @@ export type LayoutProps = {
   rounded?: boolean;
   skipToContentLabel?: string;
   className?: string;
+  /** Starts collapse regions in their restored, scrolled state until the user scrolls. */
+  restoredScrolled?: boolean;
 };
 export function Layout({
   sideNav,
@@ -111,6 +115,7 @@ export function Layout({
   rounded = false,
   skipToContentLabel = "Skip to content",
   className,
+  restoredScrolled = false,
 }: LayoutProps) {
   const nav = useSideNav();
   const dialogEntries = useDialogEntries(dialogService);
@@ -126,14 +131,20 @@ export function Layout({
   const container = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   const [attachedFooter, setAttachedFooter] = useState<ReactNode>(null);
-  const [scrollState, setScrollState] = useState<{ top: number; direction: ScrollDirection }>({
-    top: 0,
-    direction: "up",
+  const [scrollState, setScrollState] = useState<{
+    top: number;
+    direction: ScrollDirection;
+    restoring: boolean;
+  }>({
+    top: restoredScrolled ? 1 : 0,
+    direction: restoredScrolled ? "down" : "up",
+    restoring: restoredScrolled,
   });
   const reportScroll = useCallback((top: number) => {
     setScrollState((previous) => ({
       top,
       direction: top > previous.top ? "down" : top < previous.top ? "up" : previous.direction,
+      restoring: false,
     }));
   }, []);
   const runtime = useMemo<LayoutRuntime>(
@@ -143,6 +154,7 @@ export function Layout({
       scrolled: scrollState.top !== 0,
       direction: scrollState.direction,
       reportScroll,
+      restoring: scrollState.restoring,
     }),
     [attachedFooter, reportScroll, scrollState],
   );

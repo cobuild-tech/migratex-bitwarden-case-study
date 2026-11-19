@@ -5,7 +5,13 @@ import { Accordion, AccordionGroup } from "./accordion/accordion";
 import { Breadcrumb, Breadcrumbs } from "./breadcrumbs/breadcrumbs";
 import { disclosureTriggerProps, Disclosure, useDisclosure } from "./disclosure/disclosure";
 import { Header } from "./header/header";
-import { NavItem, SideNav, SideNavProvider, resolveArrowStep } from "./navigation/side-nav";
+import {
+  NavGroup,
+  NavItem,
+  SideNav,
+  SideNavProvider,
+  resolveArrowStep,
+} from "./navigation/side-nav";
 import { Step, Stepper } from "./stepper/stepper";
 import { Tab, TabGroup } from "./tabs/tabs";
 
@@ -152,5 +158,42 @@ describe("u10 layout and navigation", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { name: "Current" })).toBeInTheDocument();
     expect(screen.getByText("Suffix")).toBeInTheDocument();
+  });
+
+  it("opens and closes a NavGroup from its open input, still toggled by the user", () => {
+    const group = (open?: boolean) => (
+      <SideNavProvider defaultOpen storageKey={null}>
+        <NavGroup text="Acme" open={open}>
+          <NavItem text="Child" href="#/child" />
+        </NavGroup>
+      </SideNavProvider>
+    );
+    const { rerender } = render(group(false));
+    const body = () => document.querySelector('[aria-label="Acme submenu"]')!;
+    expect(body()).not.toBeVisible();
+    rerender(group(true));
+    expect(body()).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Acme" }));
+    expect(body()).not.toBeVisible();
+  });
+
+  it("keeps a NavGroup row's link and toggles only from its chevron when toggling is disabled", () => {
+    render(
+      <SideNavProvider defaultOpen storageKey={null} version="vfo1">
+        <NavGroup text="Folder" href="#/folder" active disableToggleOnClick>
+          <NavItem text="Child" href="#/child" />
+        </NavGroup>
+      </SideNavProvider>,
+    );
+    const row = screen.getByRole("link", { name: "Folder" });
+    expect(row).toHaveAttribute("href", "#/folder");
+    expect(row).toHaveAttribute("aria-current", "page");
+    fireEvent.click(row);
+    const body = document.querySelector('[aria-label="Folder submenu"]')!;
+    expect(body).not.toBeVisible();
+    const chevron = screen.getByRole("button", { name: "Folder" });
+    fireEvent.click(chevron);
+    expect(chevron).toHaveAttribute("aria-expanded", "true");
+    expect(body).toBeVisible();
   });
 });

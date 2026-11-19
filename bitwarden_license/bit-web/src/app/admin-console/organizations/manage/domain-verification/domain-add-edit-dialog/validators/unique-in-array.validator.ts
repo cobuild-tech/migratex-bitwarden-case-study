@@ -1,4 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from "@angular/forms";
+
+import { isUniqueDomainName } from "../domain-validation";
 export function uniqueInArrayValidator(values: Array<string>, errorMessage: string): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
@@ -7,10 +9,8 @@ export function uniqueInArrayValidator(values: Array<string>, errorMessage: stri
       return null;
     }
 
-    const lowerTrimmedValue = value.toLowerCase().trim();
-
     // check if the entered value is unique
-    if (values.some((val) => val.toLowerCase().trim() === lowerTrimmedValue)) {
+    if (!isUniqueDomainName(value, values)) {
       return {
         nonUniqueValue: {
           message: errorMessage,

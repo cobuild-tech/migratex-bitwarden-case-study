@@ -1,4 +1,5 @@
 import { Injectable, signal } from "@angular/core";
+import { BehaviorSubject } from "rxjs";
 
 import { Integration } from "@bitwarden/bit-common/dirt/organization-integrations/models/integration";
 import { OrganizationIntegration } from "@bitwarden/bit-common/dirt/organization-integrations/models/organization-integration";
@@ -9,17 +10,23 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 export class OrganizationIntegrationsState implements IntegrationStateService {
   private readonly _integrations = signal<Integration[]>([]);
   private readonly _organization = signal<Organization | undefined>(undefined);
+  private readonly integrationsSubject = new BehaviorSubject<Integration[]>([]);
+  private readonly organizationSubject = new BehaviorSubject<Organization | undefined>(undefined);
 
   // Signals
   integrations = this._integrations.asReadonly();
   organization = this._organization.asReadonly();
+  integrations$ = this.integrationsSubject.asObservable();
+  organization$ = this.organizationSubject.asObservable();
 
   setOrganization(val: Organization | undefined) {
     this._organization.set(val ?? undefined);
+    this.organizationSubject.next(val ?? undefined);
   }
 
   setIntegrations(val: Integration[]) {
     this._integrations.set(val);
+    this.integrationsSubject.next(val);
   }
 
   updateIntegrationSettings(

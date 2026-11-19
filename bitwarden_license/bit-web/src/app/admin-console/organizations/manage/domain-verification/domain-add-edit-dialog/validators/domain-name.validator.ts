@@ -1,5 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from "@angular/forms";
 
+import { isValidDomainName } from "../domain-validation";
+
 export function domainNameValidator(errorMessage: string): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
@@ -27,10 +29,7 @@ export function domainNameValidator(errorMessage: string): ValidatorFn {
     //   [a-zA-Z]{2,}                      # domain name must have at least two letters (the domain extension)
     //   $/                                # end of string
 
-    const validDomainNameRegex =
-      /^(?!(http(s)?:\/\/|www\.))([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/;
-
-    const invalid = !validDomainNameRegex.test(control.value);
+    const invalid = !isValidDomainName(control.value);
 
     if (invalid) {
       return {

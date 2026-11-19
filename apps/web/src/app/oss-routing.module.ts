@@ -144,6 +144,12 @@ import { DataRecoveryPage } from "../react/settings/data-recovery";
 import { EmergencyAccessPage, EmergencyAccessViewPage } from "../react/settings/emergency-access";
 import { SponsoredFamiliesPage } from "../react/settings/sponsored-families";
 import {
+  EnvironmentSelectorPage,
+  FamiliesForEnterpriseSetupPage,
+  ImportShellWebPage,
+  RequestSmAccessPage,
+} from "../react/shell-flip/leftover-pages";
+import {
   AppearancePage,
   BrowserExtensionPromptInstallPage,
   BrowserExtensionPromptPage,
@@ -206,8 +212,18 @@ import { BrowserExtensionPromptInstallComponent } from "./vault/components/brows
 import { BrowserExtensionPromptComponent } from "./vault/components/browser-extension-prompt/browser-extension-prompt.component";
 import { SetupExtensionComponent } from "./vault/components/setup-extension/setup-extension.component";
 import { setupExtensionRedirectGuard } from "./vault/guards/setup-extension-redirect.guard";
+import { MyFoldersPage } from "./vault/individual-vault/react/my-folders-page";
 import { VaultModule } from "./vault/individual-vault/vault.module";
 import { MyFoldersComponent } from "./vault/my-folders/my-folders.component";
+
+const environmentSelectorRoute = () =>
+  reactRoute({
+    path: "",
+    reactId: "environment-selector",
+    react: EnvironmentSelectorPage,
+    angular: EnvironmentSelectorComponent,
+    outlet: "environment-selector",
+  });
 
 const routes: Routes = [
   // These need to be placed at the top of the list prior to the root
@@ -295,11 +311,7 @@ const routes: Routes = [
             react: LoginWithPasskeyPage,
             angular: LoginViaWebAuthnComponent,
           }),
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
+          ...environmentSelectorRoute(),
         ],
       },
       {
@@ -403,11 +415,7 @@ const routes: Routes = [
             angular: LoginSecondaryContentComponent,
             outlet: "secondary",
           }),
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
+          ...environmentSelectorRoute(),
         ],
       },
       {
@@ -435,11 +443,7 @@ const routes: Routes = [
               },
             ],
           }),
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
+          ...environmentSelectorRoute(),
         ],
       },
       {
@@ -489,11 +493,7 @@ const routes: Routes = [
             react: PasswordHintPage,
             angular: PasswordHintComponent,
           }),
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
+          ...environmentSelectorRoute(),
         ],
       },
       {
@@ -588,11 +588,7 @@ const routes: Routes = [
             react: SsoPage,
             angular: SsoComponent,
           }),
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
+          ...environmentSelectorRoute(),
         ],
       },
       ...reactRoute({
@@ -619,11 +615,7 @@ const routes: Routes = [
             path: "",
             component: TwoFactorAuthComponent,
           },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
+          ...environmentSelectorRoute(),
         ],
         data: {
           pageTitle: {
@@ -662,11 +654,7 @@ const routes: Routes = [
             react: AuthenticationTimeoutPage,
             angular: AuthenticationTimeoutComponent,
           }),
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
+          ...environmentSelectorRoute(),
         ],
         data: {
           pageIcon: ExpiredIcon,
@@ -686,11 +674,7 @@ const routes: Routes = [
             react: RecoverTwoFactorPage,
             angular: RecoverTwoFactorComponent,
           }),
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
+          ...environmentSelectorRoute(),
         ],
         data: {
           pageTitle: {
@@ -759,11 +743,7 @@ const routes: Routes = [
             react: RecoverDeletePage,
             angular: RecoverDeleteComponent,
           }),
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
+          ...environmentSelectorRoute(),
         ],
       },
       {
@@ -947,12 +927,14 @@ const routes: Routes = [
         // SendComponent gets SendFormService from `imports: [SendFormModule]`.
         reactProviders: [importProvidersFrom(SendFormModule)],
       }),
-      {
+      ...reactRoute({
         path: "folders",
-        component: MyFoldersComponent,
+        reactId: "my-folders",
+        react: MyFoldersPage,
+        angular: MyFoldersComponent,
         canActivate: [canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault")],
         data: { titleId: "myFolders" } satisfies RouteDataProperties,
-      },
+      }),
       ...reactRoute({
         path: "sm-landing",
         reactId: "sm-landing",
@@ -960,11 +942,13 @@ const routes: Routes = [
         angular: SMLandingComponent,
         data: { titleId: "moreProductsFromBitwarden" },
       }),
-      {
+      ...reactRoute({
         path: "request-sm-access",
-        component: RequestSMAccessComponent,
+        reactId: "request-sm-access",
+        react: RequestSmAccessPage,
+        angular: RequestSMAccessComponent,
         data: { titleId: "requestAccessToSecretsManager" },
-      },
+      }),
       ...reactRoute({
         path: "create-organization",
         reactId: "create-organization",
@@ -1113,15 +1097,17 @@ const routes: Routes = [
                 }),
               ]
             : [
-                {
+                ...reactRoute({
                   path: "import",
+                  reactId: "import-shell-web",
+                  react: ImportShellWebPage,
+                  angular: ImportShellWebComponent,
                   canMatch: [
                     () =>
                       inject(ConfigService)
                         .getFeatureFlag$(FeatureFlag.ImportUpgrade)
                         .pipe(map((flagValue) => flagValue === true)),
                   ],
-                  component: ImportShellWebComponent,
                   data: { titleId: "importNoun" } satisfies RouteDataProperties,
                   children: [
                     {
@@ -1143,7 +1129,7 @@ const routes: Routes = [
                       data: { titleId: "importNoun" } satisfies RouteDataProperties,
                     },
                   ],
-                },
+                }),
               ]),
           ...reactRoute({
             path: "import",
@@ -1249,12 +1235,14 @@ const routes: Routes = [
         path: "reports",
         loadChildren: () => ReportsModule,
       },
-      {
+      ...reactRoute({
         path: "setup/families-for-enterprise",
-        component: FamiliesForEnterpriseSetupComponent,
+        reactId: "families-for-enterprise-setup",
+        react: FamiliesForEnterpriseSetupPage,
+        angular: FamiliesForEnterpriseSetupComponent,
         // Tab title is VFO1-gated: the legacy page keeps the default title until the switch.
         resolve: { title: sponsoredFamiliesTitleResolver },
-      },
+      }),
     ],
   },
   {

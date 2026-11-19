@@ -56,7 +56,7 @@ export const SearchTextDebounceInterval = 200;
 export type QueryParams = Readonly<Record<string, string>>;
 export type PageNavigate = (
   queryParams: Record<string, string | null>,
-  options?: { replaceUrl?: boolean },
+  options?: { replaceUrl?: boolean; focusAfterNav?: boolean | string },
 ) => Promise<unknown>;
 
 export type OrgVaultPageDeps = {
@@ -319,7 +319,10 @@ export class OrgVaultPageStore {
 
     subs.add(
       conn.cipherActions.navigate$.subscribe((nav: VaultCipherNavigation) => {
-        void deps.navigate(nav.queryParams, { replaceUrl: true }).then(() => {
+        // Angular passes `state.focusAfterNav: "#cipher-btn-<id>"`; without it the router focus
+        // manager would move focus to <main> after `focusCipher` ran.
+        const focusAfterNav = nav.focusCipherId ? `#cipher-btn-${nav.focusCipherId}` : undefined;
+        void deps.navigate(nav.queryParams, { replaceUrl: true, focusAfterNav }).then(() => {
           if (nav.focusCipherId) {
             conn.focusCipher?.(nav.focusCipherId);
           }
@@ -328,15 +331,14 @@ export class OrgVaultPageStore {
     );
 
     subs.add(
-      this.searchText$
-        .pipe(debounceTime(SearchTextDebounceInterval))
-        .subscribe(
-          (searchText) =>
-            void deps.navigate(
-              { search: Utils.isNullOrEmpty(searchText) ? null : searchText },
-              { replaceUrl: true },
-            ),
-        ),
+      this.searchText$.pipe(debounceTime(SearchTextDebounceInterval)).subscribe(
+        (searchText) =>
+          void deps.navigate(
+            { search: Utils.isNullOrEmpty(searchText) ? null : searchText },
+            // As Angular: typing in search must not move focus to <main>.
+            { replaceUrl: true, focusAfterNav: false },
+          ),
+      ),
     );
 
     const allCipherMap$ = this.allCiphers$.pipe(

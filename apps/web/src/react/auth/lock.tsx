@@ -82,7 +82,7 @@ export function LockPage() {
   const [unlockOptions, setUnlockOptions] = useState<UnlockOptions | null>(null);
   const [loading, setLoading] = useState(true);
   const loadingRef = useRef(true);
-  const enforcedMasterPasswordOptions = useRef<MasterPasswordPolicyOptions>();
+  const enforcedMasterPasswordOptions = useRef<MasterPasswordPolicyOptions | undefined>(undefined);
 
   const [masterPassword, setMasterPassword] = useState("");
   const [touchVersion, setTouchVersion] = useState(0);
@@ -250,7 +250,17 @@ export function LockPage() {
       unlockedSubscription?.unsubscribe();
       window.clearInterval(poll);
     };
-  }, [accounts, biometrics, continueAfterSettingUserKey, keys, layout, lockComponent, log, logout, unlock]);
+  }, [
+    accounts,
+    biometrics,
+    continueAfterSettingUserKey,
+    keys,
+    layout,
+    lockComponent,
+    log,
+    logout,
+    unlock,
+  ]);
 
   const submitMasterPassword = async () => {
     setTouchVersion((version) => version + 1);
@@ -332,7 +342,7 @@ export function LockPage() {
           name="masterPassword"
           className="tw-font-mono"
           required
-          inputMode="verbatim"
+          inputMode={"verbatim" as "text"}
           value={masterPassword}
           control={passwordControl.state}
           onInput={(event: FormEvent<HTMLInputElement>) =>
@@ -355,7 +365,7 @@ export function LockPage() {
             await unlock.unlockWithDecryptedUserKey(account.id, userKey, UnlockMethod.Prf);
           }}
         />
-        <Button type="button" formButton block onClick={() => void logOut()}>
+        <Button type="button" formButton block onClick={(): void => void logOut()}>
           {t("logOut")}
         </Button>
       </div>
@@ -439,7 +449,7 @@ function PrfUnlockButton({
       disabled={unlocking}
       loading={unlocking}
       data-testid="unlock-with-passkey-button"
-      onClick={() => void unlockViaPrf()}
+      onClick={(): void => void unlockViaPrf()}
     >
       {t("unlockWithPasskey")}
     </Button>

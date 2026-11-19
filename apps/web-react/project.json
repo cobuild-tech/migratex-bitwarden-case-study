@@ -25,6 +25,13 @@
       "options": {
         "lintFilePatterns": ["apps/web-react/src/**/*.ts", "apps/web-react/src/**/*.tsx"]
       }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/web-react/jest.config.js"
+      }
     }
   }
 }

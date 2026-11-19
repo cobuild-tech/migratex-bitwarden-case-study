@@ -219,7 +219,12 @@ describe("createVaultCollectionActions", () => {
 
       await service.editCollection(collection, CollectionDialogTabType.Info, false);
 
-      expect(navigate).toHaveBeenCalledWith({ collectionId: "parent-col", sharedFolderId: null });
+      expect(navigate).toHaveBeenCalledWith(
+        { collectionId: "parent-col", sharedFolderId: null },
+        {
+          replaceUrl: true,
+        },
+      );
     });
 
     it("navigates using sharedFolderId and nulls collectionId when VFO1 is enabled", async () => {
@@ -236,7 +241,12 @@ describe("createVaultCollectionActions", () => {
 
       await service.editCollection(collection, CollectionDialogTabType.Info, false);
 
-      expect(navigate).toHaveBeenCalledWith({ sharedFolderId: "parent-col", collectionId: null });
+      expect(navigate).toHaveBeenCalledWith(
+        { sharedFolderId: "parent-col", collectionId: null },
+        {
+          replaceUrl: true,
+        },
+      );
     });
 
     it("does not navigate when a different collection was deleted", async () => {
@@ -380,7 +390,12 @@ describe("createVaultCollectionActions", () => {
 
       await service.deleteCollection(collection);
 
-      expect(navigate).toHaveBeenCalledWith({ collectionId: "parent-col", sharedFolderId: null });
+      expect(navigate).toHaveBeenCalledWith(
+        { collectionId: "parent-col", sharedFolderId: null },
+        {
+          replaceUrl: true,
+        },
+      );
     });
 
     it("navigates using sharedFolderId and nulls collectionId when VFO1 is enabled", async () => {
@@ -393,7 +408,12 @@ describe("createVaultCollectionActions", () => {
 
       await service.deleteCollection(collection);
 
-      expect(navigate).toHaveBeenCalledWith({ sharedFolderId: "parent-col", collectionId: null });
+      expect(navigate).toHaveBeenCalledWith(
+        { sharedFolderId: "parent-col", collectionId: null },
+        {
+          replaceUrl: true,
+        },
+      );
     });
 
     it("does not navigate when a different collection is currently viewed", async () => {

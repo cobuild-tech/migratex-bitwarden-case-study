@@ -1,9 +1,11 @@
 import { combineLatest, distinctUntilChanged, map, Observable, shareReplay, switchMap } from "rxjs";
 
+import { Unassigned } from "@bitwarden/common/admin-console/models/collections";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
 import { RestrictedCipherType } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
@@ -14,6 +16,7 @@ import {
   isRoutedVaultFilterItemType,
   RoutedVaultFilterItemType,
   VaultFilterServiceAbstraction,
+  VaultFilterType,
 } from "@bitwarden/vault";
 
 import { ACRoutedVaultFilterModel } from "../../../app/admin-console/organizations/collections/models/ac-routed-vault-filter.model";
@@ -125,8 +128,8 @@ const PLACEHOLDER_BY_TYPE: Partial<Record<RoutedVaultFilterItemType, string>> = 
 };
 
 /**
- * `searchPlaceholder`, read from the routed filter instead of the legacy tree nodes. A collection
- * is selected when the URL names one (`collectionId`/`sharedFolderId`, including Unassigned).
+ * `searchPlaceholder`, read from the routed filter instead of the legacy tree nodes. With no type,
+ * a collection node is always selected (a named one, Unassigned, or All collections).
  */
 export function searchPlaceholderKey(filter: ACRoutedVaultFilterModel, vfo1: boolean): string {
   if (filter.type === "trash") {
@@ -136,7 +139,9 @@ export function searchPlaceholderKey(filter: ACRoutedVaultFilterModel, vfo1: boo
   if (byType) {
     return byType;
   }
-  if (filter.type === undefined && filter.collectionId !== undefined) {
+  // With no type, the bridge selects a collection node: the named one or, when none is named,
+  // "All collections" (routed-vault-filter-bridge.service.ts), so the collection key applies.
+  if (filter.type === undefined) {
     return vfo1 ? "searchSharedFolder" : "searchCollection";
   }
   return "searchVault";
@@ -144,12 +149,25 @@ export function searchPlaceholderKey(filter: ACRoutedVaultFilterModel, vfo1: boo
 
 /**
  * `VaultFilterSectionComponent.isNodeSelected` for the org vault. The routed type id equals the
- * type node id; "All items" is `type=all`; the Collections node is active whenever no type is set
- * (all collections, a named collection or Unassigned).
+ * type node id; "All items" is `type=all`. The Collections node is active when the bridge
+ * (`createLegacyFilterForAdminConsole`) finds a `selectedCollectionNode`: "All collections" when
+ * neither collection nor type is set, Unassigned, or a collection that is in the tree. An unknown
+ * collectionId selects nothing.
  */
-export function isFilterNodeSelected(nodeId: string, filter: ACRoutedVaultFilterModel): boolean {
+export function isFilterNodeSelected(
+  nodeId: string,
+  filter: ACRoutedVaultFilterModel,
+  collectionTree?: TreeNode<VaultFilterType>,
+): boolean {
   if (nodeId === ALL_COLLECTIONS_ID) {
-    return filter.type === undefined;
+    if (filter.collectionId === undefined) {
+      return filter.type === undefined;
+    }
+    if (collectionTree === undefined) {
+      return filter.type === undefined;
+    }
+    const id = filter.collectionId === Unassigned ? null : filter.collectionId;
+    return ServiceUtils.getTreeNodeObject(collectionTree, id as string) != null;
   }
   if (nodeId === ALL_ITEMS_ID) {
     return filter.type === All;

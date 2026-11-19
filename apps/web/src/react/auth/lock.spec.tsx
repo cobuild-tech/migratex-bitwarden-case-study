@@ -181,10 +181,7 @@ describe("unit 20 lock route", () => {
     expect(services.keys.userKey$).toHaveBeenCalledWith(userId);
     expect(services.log.mark).toHaveBeenCalledWith("Vault unlocked");
     expect(services.deviceTrust.trustDeviceIfRequired).toHaveBeenCalledWith(userId);
-    expect(services.encryptedMigrator.runMigrations).toHaveBeenCalledWith(
-      userId,
-      "correct horse",
-    );
+    expect(services.encryptedMigrator.runMigrations).toHaveBeenCalledWith(userId, "correct horse");
     expect(services.messaging.send).toHaveBeenCalledWith("unlocked");
     expect(services.sync.fullSync).toHaveBeenCalledWith(true);
     expect(services.userKeyRegeneration.regenerateIfNeeded).toHaveBeenCalledWith(userId);
@@ -306,6 +303,8 @@ describe("unit 20 lock route", () => {
     act(() => unlocked$.next({ userId, method: UnlockMethod.Prf }));
     expect(navigate).not.toHaveBeenCalled();
     act(() => unlocked$.next({ userId: secondUserId, method: UnlockMethod.Prf }));
-    await waitFor(() => expect(services.deviceTrust.trustDeviceIfRequired).toHaveBeenCalledWith(secondUserId));
+    await waitFor(() =>
+      expect(services.deviceTrust.trustDeviceIfRequired).toHaveBeenCalledWith(secondUserId),
+    );
   });
 });

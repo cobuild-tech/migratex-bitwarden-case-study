@@ -2,12 +2,14 @@ import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 
 import { unauthGuardFn } from "@bitwarden/angular/auth/guards";
+import { reactRoute } from "@bitwarden/angular/react-bridge";
 import { AnonLayoutWrapperComponent } from "@bitwarden/components";
 import { deepLinkGuard } from "@bitwarden/web-vault/app/auth/guards/deep-link/deep-link.guard";
 import { RouteDataProperties } from "@bitwarden/web-vault/app/core";
 
 import { ProvidersModule } from "./admin-console/providers/providers.module";
 import { VerifyRecoverDeleteProviderComponent } from "./admin-console/providers/verify-recover-delete-provider.component";
+import { VerifyRecoverDeleteProviderPage } from "./admin-console/providers/verify-recover-delete-provider.react";
 
 const routes: Routes = [
   {
@@ -26,11 +28,13 @@ const routes: Routes = [
     component: AnonLayoutWrapperComponent,
     canActivate: [unauthGuardFn()],
     children: [
-      {
+      ...reactRoute({
         path: "",
-        component: VerifyRecoverDeleteProviderComponent,
+        reactId: "provider-verify-recover-delete",
+        react: VerifyRecoverDeleteProviderPage,
+        angular: VerifyRecoverDeleteProviderComponent,
         data: { titleId: "deleteAccount" } satisfies RouteDataProperties,
-      },
+      }),
     ],
   },
 ];

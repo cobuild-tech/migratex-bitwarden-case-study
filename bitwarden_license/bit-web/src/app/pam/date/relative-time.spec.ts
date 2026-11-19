@@ -1,4 +1,22 @@
-import { formatRelativeTime } from "./relative-time";
+import { formatRelativeTime, relativeTime } from "./relative-time";
+
+describe("relativeTime", () => {
+  const now = Date.parse("2026-05-15T12:00:00Z");
+  const formatter = new Intl.RelativeTimeFormat("en-US", {
+    numeric: "always",
+    style: "narrow",
+  });
+
+  it("formats a past ISO date as a relative phrase", () => {
+    expect(relativeTime("en-US", new Date(now - 5 * 60 * 1000).toISOString(), now)).toBe(
+      formatter.format(-5, "minute"),
+    );
+  });
+
+  it.each([null, undefined, "not-a-date"])("returns empty for %s", (value) => {
+    expect(relativeTime("en-US", value, now)).toBe("");
+  });
+});
 
 describe("formatRelativeTime", () => {
   // A fixed "en" formatter, compared against its own output, so these check the chosen unit

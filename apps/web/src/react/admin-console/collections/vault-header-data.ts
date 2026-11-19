@@ -93,18 +93,21 @@ export function breadcrumbCollections(
     .map((treeNode) => treeNode.node);
 }
 
+// `collection` is null for a collectionId that is not in the tree (ServiceUtils returns null).
+// Angular only reads these inside `@if (collection() != null && …)`; React calls them on every
+// render, so null must behave like undefined.
 export const canEditCollection = (
-  collection: TreeNode<CollectionAdminView> | undefined,
+  collection: TreeNode<CollectionAdminView> | null | undefined,
   organization: Organization,
-) => (collection === undefined ? false : collection.node.canEdit(organization));
+) => (collection == null ? false : collection.node.canEdit(organization));
 
 export const canDeleteCollection = (
-  collection: TreeNode<CollectionAdminView> | undefined,
+  collection: TreeNode<CollectionAdminView> | null | undefined,
   organization: Organization,
-) => (collection === undefined ? false : collection.node.canDelete(organization));
+) => (collection == null ? false : collection.node.canDelete(organization));
 
 export const canViewCollectionInfo = (
-  collection: TreeNode<CollectionAdminView> | undefined,
+  collection: TreeNode<CollectionAdminView> | null | undefined,
   organization: Organization,
 ) => collection?.node.canViewCollectionInfo(organization) ?? false;
 

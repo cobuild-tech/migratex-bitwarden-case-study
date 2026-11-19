@@ -64,3 +64,69 @@ describe("overlayContainer", () => {
     expect(container.parentElement).toBe(document.body);
   });
 });
+
+describe("ConnectedOverlay focus across a hide/re-show", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("gives focus back to the element that had it when the same overlay re-attaches", async () => {
+    const { act } = await import("react");
+    const { createRoot } = await import("react-dom/client");
+    const { Suspense } = await import("react");
+    const { ConnectedOverlay } = await import("./overlay");
+
+    let suspend = false;
+    let release: () => void = () => {};
+    const pending = new Promise<void>((resolve) => (release = resolve));
+    function MaybeSuspend(): null {
+      if (suspend) {
+        throw pending;
+      }
+      return null;
+    }
+
+    const anchor = document.createElement("button");
+    document.body.appendChild(anchor);
+    const mount = document.createElement("div");
+    document.body.appendChild(mount);
+    const root = createRoot(mount);
+    const ui = () => (
+      <Suspense fallback={null}>
+        <ConnectedOverlay
+          origin={anchor}
+          positions={[{ originX: "start", originY: "bottom", overlayX: "start", overlayY: "top" }]}
+        >
+          <button data-testid="item">Item</button>
+        </ConnectedOverlay>
+        <MaybeSuspend />
+      </Suspense>
+    );
+
+    await act(async () => root.render(ui()));
+    const item = document.querySelector<HTMLButtonElement>("[data-testid=item]")!;
+    item.focus();
+    expect(document.activeElement).toBe(item);
+
+    // Suspending hides the already-shown subtree (layout effects clean up: the host detaches).
+    // Browsers blur a focused node when it leaves the document; jsdom does not, so spy on the
+    // restoring focus() call instead of reading activeElement alone.
+    suspend = true;
+    await act(async () => root.render(ui()));
+    expect(item.isConnected).toBe(false);
+    const focus = jest.spyOn(item, "focus");
+    item.blur();
+    // Re-showing re-runs the attach effect on the same host.
+    suspend = false;
+    await act(async () => {
+      release();
+      await pending;
+    });
+
+    expect(document.querySelector("[data-testid=item]")).toBe(item);
+    expect(item.isConnected).toBe(true);
+    expect(focus).toHaveBeenCalled();
+    expect(document.activeElement).toBe(item);
+    await act(async () => root.unmount());
+  });
+});

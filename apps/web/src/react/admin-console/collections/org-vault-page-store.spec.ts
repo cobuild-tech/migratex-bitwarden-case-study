@@ -280,7 +280,11 @@ describe("OrgVaultPageStore", () => {
         focusCipherId: "c1",
       });
       await flush();
-      expect(navigate).toHaveBeenCalledWith({ itemId: null }, { replaceUrl: true });
+      // Angular's configureRouterFocusToCipher: the router focus manager targets the row button.
+      expect(navigate).toHaveBeenCalledWith(
+        { itemId: null },
+        { replaceUrl: true, focusAfterNav: "#cipher-btn-c1" },
+      );
       expect(conn.focusCipher).toHaveBeenCalledWith("c1");
     });
 
@@ -297,8 +301,9 @@ describe("OrgVaultPageStore", () => {
         jest.useRealTimers();
       }
       expect(navigate.mock.calls).toEqual([
-        [{ search: "ab" }, { replaceUrl: true }],
-        [{ search: null }, { replaceUrl: true }],
+        // focusAfterNav: false, as Angular: typing must not move focus to <main>.
+        [{ search: "ab" }, { replaceUrl: true, focusAfterNav: false }],
+        [{ search: null }, { replaceUrl: true, focusAfterNav: false }],
       ]);
     });
   });

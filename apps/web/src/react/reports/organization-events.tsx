@@ -116,7 +116,7 @@ export function EventMessage({ html }: { html: string }) {
 }
 
 /** Angular `date: "medium"` with the app `LOCALE_ID` (`i18nService.translationLocale`). */
-function formatMedium(value: string | Date, locale: string) {
+export function formatMedium(value: string | Date, locale: string) {
   try {
     return formatDate(value, "medium", locale);
   } catch {

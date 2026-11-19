@@ -1,3 +1,4 @@
+import { Injector } from "@angular/core";
 import { Router } from "@angular/router";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { BehaviorSubject, filter, firstValueFrom, map } from "rxjs";
@@ -84,6 +85,8 @@ export function OrgVaultPage() {
   const collectionService = useService(VaultCollectionService);
   const vaultFilterService = useService(VaultFilterServiceAbstraction);
   const batchBar = useService(VaultBatchBarService<CipherView>);
+  // The route host's child injector, which holds `organizationVaultReactProviders`.
+  const pageInjector = useService(Injector);
   const formConfigService = useService(CipherFormConfigService);
   const accountService = useService(AccountService);
   const organizationService = useService(OrganizationService);
@@ -107,12 +110,16 @@ export function OrgVaultPage() {
   useEffect(() => queryParams$.next(queryParams), [queryParams, queryParams$]);
 
   const navigate = useCallback(
-    (params: Record<string, string | null>, options?: { replaceUrl?: boolean }) =>
+    (
+      params: Record<string, string | null>,
+      options?: { replaceUrl?: boolean; focusAfterNav?: boolean | string },
+    ) =>
       navigateTo([], {
         relative: true,
         queryParams: params,
         queryParamsHandling: "merge",
         replaceUrl: options?.replaceUrl,
+        focusAfterNav: options?.focusAfterNav,
       }),
     [navigateTo],
   );
@@ -206,7 +213,11 @@ export function OrgVaultPage() {
   const addAccessStatus = useObservable(collectionService.addAccessStatus$, undefined);
   const activeFilter = useObservable(bridge.activeFilter$, new VaultFilterModel());
 
-  const batchAction = <AngularComponentHost component={VaultBatchActionComponent} />;
+  // As in the Angular template: the batch action injects the page-level providers
+  // (`VaultBatchBarService`, the dialog tokens), so it is created under the page's injector.
+  const batchAction = (
+    <AngularComponentHost component={VaultBatchActionComponent} elementInjector={pageInjector} />
+  );
   if (!organization) {
     return batchAction;
   }

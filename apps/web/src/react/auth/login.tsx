@@ -10,10 +10,7 @@ import {
 import { firstValueFrom, map, take } from "rxjs";
 
 import { LockIcon, VaultIcon, WaveIcon } from "@bitwarden/assets/svg";
-import {
-  LoginComponentService,
-  PasswordPolicies,
-} from "@bitwarden/auth/angular";
+import { LoginComponentService, PasswordPolicies } from "@bitwarden/auth/angular";
 import {
   LoginEmailServiceAbstraction,
   LoginStrategyServiceAbstraction,
@@ -36,7 +33,11 @@ import { ValidationService } from "@bitwarden/common/platform/abstractions/valid
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { DefaultServerSettingsService } from "@bitwarden/common/platform/services/default-server-settings.service";
 import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
-import { AnonLayoutWrapperData, AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
+import {
+  AnonLayoutWrapperData,
+  AnonLayoutWrapperDataService,
+  ToastService,
+} from "@bitwarden/components";
 import {
   Button,
   Checkbox,
@@ -135,7 +136,9 @@ export function LoginPage() {
   const emailControl = controlWithError(emailState.state, domainError);
   const passwordControl = controlWithError(passwordState.state, passwordServerError);
 
-  const emailInput = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
+  const emailInput = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(
+    null,
+  );
   const passwordInput = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(
     null,
   );
@@ -256,10 +259,7 @@ export function LoginPage() {
     setIsKnownDevice(false);
   };
 
-  const showPasswordEntry = async (
-    value: string,
-    override?: Partial<AnonLayoutWrapperData>,
-  ) => {
+  const showPasswordEntry = async (value: string, override?: Partial<AnonLayoutWrapperData>) => {
     passwordState.state.markAsUntouched?.();
     loginComponent.showBackButton(true);
     layout.setAnonLayoutWrapperData(
@@ -273,10 +273,7 @@ export function LoginPage() {
     await getKnownDevice(value);
   };
 
-  const continueToPassword = async (
-    value: string,
-    override?: Partial<AnonLayoutWrapperData>,
-  ) => {
+  const continueToPassword = async (value: string, override?: Partial<AnonLayoutWrapperData>) => {
     setEmailTouchVersion((version) => version + 1);
     const valid = Validators.required({ value }) == null && Validators.email({ value }) == null;
     if (!valid || !(await openInviteDomainAllowed(value))) return;
@@ -647,7 +644,7 @@ export function LoginSecondaryPage() {
   if (registrationDisabled) return null;
   return (
     <div className="tw-text-center">
-      {t("newToBitwarden")} {" "}
+      {t("newToBitwarden")}{" "}
       <Link
         href="#/signup"
         data-testid="login-create-account-link"

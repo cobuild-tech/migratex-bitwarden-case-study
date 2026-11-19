@@ -78,7 +78,10 @@ function setup({
   const result = renderWithServices(
     createElement(
       DialogScope,
-      { dialogRef: ref as never, data: { organizationId: "org-1", groupId, initialTab, groupService: groups } },
+      {
+        dialogRef: ref as never,
+        data: { organizationId: "org-1", groupId, initialTab, groupService: groups },
+      },
       createElement(GroupAddEditDialog),
     ),
     [

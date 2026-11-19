@@ -1,3 +1,4 @@
+import { Router } from "@angular/router";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { of } from "rxjs";
@@ -5,13 +6,24 @@ import { of } from "rxjs";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DialogRef, DialogScope } from "@bitwarden/react-components";
-import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
+import {
+  Navigation,
+  NavigationCommands,
+  NavigationProvider,
+  ServiceLocator,
+  ServicesProvider,
+} from "@bitwarden/react-core";
 
 /** Test-only: renders React vault pieces with a token → mock map. */
 export function renderWithServices(
   element: ReactElement,
   services: Array<[unknown, unknown]> = [],
-  options: { dialogData?: unknown; navigate?: jest.Mock } = {},
+  options: {
+    dialogData?: unknown;
+    navigate?: jest.Mock;
+    /** Overrides for the test navigation, such as `isActive$`. */
+    navigation?: Partial<Navigation>;
+  } = {},
 ) {
   const map = new Map<unknown, unknown>([
     [
@@ -37,12 +49,37 @@ export function renderWithServices(
     getOptional: <T,>(token: abstract new (...args: never[]) => T) => (map.get(token) as T) ?? null,
   };
   const navigate = options.navigate ?? jest.fn().mockResolvedValue(true);
+  const router = map.get(Router) as
+    | {
+        createUrlTree: (commands: unknown[], options?: { queryParamsHandling?: string }) => unknown;
+        serializeUrl: (tree: unknown) => string;
+      }
+    | undefined;
+  const createHref = router
+    ? (
+        commands: NavigationCommands,
+        navigationOptions: { queryParamsHandling?: "merge" | "preserve" } = {},
+      ) =>
+        `#${router.serializeUrl(
+          router.createUrlTree(typeof commands === "string" ? [commands] : [...commands], {
+            queryParamsHandling: navigationOptions.queryParamsHandling,
+          }),
+        )}`
+    : undefined;
   const close = jest.fn().mockResolvedValue({ closed: true });
   const setDisableClose = jest.fn();
   const ref = { close, setDisableClose } as unknown as DialogRef<unknown, unknown>;
   const wrap = (child: ReactElement) => (
     <ServicesProvider locator={locator}>
-      <NavigationProvider navigation={{ navigate, params$: of({}), queryParams$: of({}) }}>
+      <NavigationProvider
+        navigation={{
+          navigate,
+          createHref,
+          params$: of({}),
+          queryParams$: of({}),
+          ...options.navigation,
+        }}
+      >
         <DialogScope dialogRef={ref} data={options.dialogData}>
           {child}
         </DialogScope>

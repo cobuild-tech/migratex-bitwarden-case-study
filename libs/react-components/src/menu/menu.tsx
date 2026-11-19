@@ -194,7 +194,12 @@ export function Menu({ ariaRole = "menu", ariaLabel, footer, children }: MenuPro
 export function InlineMenu({ children }: { children: ReactElement<MenuProps> }) {
   return (
     <MenuPanelContext.Provider
-      value={{ ariaRole: "menu", setFirstItemActive: () => {}, close: () => {}, attachPanel: () => {} }}
+      value={{
+        ariaRole: "menu",
+        setFirstItemActive: () => {},
+        close: () => {},
+        attachPanel: () => {},
+      }}
     >
       {children}
     </MenuPanelContext.Provider>

@@ -58,7 +58,9 @@ describe("membersRoutes", () => {
   it.each([[["organization-members"]], [[]]])(
     "provides MemberExportService and UserStatusPipe on the route (reactRoutes=%j)",
     (reactRoutes) => {
-      const tokens = providedTokens(loadRoutes(reactRoutes)).map((t) => (t as { name: string }).name);
+      const tokens = providedTokens(loadRoutes(reactRoutes)).map(
+        (t) => (t as { name: string }).name,
+      );
 
       expect(tokens).toEqual([MemberExportService.name, UserStatusPipe.name]);
     },

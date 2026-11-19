@@ -3,10 +3,12 @@ import {
   createContext,
   isValidElement,
   ReactNode,
+  Ref,
   UIEvent,
   useCallback,
   useContext,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -262,6 +264,11 @@ export type TableV2Props<
   onFilterValuesChange?: (values: F) => void;
   selection?: SelectionConfig<T>;
   onSelectedChange?: (selected: readonly T[]) => void;
+  /**
+   * The table's selection model, for hosts that act on it directly (`selectionModel()` on the
+   * Angular table): clearing from outside, or re-pointing a selection at re-emitted rows.
+   */
+  selectionRef?: Ref<TableSelectionModel<T> | undefined>;
   virtualRowHeight?: number;
   height?: "fill" | number;
   scrollLayoutHost?: boolean;
@@ -296,6 +303,7 @@ export function TableV2<T, S extends string = never, F = Record<string, unknown>
   onFilterValuesChange,
   selection,
   onSelectedChange,
+  selectionRef,
   virtualRowHeight,
   height,
   scrollLayoutHost = false,
@@ -462,6 +470,7 @@ export function TableV2<T, S extends string = never, F = Record<string, unknown>
         : undefined,
     [hasSelection, selectionCanSelect, selectionInitial, selectionMax, selectionMultiple],
   );
+  useImperativeHandle(selectionRef, () => selectionModel, [selectionModel]);
   useEffect(() => selectionModel?.setRows(sorted), [selectionModel, sorted]);
   const selected = useSyncExternalStore(
     selectionModel?.subscribe ?? (() => () => undefined),

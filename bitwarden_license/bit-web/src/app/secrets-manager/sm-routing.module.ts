@@ -2,6 +2,7 @@ import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 
 import { authGuard } from "@bitwarden/angular/auth/guards";
+import { reactRoute } from "@bitwarden/angular/react-bridge";
 
 import { organizationEnabledGuard } from "./guards/sm-org-enabled.guard";
 import { canActivateSM } from "./guards/sm.guard";
@@ -14,6 +15,7 @@ import { SecretsModule } from "./secrets/secrets.module";
 import { ServiceAccountsModule } from "./service-accounts/service-accounts.module";
 import { SettingsModule } from "./settings/settings.module";
 import { OrgSuspendedComponent } from "./shared/org-suspended.component";
+import { OrgSuspendedPage } from "./shared/org-suspended.react";
 import { TrashModule } from "./trash/trash.module";
 
 const routes: Routes = [
@@ -86,10 +88,12 @@ const routes: Routes = [
               },
             ],
           },
-          {
+          ...reactRoute({
             path: "organization-suspended",
-            component: OrgSuspendedComponent,
-          },
+            reactId: "sm-organization-suspended",
+            react: OrgSuspendedPage,
+            angular: OrgSuspendedComponent,
+          }),
         ],
       },
     ],

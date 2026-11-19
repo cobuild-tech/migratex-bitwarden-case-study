@@ -1,5 +1,6 @@
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, ReactNode, useContext, useEffect, useMemo } from "react";
 
+import { ContainerProviderInput, ServiceContainer } from "./service-container";
 import { ServiceLocator, ServiceToken } from "./service-locator";
 
 const ServicesContext = createContext<ServiceLocator | null>(null);
@@ -48,4 +49,40 @@ export function useServiceLocator(): ServiceLocator {
     throw new Error("useServiceLocator must be used inside a ServicesProvider.");
   }
   return locator;
+}
+
+const pendingDisposals = new WeakMap<ServiceContainer, ReturnType<typeof setTimeout>>();
+
+/**
+ * Services that live exactly as long as one routed page: the React counterpart of an Angular
+ * route's `providers` (`reactProviders`) and a component's own `providers`. The scope is a child
+ * container over the app container, so tokens it does not declare resolve from the parent, and its
+ * own instances are created per mount and never shared with another page.
+ */
+export function RouteScope({
+  providers,
+  children,
+}: {
+  providers: readonly ContainerProviderInput[];
+  children?: ReactNode;
+}) {
+  const parent = useServiceLocator();
+  const scoped = useMemo(() => new ServiceContainer(providers, parent), [parent, providers]);
+
+  // Dispose on unmount, a tick late: StrictMode's simulated unmount/remount must not end a scope
+  // that is still in use, so a remount cancels the pending dispose.
+  useEffect(() => {
+    return () => {
+      const timer = setTimeout(() => scoped.dispose(), 0);
+      pendingDisposals.set(scoped, timer);
+    };
+  }, [scoped]);
+  useEffect(() => {
+    const pending = pendingDisposals.get(scoped);
+    if (pending != null) {
+      clearTimeout(pending);
+      pendingDisposals.delete(scoped);
+    }
+  }, [scoped]);
+  return <ServicesProvider locator={scoped}>{children}</ServicesProvider>;
 }
