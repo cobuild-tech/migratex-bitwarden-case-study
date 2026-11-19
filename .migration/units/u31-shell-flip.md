@@ -1,6 +1,6 @@
 # u31-shell-flip
 
-Status: **in progress** (2026-11-19). Packages a–g complete; h split into h1–h3 (see below), nothing in h built yet.
+Status: **in progress** (2026-11-19). Packages a–g complete; h split into h1–h3 (see below). **h1 complete (2026-11-19)**; h2 and h3 remain.
 Depends on: u01–u30 (all done). Blocks: u32-cutover.
 
 ## Goal
@@ -75,7 +75,7 @@ tree (deleted in u32), and the Angular build stays shippable the whole time.
       rollback switch. Remove the per-route `reactRoutes` dev-flag dependency on the React build.
       Bundler decided: **existing webpack** (reuse `webpack.base.js`; swap the entry to a React `main.tsx`).
       The survey found that A–G left three prerequisites undone, so h is split:
-  - [ ] **h1. Close the gaps (L).**
+  - [x] **h1. Close the gaps (L).** Done 2026-11-19, see "Package h1 completion" below.
     - h1a. Route table is flat: `createWebRouteSources` puts every path under one `frontend-layout` and carries no
       layout nesting (`FrontendLayout` 2, `AnonLayoutWrapper` 3, `UserLayout` 2, `OrganizationLayout` 2, `Layout` 1,
       `ProvidersLayout` 1 in the Angular routes), no per-route data (`pageIcon`, `pageTitle`, `pageSubtitle`,
@@ -122,9 +122,9 @@ tree (deleted in u32), and the Angular build stays shippable the whole time.
     - the bit tree (`AppRoutingModule` and the licensed organization/provider/SM/PAM modules) is not dumped yet;
     - guard ids are still the hand-written ones in `web-route-inventory.ts`; the dump only records counts.
   - [ ] **h2. Mount (M).** `main.tsx`: `startWebServices()`, `createWebRouter()`, `ReactAppProviders` with
-    `ReactRouterNavigationProvider`, `App` as root; flip the `reactRoutes` dependency off in the React build.
+        `ReactRouterNavigationProvider`, `App` as root; flip the `reactRoutes` dependency off in the React build.
   - [ ] **h3. Build (L).** Webpack config for the React entry (OSS + bit), connectors, service worker, CSP, dev/prod
-    config, and the Angular/React rollback switch.
+        config, and the Angular/React rollback switch.
 - [ ] **i. Validation (M).** u03 smoke on all route groups (Angular vs React build). The logged-in QA harnesses
       from u17–u30 run against the flipped build. Parity reviewer on the shell, layouts and guards. Run the coachmark
       tour by hand (open from u30). Re-run the `nx build web -c commercial-dev` failure seen in u30 on a clean checkout.
@@ -289,6 +289,25 @@ Decision taken: option A (headless Angular host), the recommended one. Recorded 
 - Validation: shell-flip Jest 44 (32 new: messages 17, logout 3, activity 4, App 8), eslint clean, tsc clean on
   the new files. **Not run:** a browser, since nothing mounts `App`; the `ProductSwitcherService` and four
   Router-bound seams from the package f handoff are still open and belong to h.
+
+## Package h1 completion — 2026-11-19
+
+Verified against the code and specs on a clean `npm ci`; the h1a–h1e notes above predate it and their "still open" lists are closed.
+
+- **h1a route table.** `routeTreeToSources` builds the nested table from `web-route-tree.oss.json` and `web-route-tree.bit.json`
+  (layouts as route elements, route data revived with real icons, named outlets as slots on the declaring route, Angular
+  `canMatch` siblings as match groups, shadowed Angular-only duplicates dropped, `DeviceManagementComponent` as an island).
+  `web-route-table.spec.ts` covers URL parity, OSS/bit separation, nesting, guard order, slots and match groups.
+- **h1b page registry.** `web-page-registry.ts` is generated (`scripts/generate-page-registry.js`) with a lazy loader per page
+  id; `createPageLoader` also resolves `organizationReport(Page, tag)` wrappers and the match-group host.
+- **h1c providers.** `route-scopes` (`RouteScope`, `angular-route-scope`) give each page its scoped services; a completeness
+  spec covers the 29 routes.
+- **h1d guards.** `route-security` has the guard, matcher, resolver and deactivator families with specs and a completeness
+  spec that fails on any unregistered id or any anonymous guard in either tree.
+- **h1e seams.** `router-seams` has the React Router-backed `WebRouterRef`, seams and product switcher.
+- **Validation.** `web-react` 8, `react-core` 37, `apps/web` shell-flip + route-tree 248, bit-web route-tree 1, all pass;
+  `tsc -p apps/web-react` and eslint on the touched trees are clean.
+- **Not done here:** no browser check; h2 (mount) and h3 (build) are untouched.
 
 ## Risks
 
