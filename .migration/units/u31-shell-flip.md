@@ -1,6 +1,6 @@
 # u31-shell-flip
 
-Status: **in progress** (2026-11-19). Packages a–g complete; h split into h1–h3 (see below). **h1 and h2 complete (2026-11-19)**; h3 remains.
+Status: **in progress** (2026-11-19). Packages a–g complete; h split into h1–h3 (see below). **h1, h2 and h3 complete (2026-11-19)**; i (validation) remains.
 Depends on: u01–u30 (all done). Blocks: u32-cutover.
 
 ## Goal
@@ -123,7 +123,7 @@ tree (deleted in u32), and the Angular build stays shippable the whole time.
     - guard ids are still the hand-written ones in `web-route-inventory.ts`; the dump only records counts.
   - [x] **h2. Mount (M).** Done 2026-11-19, see "Package h2 completion" below. `main.tsx`: `startWebServices()`, `createWebRouter()`, `ReactAppProviders` with
         `ReactRouterNavigationProvider`, `App` as root; flip the `reactRoutes` dependency off in the React build.
-  - [ ] **h3. Build (L).** Webpack config for the React entry (OSS + bit), connectors, service worker, CSP, dev/prod
+  - [x] **h3. Build (L).** Done 2026-11-19, see "Package h3 completion" below. Webpack config for the React entry (OSS + bit), connectors, service worker, CSP, dev/prod
         config, and the Angular/React rollback switch.
 - [ ] **i. Validation (M).** u03 smoke on all route groups (Angular vs React build). The logged-in QA harnesses
       from u17–u30 run against the flipped build. Parity reviewer on the shell, layouts and guards. Run the coachmark
@@ -325,6 +325,29 @@ Verified against the code and specs on a clean `npm ci`; the h1a–h1e notes abo
 - Validation: `web-react` 11 tests pass, `tsc` on `apps/web-react` and `bit-web/tsconfig.react.json` clean, eslint on
   `apps/web-react/src` clean. `tsc -p apps/web-react/tsconfig.spec.json` shows 2 errors that exist without this change
   (`test.setup.ts:4`, `ui/common/setup-jest.ts:13`). **Not run:** the app in a browser; webpack build is h3.
+
+## Package h3 completion — 2026-11-19
+
+- **Build targets** (in `apps/web/project.json`, all on the existing webpack base through `apps/web-react/webpack/react-build.js`):
+  `oss-react`, `oss-react-dev`, `commercial-react`, `commercial-react-dev`, and the four `*-selfhost-react[-dev]` variants,
+  plus matching `serve` targets for the dev ones. The entry is the React `main.tsx` (OSS: `apps/web-react/src/main.tsx`;
+  commercial: `bitwarden_license/bit-web/src/main.tsx` through `webpack.react.config.js`, with the commercial SDK alias).
+  The shared base is unchanged, so WASM/SDK, env config, locales, assets, the connector pages and the dev CSP headers are the
+  same as the Angular build. The web vault has no service worker; the manifest is copied as before. The Angular plugin stays
+  on for the Angular libs and islands until u32.
+- **Rollback switch.** Pick the configuration: `nx build web -c oss` (Angular) or `-c oss-react` (React), and likewise
+  `commercial` / `commercial-react`, `oss-selfhost` / `oss-selfhost-react`, with `-dev` for local. Ship the Angular
+  configuration again to roll back; nothing else changes.
+- **Verified:** `oss-react-dev`, `oss-react` and `commercial-react` build (exit 0; the dev build reports 274 warnings, all from
+  Angular library and component sources). Output has the React `#root`, the `layout_frontend` body class, lazy page chunks,
+  and the duo-redirect, sso, webauthn (plus fallback and mobile), redirect and proxy-cookie-redirect connector pages.
+  Served statically, `index.html#/login` renders the login page, with the migrators and bootstrap running.
+- **Memory:** run `nx` with `NODE_OPTIONS=--max-old-space-size=10240` (the `.npmrc` heap setting applies only to npm scripts);
+  the default heap ran out of memory on the first build.
+- **Not verified:** the self-host and `commercial-react-dev` builds, a prod build in a browser, login against a backend,
+  and a CSP check on a deployed build (all part of i).
+- **Open nit:** React Router logs `No HydrateFallback element provided` on first load; add one to the root route if the blank
+  flash matters.
 
 ## Risks
 
