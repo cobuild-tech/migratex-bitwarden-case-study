@@ -1,6 +1,6 @@
 # u31-shell-flip
 
-Status: **in progress** (2026-11-19). Packages a–g complete; h split into h1–h3 (see below). **h1 complete (2026-11-19)**; h2 and h3 remain.
+Status: **in progress** (2026-11-19). Packages a–g complete; h split into h1–h3 (see below). **h1 and h2 complete (2026-11-19)**; h3 remains.
 Depends on: u01–u30 (all done). Blocks: u32-cutover.
 
 ## Goal
@@ -121,7 +121,7 @@ tree (deleted in u32), and the Angular build stays shippable the whole time.
       duplicates; the others need a check for a missing React port;
     - the bit tree (`AppRoutingModule` and the licensed organization/provider/SM/PAM modules) is not dumped yet;
     - guard ids are still the hand-written ones in `web-route-inventory.ts`; the dump only records counts.
-  - [ ] **h2. Mount (M).** `main.tsx`: `startWebServices()`, `createWebRouter()`, `ReactAppProviders` with
+  - [x] **h2. Mount (M).** Done 2026-11-19, see "Package h2 completion" below. `main.tsx`: `startWebServices()`, `createWebRouter()`, `ReactAppProviders` with
         `ReactRouterNavigationProvider`, `App` as root; flip the `reactRoutes` dependency off in the React build.
   - [ ] **h3. Build (L).** Webpack config for the React entry (OSS + bit), connectors, service worker, CSP, dev/prod
         config, and the Angular/React rollback switch.
@@ -308,6 +308,23 @@ Verified against the code and specs on a clean `npm ci`; the h1a–h1e notes abo
 - **Validation.** `web-react` 8, `react-core` 37, `apps/web` shell-flip + route-tree 248, bit-web route-tree 1, all pass;
   `tsc -p apps/web-react` and eslint on the touched trees are clean.
 - **Not done here:** no browser check; h2 (mount) and h3 (build) are untouched.
+
+## Package h2 completion — 2026-11-19
+
+- `startWebReact({ flavor })` in `apps/web-react/src/start.tsx` is the one mount path. `apps/web-react/src/main.tsx` calls it
+  with `oss`; `bitwarden_license/bit-web/src/main.tsx` calls it with `bit` and `bitReactShell` (commercial tree, loaders,
+  service layers, runtime, scopes, deactivators). The `bit` flavor throws without its shell.
+- Order: `startWebServices()` (container, headless Angular host, `bootstrap()`) finishes before the first render; the route
+  table is built from the committed route-tree JSON; `createHashRouter` wraps it under a root route with
+  `ReactRouterNavigationProvider` + `App`; `WebRouterRef.bind(router)` hands the router to the URL-bound seams; the tree
+  renders under `ServicesProvider` + `RouterProvider`. A rejected guard (`GuardRejectedError`) steps back to the previous page.
+- The React build does not read the `reactRoutes` dev flag: routes come from the committed tree (the dump spec forces the flag on
+  only to record it). The flag stays in `development.json` for the Angular build until u32.
+- Added `apps/web-react/src/start.spec.tsx` (3 tests: bit without shell throws; oss starts services, binds the router, renders;
+  bit passes its service layers) and the Fetch API polyfill in `apps/web-react/test.setup.ts`.
+- Validation: `web-react` 11 tests pass, `tsc` on `apps/web-react` and `bit-web/tsconfig.react.json` clean, eslint on
+  `apps/web-react/src` clean. `tsc -p apps/web-react/tsconfig.spec.json` shows 2 errors that exist without this change
+  (`test.setup.ts:4`, `ui/common/setup-jest.ts:13`). **Not run:** the app in a browser; webpack build is h3.
 
 ## Risks
 
