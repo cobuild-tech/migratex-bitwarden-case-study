@@ -69,7 +69,7 @@ tree (deleted in u32), and the Angular build stays shippable the whole time.
 - [x] **g. App shell (M).** React `App`: the broadcaster message switch (all 11 cases), logout cleanup order,
       device-trust toast listeners, router focus manager, language/theme, `layout_frontend` body class, toasts,
       title service. Port `app.component` behaviour specs.
-- [ ] **h. Flip and build (XL, split 2026-11-19 after a gap survey).** Original scope: mount the router in
+- [x] **h. Flip and build (XL, split 2026-11-19 after a gap survey).** Original scope: mount the router in
       `apps/web-react` (`main.tsx`) for OSS and bit; dev and prod config, service worker / connectors
       (`duo-redirect`, `sso`, `webauthn`, `redirect` entry points), CSP. Choosing the Angular or React build is the
       rollback switch. Remove the per-route `reactRoutes` dev-flag dependency on the React build.
