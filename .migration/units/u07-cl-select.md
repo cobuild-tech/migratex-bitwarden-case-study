@@ -14,16 +14,16 @@ Status: done (2026-10-26)
 
 ## Validation
 
-| Check | Result |
-| --- | --- |
-| `nx test react-components --runInBand` | Pass: 16 suites, 285 tests |
-| `nx lint react-components` | Pass, no warnings |
-| Library and Storybook TypeScript checks | Pass |
-| React Storybook static build | Pass |
-| Commercial web build | Pass; only the six pre-existing unused-compilation warnings |
-| Source parity review | PARITY: no high-severity gap after closing click target, outside-mousedown, keyboard, Backspace, clear-all, filtering, and disabled-icon findings |
-| Angular Storybook / pixel diff | Not runnable in the current install: the legacy `build-storybook` binary is absent and Storybook 10 requires an Angular builder target; real-browser/pixel comparison remains manual QA |
-| `nx build react-components` | Existing project-level failure: its `rootDir` excludes path-mapped common/key-management sources; the direct library `tsc --noEmit` check passes |
+| Check                                   | Result                                                                                                                                                                                  |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nx test react-components --runInBand`  | Pass: 16 suites, 285 tests                                                                                                                                                              |
+| `nx lint react-components`              | Pass, no warnings                                                                                                                                                                       |
+| Library and Storybook TypeScript checks | Pass                                                                                                                                                                                    |
+| React Storybook static build            | Pass                                                                                                                                                                                    |
+| Commercial web build                    | Pass; only the six pre-existing unused-compilation warnings                                                                                                                             |
+| Source parity review                    | PARITY: no high-severity gap after closing click target, outside-mousedown, keyboard, Backspace, clear-all, filtering, and disabled-icon findings                                       |
+| Angular Storybook / pixel diff          | Not runnable in the current install: the legacy `build-storybook` binary is absent and Storybook 10 requires an Angular builder target; real-browser/pixel comparison remains manual QA |
+| `nx build react-components`             | Existing project-level failure: its `rootDir` excludes path-mapped common/key-management sources; the direct library `tsc --noEmit` check passes                                        |
 
 ## Parity and quirks
 

@@ -22,7 +22,7 @@ Status: done (2026-10-30)
 | Prettier and targeted ESLint                              | Pass                                                                                                                                     |
 | Commercial web build                                      | Pass (10 existing build warnings)                                                                                                        |
 | Source parity review                                      | Pass: route decisions, service effects, persistence, query handling, cleanup, responsive video flow, and system-theme changes reconciled |
-| Browser route interaction / Angular-vs-React visual check | Pass (2026-10-30): 35 scenarios on both builds against Vaultwarden 1.37.4, 0 behavior differences, see "Browser QA" below |
+| Browser route interaction / Angular-vs-React visual check | Pass (2026-10-30): 35 scenarios on both builds against Vaultwarden 1.37.4, 0 behavior differences, see "Browser QA" below                |
 
 ## Parity and quirks
 

@@ -14,14 +14,14 @@ Status: done (2026-10-30)
 
 ## Validation
 
-| Check | Result |
-| --- | --- |
-| `nx test react-components --runInBand --silent` | Pass: 21 suites, 340 tests (2026-10-30) |
-| `nx lint react-components` | Pass, no warnings |
-| React library targeted TypeScript check | Pass for Unit 11 files |
-| React Storybook static build | Pass (existing Sass, browser-external, and chunk-size warnings only) |
-| Commercial web build | Pass (existing unused-entry warnings only) |
-| Source parity review | PASS: targeted reviewer found no remaining high source-parity blockers |
+| Check                                           | Result                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nx test react-components --runInBand --silent` | Pass: 21 suites, 340 tests (2026-10-30)                                                                                                                                                                                                                                                                                                                                               |
+| `nx lint react-components`                      | Pass, no warnings                                                                                                                                                                                                                                                                                                                                                                     |
+| React library targeted TypeScript check         | Pass for Unit 11 files                                                                                                                                                                                                                                                                                                                                                                |
+| React Storybook static build                    | Pass (existing Sass, browser-external, and chunk-size warnings only)                                                                                                                                                                                                                                                                                                                  |
+| Commercial web build                            | Pass (existing unused-entry warnings only)                                                                                                                                                                                                                                                                                                                                            |
+| Source parity review                            | PASS: targeted reviewer found no remaining high source-parity blockers                                                                                                                                                                                                                                                                                                                |
 | Browser interaction / side-by-side visual check | Pass (2026-10-30): `visual-diff.mjs --only table` against fresh Angular and React Storybook builds, 14 story snapshots (Default, List, Compact, Loading, Empty, GroupedVirtualized, ManyColumns × light/dark) + keyboard-focus and horizontal-scroll checks, 0 differ / 0 missing / 0 page errors (the one not-ported entry is the checkbox `in-table-row` story, excluded by design) |
 
 ### Visual QA attempt (2026-10-30)

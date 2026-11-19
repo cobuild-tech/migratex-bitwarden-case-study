@@ -1,0 +1,304 @@
+# u31-shell-flip
+
+Status: **in progress** (2026-11-19). Packages a–g complete; h split into h1–h3 (see below), nothing in h built yet.
+Depends on: u01–u30 (all done). Blocks: u32-cutover.
+
+## Goal
+
+React owns the app. A React Router **hash router** owns the URLs, React layouts render the chrome,
+guards become loaders, and `bootstrap()` in `main.tsx` replaces `InitService.init()` + `AppComponent`.
+React resolves services from `createWebServices()`, a plain container built from the **same** provider
+objects as `jslib-services.module.ts` + `core.module.ts` (bit layers on top). Angular code stays in the
+tree (deleted in u32), and the Angular build stays shippable the whole time.
+
+## What exists today (survey, 2026-11-19)
+
+| Area                      | Size                                                                                                                                                                                                                                                                                             | Notes                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Routing modules           | 42 files with route arrays; `oss-routing.module.ts` 1,297 lines; bit `app-routing.module.ts` 46                                                                                                                                                                                                  | 103 `reactRoute()` ids, all on in `development.json`; production builds always serve Angular (u02) |
+| Guards in route configs   | 25 kinds. Most used: `unauthGuardFn` 19, `organizationPermissionsGuard` 17, `authGuard` 14, `hasPremiumGuard` 10, `deepLinkGuard` 9, vault scope/filter guards 4+4+2                                                                                                                             | Plus `canAccessFeature`, `featureFlaggedRoute` splits                                              |
+| Other route features      | 4 `resolve:`, 14 named `outlet:`, 14 `canDeactivate`                                                                                                                                                                                                                                             | The outlets are `environment-selector` on anon routes                                              |
+| Layouts still Angular     | Frontend, AnonLayoutWrapper, User/Web layout + `web-side-nav` + product switcher + org switcher, Organization layout, Reports layout, Providers layout (u27 handoff), SM `sm-layout`/`sm-navigation` (u26 handoff)                                                                               | ~1,860 lines in `apps/web/src/app/layouts` alone                                                   |
+| Routes with no React page | `TwoFactorAuthComponent` (one route; React `two-factor-auth.tsx` exists), `EnvironmentSelectorComponent` (outlet, ×10), `RequestSMAccessComponent`, `ImportShellWebComponent`, `FamiliesForEnterpriseSetupComponent`                                                                             |                                                                                                    |
+| Angular islands in React  | 25 files use `AngularComponentHost`; ~27 React files open Angular `DialogService` dialogs; 10 use `useService(Router/ActivatedRoute)`                                                                                                                                                            | They need a live Angular injector                                                                  |
+| App shell                 | `AppComponent` 311 lines: broadcaster messages (logout, lockVault, authBlocked, syncCompleted, upgradeOrganization, emailVerificationRequired, showToast, convertAccountToKeyConnector, org status/collection setting sync), logout cleanup, device-trust toasts, router focus manager, language |                                                                                                    |
+| Bootstrap                 | `InitService` 112 lines (SDK load, migrations, token cleanup, auto-unlock, vault timeout, i18n, events, 2FA, IPC, shared unlock, invite cleanup); `main.ts` 12                                                                                                                                   |                                                                                                    |
+| DI                        | `jslib-services.module.ts` 2,225 lines; `core.module.ts` 63 `safeProvider`s                                                                                                                                                                                                                      |                                                                                                    |
+| `apps/web-react`          | Vite scaffold only (`ScaffoldSmoke`)                                                                                                                                                                                                                                                             |                                                                                                    |
+
+## Decision (taken for package f: option A)
+
+**Angular islands during u31.** The 25 `AngularComponentHost` pages, the Angular dialogs, and the Angular
+`Router`/`ActivatedRoute` reads all need an Angular injector.
+
+- **(Recommended) A:** keep a headless Angular platform in u31 (bootstrapped without the router, providing
+  the injector and `ApplicationRef` for islands). `ServiceLocator` reads the plain container first and falls
+  back to the injector. u32 ports or removes the remaining islands, then drops Angular.
+- **B:** port every island before the flip. u31 grows by about 25 components plus the dialogs.
+
+## Packages (leaves first)
+
+- [x] **a. Route table (L).** Generate one React Router route table (`createHashRouter`) from the Angular
+      configs: paths, order, `pathMatch`, redirects, wildcards, the `data` (titles, `doNotSaveUrl`, `MY_ITEMS_ROUTE_DATA`,
+      `vaultFilterScope`), the OSS → bit merge order, and the 14 named `environment-selector` outlets mapped to a layout
+      slot. Lazy chunks become `lazy()`. `oss-routing.module.spec.ts` becomes the route-table test: every Angular URL
+      resolves to the same page, guard chain and data. Not mounted yet.
+- [x] **b. Navigation adapters onto React Router (M).** `useNavigate`, `useParams`, `useQueryParams` (wraps
+      `useSearchParams`, keeping the plain-record shape), `useRouteHref`, `routerLinkActive` subset/exact matching,
+      `queryParamsHandling: "preserve"`, the route `data` handle (replaces the page `ActivatedRoute` reads, e.g.
+      `useVaultScope`). One implementation per adapter, chosen by the host (Angular or React Router), so feature code doesn't change.
+- [x] **c. Guards → loaders (L).** Port the 25 guards as loader functions over services (`redirect()` for UrlTree
+      results). Keep the evaluation order (parent before child, array order). Include `featureFlaggedRoute` /
+      `canAccessFeature` splits, `deepLinkGuard` URL saving, `redirectGuard`, and the 14 `canDeactivate` as
+      `useBlocker`. The 4 resolvers become loader data. Port each guard's spec.
+- [x] **d. Leftover leaf pages (M).** React `EnvironmentSelector` (the outlet), `RequestSMAccess`,
+      `FamiliesForEnterpriseSetup`, the `ImportShellWeb` wrapper, and wiring the existing React `two-factor-auth.tsx`
+      on the one route still pointing at Angular. Each gets a `reactRoute()` id + QA under the current Angular router first.
+- [x] **e. Layouts (L).** React `FrontendLayout`, `AnonLayoutWrapper` (title/subtitle/icon from route data),
+      `UserLayout`/`WebLayout` + `WebSideNav` + `ProductSwitcher` + `OrgSwitcher`, `OrganizationLayout`,
+      `ReportsLayout`, `ProvidersLayout` (u27 handoff: logo, clients item and disabled icon, Manage/Billing/Settings
+      gates, tax-id banner), `SmLayout`/`SmNavigation` (u26 handoff: counts gated on `org.enabled`, the stale-counts
+      quirk, admin gates). Carried from u30: vault nav coachmark anchors (`vaultList`, `sharedFolders`), the nav-group
+      open rule while the tour runs, `VaultBatchBar` `inLayoutFooter` on, and the u10 restored-scroll flag. These can
+      first ship as React pages inside Angular layout hosts, then become route elements in g.
+- [x] **f. Services container + bootstrap (L).** Move the provider list out of `jslib-services.module.ts` into an
+      Angular-free file and filter out Angular-only entries. Write `createWebServices()` with the web overrides from
+      `core.module.ts` and the bit layer (like `bit-cli`). Write `bootstrap()`, which runs `InitService.init()`'s steps
+      in the same order. Back `ServiceLocator` with the container (plus option A's injector fallback). Check that
+      there's one instance per service (one session, one copy of the in-memory keys).
+- [x] **g. App shell (M).** React `App`: the broadcaster message switch (all 11 cases), logout cleanup order,
+      device-trust toast listeners, router focus manager, language/theme, `layout_frontend` body class, toasts,
+      title service. Port `app.component` behaviour specs.
+- [ ] **h. Flip and build (XL, split 2026-11-19 after a gap survey).** Original scope: mount the router in
+      `apps/web-react` (`main.tsx`) for OSS and bit; dev and prod config, service worker / connectors
+      (`duo-redirect`, `sso`, `webauthn`, `redirect` entry points), CSP. Choosing the Angular or React build is the
+      rollback switch. Remove the per-route `reactRoutes` dev-flag dependency on the React build.
+      Bundler decided: **existing webpack** (reuse `webpack.base.js`; swap the entry to a React `main.tsx`).
+      The survey found that A–G left three prerequisites undone, so h is split:
+  - [ ] **h1. Close the gaps (L).**
+    - h1a. Route table is flat: `createWebRouteSources` puts every path under one `frontend-layout` and carries no
+      layout nesting (`FrontendLayout` 2, `AnonLayoutWrapper` 3, `UserLayout` 2, `OrganizationLayout` 2, `Layout` 1,
+      `ProvidersLayout` 1 in the Angular routes), no per-route data (`pageIcon`, `pageTitle`, `pageSubtitle`,
+      `titleId`, ...) and no `outlet: "secondary"` slot. Re-derive it from the Angular routes (155 `reactRoute()`
+      calls in 24 files; AST scan in the h1 notes) so layouts become route elements.
+    - h1b. No page registry: `loadPage(pageId)` has no implementation. 130 route ids need `{ Component }` modules.
+    - h1c. `reactProviders` / `reactComponentProviders` on 29 routes are Angular providers; each needs a container
+      equivalent or a documented island.
+    - h1d. `WebRouteSecurityService` is only an interface (package c said f would supply it). Implement the 32 guard
+      families and 4 resolvers over the container, port the guard specs, and implement the `useCanDeactivate`
+      adapters named in the table (`unsavedSendEditsGuard`, `policiesDeactivateGuard`, `unsavedChangesDialogGuard`).
+    - h1e. Replace the Router-bound seams from the package f handoff (`EnvironmentService`, `LoginComponentService`,
+      `PremiumUpgradePromptService`, `RouterService`, `ProductSwitcherService`, `WebEnvironmentService.setEnvironment`)
+      with React Router-backed versions.
+  - **h1a progress (2026-11-19).** Parsing the Angular route files was rejected: routes are merged through
+    `RouterModule.forChild` import order, `loadChildren` NgModules and spreads that no static read resolves. Instead
+    `apps/web/src/app/web-route-tree.spec.ts` dumps the live OSS router config (every `reactRoute()` switched on,
+    lazy NgModules resolved through `ROUTES`, icons named from `@bitwarden/assets/svg`) to
+    `apps/web/src/app/web-route-tree.oss.json`: 189 nodes, 115 React page nodes (76 ids, 98 page names). The spec
+    fails when the file is stale (`UPDATE_WEB_ROUTE_TREE=1` regenerates). Passes, eslint and prettier clean.
+    **Update (later 2026-11-19).** Added the commercial dump (`bitwarden_license/bit-web/src/app/web-route-tree.spec.ts`
+    → `web-route-tree.bit.json`: 280 nodes, 164 React page nodes, 146 page names, same module order as bit's
+    `AppModule`). Guards, `canMatch`, `canDeactivate` and resolvers are now recorded by family and arguments
+    (`web-route-tree-guards.ts` tags the 15 factory modules; permission callbacks keep their source). 3 anonymous
+    `canMatch` entries remain per tree (the ImportUpgrade flag split). The tagging import must stay first in each
+    spec, or the factories dump as `anonymous` (the spec then fails on the committed file). The five
+    `organizationReport(Page, tag)` routes record `wraps`. All 97 other page names resolve to exactly one export under
+    `apps/web/src` (so the registry can import them as `@bitwarden/web-vault/...`). `apps/web-react` Jest now lists
+    `json` in `moduleFileExtensions`.
+    **Finding: the hand-written `web-route-inventory.ts` is incomplete.** Against the trees it lacks about 35 real
+    routes (providers manage/billing/settings children, `sm/:organizationId/projects/:projectId/*`, machine-account
+    children, SM integrations/organization-suspended, org integrations leaves, `pam/access-rules/new|:accessRuleId`,
+    `tools/import/:importType`, the org report leaves) and has wrong param names (`:organizationId` vs `:vaultId`,
+    `:emergencyAccessId` vs `:id`, `:inviteCode` vs `:inviteLinkCode`). Its 12 specs pass but only prove the 131 u03
+    hashes. The route table must be generated from the trees, not extended by hand.
+    Still open for h1a:
+    - convert the JSON into `WebRouteSource` (layouts as route elements, `outlet: "secondary"` slot);
+    - `canMatch` has no React Router equivalent (fall through to the next sibling): the ImportUpgrade split,
+      `isSelfHosted` and `canMatch$` need an explicit loader-level choice;
+    - Angular-only leaves remain in the dump (`ReportsHome`, report components, `FreeBitwardenFamilies`, `Events`,
+      `DeviceManagement`, `TwoFactorAuth`). The report ones are Angular routes shadowed by earlier `reactRoute()`
+      entries (first match wins in Angular, specificity wins in React Router), so the converter must drop shadowed
+      duplicates; the others need a check for a missing React port;
+    - the bit tree (`AppRoutingModule` and the licensed organization/provider/SM/PAM modules) is not dumped yet;
+    - guard ids are still the hand-written ones in `web-route-inventory.ts`; the dump only records counts.
+  - [ ] **h2. Mount (M).** `main.tsx`: `startWebServices()`, `createWebRouter()`, `ReactAppProviders` with
+    `ReactRouterNavigationProvider`, `App` as root; flip the `reactRoutes` dependency off in the React build.
+  - [ ] **h3. Build (L).** Webpack config for the React entry (OSS + bit), connectors, service worker, CSP, dev/prod
+    config, and the Angular/React rollback switch.
+- [ ] **i. Validation (M).** u03 smoke on all route groups (Angular vs React build). The logged-in QA harnesses
+      from u17–u30 run against the flipped build. Parity reviewer on the shell, layouts and guards. Run the coachmark
+      tour by hand (open from u30). Re-run the `nx build web -c commercial-dev` failure seen in u30 on a clean checkout.
+
+Order: a, b, d in parallel → c (needs a, b) → e (needs b) → f → g → h → i.
+
+## Package a completion — 2026-11-19
+
+- Added the Angular-free `WebRouteSource` → React Router conversion in `@bitwarden/react-core` and
+  the OSS/commercial route inventory in `apps/web-react`. Commercial app roots precede OSS, licensed
+  organization children follow OSS, and both share one final wildcard, matching bit-web import order.
+- Preserved sibling order, `pathMatch`, redirects (including parameter interpolation), splats,
+  route data, resolver names and parent-before-child guard metadata in typed route handles. The
+  VFO1 `MY_ITEMS_ROUTE_DATA`/`vaultFilterScope` values are present on their route contracts.
+- Named `environment-selector` routes no longer participate in primary matching; they are exposed
+  through the owning layout handle's slot. Pages are registry-backed React Router `lazy()` entries,
+  so package d can add the remaining leaves without rewriting the table.
+- Added the pinned React Router 7 dependency and a `web-react` Jest target. The inventory test checks
+  all 131 u03-characterized Angular hashes, representative parameterized OSS/bit routes, redirects,
+  bit exclusion from OSS and wildcard behavior.
+- Validation: `nx test react-core --runInBand` (22), `nx test web-react --runInBand` (9), both lints,
+  `tsc -p apps/web-react/tsconfig.json --noEmit`, and `nx build web-react` pass. The standalone
+  `react-core` build still hits its pre-existing `rootDir` error through `I18nService`; its tests,
+  lint, and the consuming Vite build are green.
+
+## Package b completion — 2026-11-19
+
+- Extended the shared `Navigation` host contract with hash-href generation and inherited route data.
+  Angular's adapter now supplies both from `Router`/`ActivatedRoute`; `ReactRouterNavigationProvider`
+  supplies the same hooks from React Router without changing feature-page call sites.
+- React Router navigation preserves the Angular command-array contract, route-hierarchy-relative
+  navigation, `replaceUrl`, `focusAfterNav`, and `queryParamsHandling` (`merge`/`preserve`). Plain
+  record params/query params, subset/exact `routerLinkActive` matching, and stable hook functions are
+  retained.
+- Moved `useRouteHref` onto the host adapter and moved `useVaultScope` from direct `ActivatedRoute`
+  reads to `useRouteData()`. This removes the two Angular navigation leaks package b targeted while
+  keeping the current Angular-hosted build operational.
+- Validation: `nx test react-core --runInBand` (24), `nx test angular --runInBand` (448), and
+  `nx test vault --runInBand` (2,777) pass; all three affected lints pass. The web-react TypeScript
+  check and production Vite build pass (with the existing browser-external `path.normalize` warning).
+
+## Package c completion — 2026-11-19
+
+- Added the framework-neutral guard/resolver runtime in `@bitwarden/react-core`. Flattened guard
+  chains execute sequentially in parent-before-child/array order, string and URL outcomes become
+  React Router redirects, `false` fails closed, and resolvers run only after every guard passes.
+- Replaced the package-a placeholder guard metadata with the route-specific OSS/commercial
+  contracts: feature-flag and policy variants, organization/provider permissions, paid/enterprise
+  gates, Secrets Manager access, vault scope/filter gates, premium gates and redirect guards.
+  Closure arguments are stable `family:variant` ids rather than Angular function instances.
+- Added the Angular-free `WebRouteSecurityService` boundary. Package f supplies it from the shared
+  service container; all guard families and the four resolver families are registered now, without
+  importing Angular route modules into `apps/web-react`.
+- Added `useCanDeactivate`, which holds React Router transitions while synchronous or async checks
+  complete. The sends, organization policies and PAM unsaved-change contracts are retained on route
+  handles for their React pages to attach.
+- Validation: `nx test react-core --runInBand` (29), `nx test web-react --runInBand` (12), both
+  lints, `tsc -p apps/web-react/tsconfig.json --noEmit`, and `nx build web-react` pass. The build has
+  the existing browser-external `path.normalize` warning.
+
+## Package d completion — 2026-11-19
+
+- Added React leaves for the anonymous-layout environment selector, the Secrets Manager access
+  request, and the Families-for-Enterprise redemption flow. Region links preserve the current hash;
+  the access request retains enabled-organization filtering and create-organization redirect; the
+  sponsorship page retains token prevalidation, existing/create vault paths, cleanup on failed new
+  vault redemption, VFO1 copy, breadcrumbs and server-safe logging.
+- Added a React frame for the legacy importer children: React header and progress UI surround the
+  existing Angular child outlet during the bridge. The already-ported `TwoFactorAuthPage` remains the
+  page served by the `2fa` route.
+- All nine `environment-selector` named-outlet leaves plus `request-sm-access`, the legacy import
+  shell, and `setup/families-for-enterprise` now use `reactRoute()` with Angular fallbacks. Their ids
+  are enabled in development for QA under the current Angular router.
+- Validation: the focused Package d suite passes (4), focused lint passes, the complete web Jest
+  target passes (319 suites / 4,965 tests before the four Package d tests were added), the web-react
+  route inventory passes (12), and the OSS development build passes. Package d files have no errors
+  in the web TypeScript check; the repository-wide command still reports pre-existing migration
+  errors in unrelated files.
+
+## Package e completion — 2026-11-19
+
+- Added React layouts in `apps/web/src/react/layouts/` (web) and bit-web: `FrontendLayout`,
+  `AnonLayoutWrapper` (route data, then `AnonLayoutWrapperDataService` pushes; a navigation drops them),
+  `UserLayout`, `OrganizationLayout`, `ReportsLayout`, `WebSideNav`, `ProductSwitcher`, `OrgSwitcher`,
+  `providers-layout.react.tsx` (u27 handoff) and `sm-layout.react.tsx` (`SmLayout`/`SmNavigation`, u26 handoff).
+- Nav structure lives in pure, tested models (`layout-models.ts`) that mirror each template's gates; the old
+  scaffold in `apps/web-react` was replaced (it had the disabled-provider item, provider Manage/Billing/Settings
+  gates and the org reporting/billing gates wrong).
+- Carried from u30: coachmark anchors (`monitorSecurity`, `importData` split by nav open/closed), Tools group
+  forced open on the import step, `VaultNavSection` in the nav. The u10 restored-scroll flag is only set by the
+  browser popup, never by web, so `Layout`'s default `false` is correct. `VaultBatchBar` `inLayoutFooter`
+  must still be switched on by the page once it renders under `LayoutShell` (g).
+- Added `ariaLabel` to `NavItem`/`NavGroup` (the org switcher needs it).
+- Layouts take `children` as the outlet; it defaults to `AngularRouterOutlet`. Package g passes `<Outlet />`
+  and fills `AnonLayoutWrapper`'s `environmentSelector` slot from the route handle.
+- Still hosted from Angular (no React port): PAM user/org nav slots, `VaultManageNav`, free-families nav item,
+  account menu, upgrade callout/nav button, tax-id warning. They do not collapse with the React side nav.
+- `ProductSwitcherService` still reads the Angular `Router`; f/g must replace that before the router flip.
+- Parity review: no high findings. Fixed: Send/payment-history defaults, invite-link callout once per mount,
+  org switcher repeat close, `undefined` in anon overrides, anon wrapper no longer touches `layout_frontend`.
+- Open for QA: `useRouteData()` emission vs `NavigationEnd` in the anon wrapper, `tw-mt-auto` bottom block in
+  the side nav, coachmark spotlight/extra anchor `<div>`, product switcher menu-open background and
+  focus-after-nav, warning icon a11y (`role=img` vs `aria-hidden`).
+- Validation: web layouts Jest 65 tests, bit-web SM layout 7, `react-components` layout-nav 11; eslint and
+  tsc (web, bit-web) clean for the new files. Not run: browser QA, full web Jest.
+
+## Package f completion — 2026-11-19
+
+Decision taken: option A (headless Angular host), the recommended one. Recorded in `decisions.md`.
+
+- Shared providers moved to `libs/angular/src/services/jslib-providers.ts` (212 of 216 entries, no
+  `@angular/*` import). Left in `jslib-services.module.ts`: `ModalService`, `LOCALE_ID`, `ErrorHandler`, the
+  `APP_INITIALIZER` entry, and the encrypted-migrations scheduler (it takes the Angular `Router`; it is exported
+  as `encryptedMigrationsSchedulerProvider`). `Injector` look-ups became `LazyServiceResolver`; Angular binds it
+  to `Injector`, the container binds it to itself.
+- Web providers moved to `apps/web/src/app/core/web-providers.ts` (57 entries). `web-host-seams.ts` holds the 4
+  that need the Angular `Router` (`EnvironmentService`, `LoginComponentService`, `PremiumUpgradePromptService`,
+  `RouterService`). `core.module.ts` keeps `InitService` and its `APP_INITIALIZER`. Bit's list is
+  `bit-providers.ts`, read by both `AppModule` and `createBitWebServices()`.
+- `ServiceContainer` + `DeferredServiceLocator` in `@bitwarden/react-core`: lazy singletons, last-wins overrides,
+  `multi`, `useExisting`, cycle errors. Decorator-injected classes and tokens it does not provide go to the host.
+- `createWebServices()` (OSS + layers), `createBitWebServices()`, `bootstrap()`, `startWebServices()` and
+  `createHeadlessAngularHost()` in `apps/web/src/react/shell-flip/`. The host bridges every container token
+  into Angular (one instance of each) and registers the decorator-injected classes; its router never navigates.
+- `bootstrap()` and `InitService` now share `runWebInit()` (`web-init.ts`), so the step order cannot drift. The
+  order is kept: scheduler first, then the init steps.
+- Validation: `react-core` Jest 37, `libs/angular` services Jest 37, web `core` + `shell-flip` Jest 46; eslint
+  clean on touched files; tsc clean on touched files (pre-existing errors elsewhere only). A spec checks every
+  provider dependency resolves in the container or is a named host token, and that the bridge never loops back.
+- **Not run:** a browser. Nothing mounts `startWebServices()` yet (that is h), so the real headless
+  `createApplication` boot and the island/dialog paths are unverified.
+- Handoff to g/h: (1) `Router`-bound services (the 4 seams, `ProductSwitcherService`, `WebEnvironmentService.setEnvironment`
+  reads `router.url`) see Angular's idle router, not the React URL; replace them with React Router-backed ones
+  before the flip. (2) Other feature NgModule providers beyond `BillingServicesModule`, `UserKeyRotationModule`,
+  `KeyManagementUiModule`, `GeneratorServicesModule` may exist; the h build must surface any as "no provider".
+  (3) `jslib-providers.ts` still imports classes that carry `@Injectable`; u32 removes those decorators.
+  (4) `ActionsService` is listed twice in the shared list (pre-existing, last wins).
+
+## Package g completion — 2026-11-19
+
+- Added the React shell in `apps/web/src/react/shell-flip/app-shell/`. `App` is the root route element
+  (`<Outlet />` plus `ToastContainer`); it replaces `AppComponent` once h mounts it. Nothing mounts it yet.
+- `handleAppMessage` ports the broadcaster switch case for case: `authBlocked`, `logout`, `lockVault`,
+  `lockedUrl`/`syncStarted` (no-ops), `syncCompleted`, `upgradeOrganization`, `emailVerificationRequired`,
+  `showToast`, `convertAccountToKeyConnector`, `syncOrganizationStatusChanged`,
+  `syncOrganizationCollectionSettingChanged`. Navigation goes through `useNavigate()` (root-relative, as
+  `router.navigate([...])` was).
+- `logOut` keeps the order: loading state and `layout_frontend`, upload events, start waiting for
+  `LoggedOut` (5 s timeout), clear keys/ciphers/folders/biometrics, `logout` state events, then
+  `authService.logOut` whose callback cleans state, tokens, account, switches account to null, waits for the
+  status, redirects, and reloads the process. The loading state and body class are deliberately not reset.
+- `ActivityTracker` ports `recordActivity` (250 ms throttle, 10-minute idle disconnect, reconnect on the next
+  activity). It uses `addEventListener` with cleanup instead of overwriting `window.on*`, so other handlers survive.
+- Device-trust toast listeners (`useObservable`), `DocumentLangSetter.start()`, and a React Router
+  `useRouterFocusManager` (skips the first navigation, honours `state.focusAfterNav` false/selector, defers to
+  an autofocus element in `<main>`).
+- `useDocumentTitle` ports the tab-title logic that lived in `RouterService`'s constructor (route `title` /
+  `titleId`, `| Bitwarden Web Vault`, or Secrets Manager under `/sm/`). The dead `previousUrl` tracking was not ported.
+- `AppLoadingState` is generated from `app.component.html` (the stray `` `; `` text after the left illustration
+  in the Angular template was not carried over; `index.html` has none).
+- `layout_frontend` outside logout stays with the layouts (`FrontendLayout`), as in package e.
+- Validation: shell-flip Jest 44 (32 new: messages 17, logout 3, activity 4, App 8), eslint clean, tsc clean on
+  the new files. **Not run:** a browser, since nothing mounts `App`; the `ProductSwitcherService` and four
+  Router-bound seams from the package f handoff are still open and belong to h.
+
+## Risks
+
+- Guard order and async timing: Angular runs `canActivate` in parallel per level, but redirects resolve by
+  priority. Loaders run in parallel across levels. Characterize with specs before porting.
+- Hash-URL compatibility: saved deep links, `returnUrl`, SSO/Duo/WebAuthn connector redirects, email links.
+- Singleton drift between the Angular injector and the plain container (with option A) if a service ends up in both.
+- Named outlets have no React Router equivalent; they become a layout slot driven by route `handle`.
+
+## Rollback
+
+Until h, nothing changes for users: everything is behind the current Angular router and `reactRoutes`. After h,
+ship the Angular build again (it stays buildable until u32).

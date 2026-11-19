@@ -14,16 +14,16 @@ Status: done (2026-10-27)
 
 ## Validation
 
-| Check | Result |
-| --- | --- |
-| `nx test react-components --runInBand --silent` | Pass: 18 suites, 303 tests |
-| `nx lint react-components` | Pass, no warnings |
-| React library TypeScript check | Pass |
-| React Storybook static build | Pass (existing Sass and browser-external warnings only) |
-| Commercial web build | Pass (existing unused-entry warnings only) |
-| Angular Storybook static build | Not runnable: the existing `@bitwarden/components` script invokes the removed `build-storybook` binary after Compodoc succeeds (`command not found`) |
-| Parity review | PASS: final targeted review found no remaining high-severity gap |
-| Pixel/interaction diff | Not claimed: exact Angular story-id coverage is incomplete, and the managed sandbox cannot run the local browser diff reliably |
+| Check                                           | Result                                                                                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nx test react-components --runInBand --silent` | Pass: 18 suites, 303 tests                                                                                                                           |
+| `nx lint react-components`                      | Pass, no warnings                                                                                                                                    |
+| React library TypeScript check                  | Pass                                                                                                                                                 |
+| React Storybook static build                    | Pass (existing Sass and browser-external warnings only)                                                                                              |
+| Commercial web build                            | Pass (existing unused-entry warnings only)                                                                                                           |
+| Angular Storybook static build                  | Not runnable: the existing `@bitwarden/components` script invokes the removed `build-storybook` binary after Compodoc succeeds (`command not found`) |
+| Parity review                                   | PASS: final targeted review found no remaining high-severity gap                                                                                     |
+| Pixel/interaction diff                          | Not claimed: exact Angular story-id coverage is incomplete, and the managed sandbox cannot run the local browser diff reliably                       |
 
 ## Parity and quirks
 

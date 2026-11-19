@@ -258,7 +258,7 @@ Validation:
   errors. Full tsc still reports pre-existing diagnostics elsewhere (e.g. `oss-routing.module.spec.ts`).
 - Needs manual QA: create Free, Families, Teams, Teams Starter and Enterprise organizations against
   a billing sandbox with PM36631 off and on; marketing deep links (`?plan=teams&product=1&
-  trialLength=…`); `/settings/add-plan` with VFO1 on (breadcrumbs, copy); premium user with
+trialLength=…`); `/settings/add-plan` with VFO1 on (breadcrumbs, copy); premium user with
   PM29593 on; single-org policy; eligible Families discount; self-hosted license upload.
 
 ## Package g — trial initiation complete (2026-11-05)

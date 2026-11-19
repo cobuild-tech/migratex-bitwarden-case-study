@@ -1,6 +1,6 @@
 # u29-vault-item-ui
 
-Status: **in progress** (2026-11-07). Packages a–j done; browser QA (reports pages, then the u24 org vault once it renders `VaultItems`) remains.
+Status: **done** (2026-11-11). Packages a–j done; reports and org vault browser QA green against a real Angular baseline (see "Completion — 2026-11-11").
 Depends on u13-tools-generator-send (done) and u11-cl-table (done). Blocks u24 packages f–h and
 u30-individual-vault.
 
@@ -11,11 +11,11 @@ cipher form (every type), the vault-item dialog, assign-collections, bulk delete
 dialogs, and the "New" menu. As proposed below, it also ports the web `app-vault-items` table that
 the org vault renders.
 
-| Consumer (opens these pieces)                                   | Status today                                  | Switches to React in |
-| --------------------------------------------------------------- | --------------------------------------------- | -------------------- |
+| Consumer (opens these pieces)                                     | Status today                                 | Switches to React in |
+| ----------------------------------------------------------------- | -------------------------------------------- | -------------------- |
 | React reports (u15: `use-cipher-report.ts`, `passkey-report.tsx`) | Open the **React** `VaultItemDialog` (u29 i) | done (u29 package i) |
-| Org vault (u24)                                                 | Angular page                                  | u24 f/g              |
-| Personal vault, `vault-next`, shared folders (u30)              | Angular page                                  | u30                  |
+| Org vault (u24)                                                   | Angular page                                 | u24 f/g              |
+| Personal vault, `vault-next`, shared folders (u30)                | Angular page                                 | u30                  |
 
 Feature flags inside the scope: `PM32009NewItemTypes` (new-item dialog/grid instead of the "New"
 dropdown, `new-cipher-menu`), `VFO1Foundation` (terminology/icons), `WindowsDesktopAutotypeGA`
@@ -47,17 +47,17 @@ untouched.
 
 `libs/vault/src/` unless stated.
 
-| Area                                                                                         | Lines (ts / html)     | Spec   | Package |
-| -------------------------------------------------------------------------------------------- | --------------------- | ------ | ------- |
-| copy-cipher-field directive, totp-countdown, password-reprompt, org-icon + dark-image, truncated-filename, download-attachment, organization-name-badge, password-history(-view) | 203+84+84+117+206+148+51+113 / 44+29+10+10+49 | 306+95+232+84+82 | a |
-| `cipher-view/*` (14 sections + shell)                                                         | 1,756 / 1,750         | 1,580  | b       |
-| `cipher-form` shell, item-details, additional-options, custom-fields, date-field-group, generator, new-item-nudge, form services | 439+531+119+557+338+60+104+360 / 64+80+39+174+25+15+20 | 245+989+136+725+421+109+114+223 | c |
-| type sections: card, identity, passport, drivers-license, bank-account, ssh-key               | 203+202+137+113+163+131 / 70+156+93+76+83+40 | 187+0+121+114+100+234 | d |
-| login-details (+ passkey), autofill-options (3 comps), attachments (2 comps, form + view dialog) | 354+682+481+262 / 173+162+103+56 | 640+833+647+82 | e |
-| `vault-item-dialog` (view/form, drawer, URL mode, admin console) + decryption-failure dialog + web generator dialog | 831+69+114 / 134+72+26 | 628+147+135 | f |
-| assign-collections (+ web wrapper/adapter), bulk delete (web), bulk move, add-edit-folder, delete-folder, delete-shared-folder | 733+66+158+111+239+70+65 / 88+34+38+24+40+35+29 | 489+0+0+0+203+0+0 | g |
-| new-cipher-menu, add-item-dialog, add-item-grid                                               | 151+45+99 / 65+14+28  | 73+151+229 | h |
-| web `app-vault-items` (`apps/web/src/app/vault/components/vault-items`: items, cipher row, collection row) | 564+417+198 / 145+245+140 | 232+340+140 | j |
+| Area                                                                                                                                                                             | Lines (ts / html)                                      | Spec                            | Package |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- | ------- |
+| copy-cipher-field directive, totp-countdown, password-reprompt, org-icon + dark-image, truncated-filename, download-attachment, organization-name-badge, password-history(-view) | 203+84+84+117+206+148+51+113 / 44+29+10+10+49          | 306+95+232+84+82                | a       |
+| `cipher-view/*` (14 sections + shell)                                                                                                                                            | 1,756 / 1,750                                          | 1,580                           | b       |
+| `cipher-form` shell, item-details, additional-options, custom-fields, date-field-group, generator, new-item-nudge, form services                                                 | 439+531+119+557+338+60+104+360 / 64+80+39+174+25+15+20 | 245+989+136+725+421+109+114+223 | c       |
+| type sections: card, identity, passport, drivers-license, bank-account, ssh-key                                                                                                  | 203+202+137+113+163+131 / 70+156+93+76+83+40           | 187+0+121+114+100+234           | d       |
+| login-details (+ passkey), autofill-options (3 comps), attachments (2 comps, form + view dialog)                                                                                 | 354+682+481+262 / 173+162+103+56                       | 640+833+647+82                  | e       |
+| `vault-item-dialog` (view/form, drawer, URL mode, admin console) + decryption-failure dialog + web generator dialog                                                              | 831+69+114 / 134+72+26                                 | 628+147+135                     | f       |
+| assign-collections (+ web wrapper/adapter), bulk delete (web), bulk move, add-edit-folder, delete-folder, delete-shared-folder                                                   | 733+66+158+111+239+70+65 / 88+34+38+24+40+35+29        | 489+0+0+0+203+0+0               | g       |
+| new-cipher-menu, add-item-dialog, add-item-grid                                                                                                                                  | 151+45+99 / 65+14+28                                   | 73+151+229                      | h       |
+| web `app-vault-items` (`apps/web/src/app/vault/components/vault-items`: items, cipher row, collection row)                                                                       | 564+417+198 / 145+245+140                              | 232+340+140                     | j       |
 
 Specs to port: about 13,800 lines. Pieces without a spec get new RTL tests: identity section,
 assign-collections web wrapper, bulk delete/move, delete-folder dialogs, password reprompt,
@@ -175,13 +175,13 @@ queries; `spec-kit.tsx` finds buttons by `aria-label`/text instead.
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 106 suites, 1,955 tests pass |
-| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web / browser / desktop | 0 errors each |
-| Boundary probe (Angular file importing `@bitwarden/vault-react`) | Rejected by ESLint |
+| Check                                                            | Result                       |
+| ---------------------------------------------------------------- | ---------------------------- |
+| `libs/vault` Jest (all)                                          | 106 suites, 1,955 tests pass |
+| ESLint `--max-warnings=0` on `libs/vault/src/react`              | Pass                         |
+| Prettier                                                         | Pass                         |
+| `tsc` web / bit-web / browser / desktop                          | 0 errors each                |
+| Boundary probe (Angular file importing `@bitwarden/vault-react`) | Rejected by ESLint           |
 
 ## Package b — done (2026-11-07)
 
@@ -215,6 +215,7 @@ password, card code, hidden field. Reveal state resets on a new `cipher` object,
 does (custom-field character counts do not reset, as in Angular).
 
 Deviations / notes:
+
 - `CIPHER_VIEW_BANNER` is an Angular component token with no web provider. React takes
   `renderBanner(cipher)` instead; nothing renders without it (same as web today).
 - `AttachmentsV2ViewComponent` subscribes to premium and org keys but never reads them; not ported.
@@ -237,13 +238,13 @@ moves to package e. No "should create" specs dropped.
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 109 suites, 2,021 tests pass; no React console errors |
-| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web / browser / desktop | 0 errors each |
-| Angular `libs/vault` files changed | None |
+| Check                                               | Result                                                |
+| --------------------------------------------------- | ----------------------------------------------------- |
+| `libs/vault` Jest (all)                             | 109 suites, 2,021 tests pass; no React console errors |
+| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass                                                  |
+| Prettier                                            | Pass                                                  |
+| `tsc` web / bit-web / browser / desktop             | 0 errors each                                         |
+| Angular `libs/vault` files changed                  | None                                                  |
 
 Not run: `angular-parity-reviewer` (no such agent is configured in this checkout) — run it before
 package i switches the reports. Browser QA stays scheduled after i.
@@ -277,6 +278,7 @@ file in `libs/vault` was edited; `CipherFormService`, `CipherArchiveService`, `P
   `CipherFormGeneratorProvider`, `NewItemNudge`.
 
 Deviations / notes:
+
 - **Generator is a host slot.** The React generator (u13) is in `apps/web`, which `libs/vault`
   cannot import. `CipherFormGenerator` renders whatever `CipherFormGeneratorProvider` supplies
   (type, uri, disableMargin, onGenerated, onAlgorithm); nothing without a provider. Package e/f
@@ -304,13 +306,13 @@ unchanged). No "should create" specs dropped beyond trivial creation checks.
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 2,123 tests pass; no React console warnings in the new specs |
-| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web / browser / desktop | 0 errors each |
-| Angular `libs/vault` files changed | None |
+| Check                                               | Result                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------ |
+| `libs/vault` Jest (all)                             | 2,123 tests pass; no React console warnings in the new specs |
+| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass                                                         |
+| Prettier                                            | Pass                                                         |
+| `tsc` web / bit-web / browser / desktop             | 0 errors each                                                |
+| Angular `libs/vault` files changed                  | None                                                         |
 
 Not run: `angular-parity-reviewer` (not configured; run on c+d+e together as planned).
 
@@ -337,6 +339,7 @@ Type sections in `libs/vault/src/react`, exported from `@bitwarden/vault-react`.
   override (Login, until package e).
 
 Parity notes:
+
 - Initial patch matches Angular's `ngOnInit` emits: card, identity and SSH key always patch on
   init; passport, driver's license and bank account only when the cipher has that data.
 - Identity: for an existing cipher Angular's `populateFormData` overwrites
@@ -361,13 +364,13 @@ registry) and are covered by the init/patch cases. No "should create" specs drop
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 112 suites, 2,182 tests pass; no React console warnings in the new spec |
-| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web / browser / desktop | 0 errors each |
-| Angular `libs/vault` files changed | None |
+| Check                                               | Result                                                                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------- |
+| `libs/vault` Jest (all)                             | 112 suites, 2,182 tests pass; no React console warnings in the new spec |
+| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass                                                                    |
+| Prettier                                            | Pass                                                                    |
+| `tsc` web / bit-web / browser / desktop             | 0 errors each                                                           |
+| Angular `libs/vault` files changed                  | None                                                                    |
 
 Not run: `angular-parity-reviewer` (not configured; run on c+d+e together after e). Payload
 parity vs the Angular dialog is part of the browser QA after i.
@@ -405,6 +408,7 @@ used through `useService` / `useOptionalService`.
   `renderTypeSection` stays as an override.
 
 Parity notes / deviations:
+
 - Login disabled state: whole section off for partial-edit or a form-level disable; password and
   TOTP also off when `!viewPassword` (Angular's `formStatusChange$` re-disable). Remove-passkey
   shows when the section is enabled and `viewHiddenFields`.
@@ -440,13 +444,13 @@ Updated: package d's "renders nothing for Login" case now covers Secure Note onl
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 114 suites, 2,287 tests pass |
-| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web / browser / desktop | 0 errors each |
-| Angular `libs/vault` files changed | None |
+| Check                                               | Result                       |
+| --------------------------------------------------- | ---------------------------- |
+| `libs/vault` Jest (all)                             | 114 suites, 2,287 tests pass |
+| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass                         |
+| Prettier                                            | Pass                         |
+| `tsc` web / bit-web / browser / desktop             | 0 errors each                |
+| Angular `libs/vault` files changed                  | None                         |
 
 Not run: `angular-parity-reviewer` for c+d+e (not configured in this checkout) — run before
 package i. Payload parity and attachment upload/download/delete go to the browser QA after i.
@@ -477,6 +481,7 @@ Vault-item dialog, decryption-failure dialog and the web generator dialog. No An
   is the web opener package i will use (share button, generator dialog, form generator).
 
 Parity notes / deviations:
+
 - Close result: Angular's `ngOnDestroy` re-closes with `Saved` after a modification. React maps
   an `undefined` close (X/Escape) to `Saved` in the opener's `closed` stream, skipped after a
   confirmed premium upgrade. Explicit close results are unchanged.
@@ -510,14 +515,14 @@ deviation).
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 115 suites, 2,347 tests pass |
-| web Jest `src/react/vault` + `src/react/reports` | 156 tests pass |
-| ESLint `--max-warnings=0` on `libs/vault/src/react`, `apps/web/src/react/vault` | Pass |
-| Prettier | Pass |
+| Check                                                                            | Result                                                                                                                                                            |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `libs/vault` Jest (all)                                                          | 115 suites, 2,347 tests pass                                                                                                                                      |
+| web Jest `src/react/vault` + `src/react/reports`                                 | 156 tests pass                                                                                                                                                    |
+| ESLint `--max-warnings=0` on `libs/vault/src/react`, `apps/web/src/react/vault`  | Pass                                                                                                                                                              |
+| Prettier                                                                         | Pass                                                                                                                                                              |
 | `tsc` web / bit-web / browser (`tsconfig.build.json`), desktop (`tsconfig.json`) | 0 errors in u29 files; web and bit-web show 11 pre-existing errors in `src/react/auth/lock.tsx` and `src/react/billing/*` (other in-flight units, untouched here) |
-| Angular `libs/vault` files changed | None |
+| Angular `libs/vault` files changed                                               | None                                                                                                                                                              |
 
 Not run: `angular-parity-reviewer` for f (not configured in this checkout). Run before i together
 with c+d+e. Package i switches the u15 reports to `useWebVaultItemDialog()`; browser QA follows.
@@ -561,6 +566,7 @@ selected, false)` then `(…, [active], true)` when the active collection was de
 Angular arguments. No new crypto.
 
 Parity notes / deviations:
+
 - Placement: the web-only bulk-delete dialog/adapter and the assign web wrapper live in
   `libs/vault/src/react` (they depend only on libs services), so package i's barrel can use them
   without an `apps/web` hop. Angular placement is unchanged.
@@ -600,13 +606,13 @@ shape matches Angular line for line — verify in browser QA.
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 117 suites, 2,437 tests pass |
-| ESLint `--max-warnings=0` on `libs/vault/src/react` | Pass |
-| Prettier | Pass |
+| Check                                                                            | Result                                                                                       |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `libs/vault` Jest (all)                                                          | 117 suites, 2,437 tests pass                                                                 |
+| ESLint `--max-warnings=0` on `libs/vault/src/react`                              | Pass                                                                                         |
+| Prettier                                                                         | Pass                                                                                         |
 | `tsc` web / bit-web / browser (`tsconfig.build.json`), desktop (`tsconfig.json`) | 0 errors (the 11 earlier web/bit-web errors in `lock.tsx` / `billing/*` no longer reproduce) |
-| Angular `libs/vault` files changed | None |
+| Angular `libs/vault` files changed                                               | None                                                                                         |
 
 Not run: `angular-parity-reviewer` for g (not configured in this checkout). Next: h (new menu)
 or i (wiring: `useVaultDialogs()` bundles `useAssignCollectionsDialog`, `useBulkDeleteDialog`,
@@ -632,6 +638,7 @@ New menu and add-item flow. No Angular file in `libs/vault` was edited.
   `@bitwarden/vault-react` instead of the host (same 41 tests, green).
 
 Parity notes / deviations:
+
 - **Coachmark:** the plan said "host the Angular coachmark". That cannot work: the Angular
   `vault-coachmark` popover must anchor (`bitPopoverAnchorFor`) to the button, which is now a
   React element. `NewCipherMenu` instead takes an optional `coachmark` slot
@@ -657,14 +664,14 @@ with `coachmarkEnabled=false`) — the coachmark is caller-supplied now; re-add 
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 118 suites, 2,455 tests pass |
-| web Jest `vault-header` | 41 pass |
-| ESLint `--max-warnings=0` (`libs/vault/src/react`, header + spec) | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web / browser (`tsconfig.build.json`), desktop (`tsconfig.json`) | 0 errors |
-| Angular `libs/vault` files changed | None |
+| Check                                                                            | Result                       |
+| -------------------------------------------------------------------------------- | ---------------------------- |
+| `libs/vault` Jest (all)                                                          | 118 suites, 2,455 tests pass |
+| web Jest `vault-header`                                                          | 41 pass                      |
+| ESLint `--max-warnings=0` (`libs/vault/src/react`, header + spec)                | Pass                         |
+| Prettier                                                                         | Pass                         |
+| `tsc` web / bit-web / browser (`tsconfig.build.json`), desktop (`tsconfig.json`) | 0 errors                     |
+| Angular `libs/vault` files changed                                               | None                         |
 
 Next: i (wiring + reports switch; `useVaultDialogs()` can add `openAddItemDialog`).
 
@@ -690,6 +697,7 @@ Wiring and the reports switch. No Angular file in `libs/vault` was edited.
   entry in `decisions.md`.
 
 Parity notes / deviations:
+
 - Same open params as before (`mode: "view"`, `buildConfig("edit", id, type)` from the personal
   or admin-console config service, `isAdminConsoleAction` for org scope), same refresh on
   `Saved` / `Deleted`.
@@ -714,14 +722,14 @@ open the dialog).
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 119 suites, 2,459 tests pass (one run had `bank-account-view.component.spec.ts` fail at suite level; it passes alone and on rerun, untouched Angular spec — flaky worker) |
-| web Jest `src/react/reports` + `src/react/admin-console` | 34 suites, 510 tests pass |
-| ESLint `--max-warnings=0` (new files, reports, web vault) | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web / browser (`tsconfig.build.json`), desktop (`tsconfig.json`) | 0 errors |
-| Angular `libs/vault` files changed | None |
+| Check                                                                            | Result                                                                                                                                                                    |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `libs/vault` Jest (all)                                                          | 119 suites, 2,459 tests pass (one run had `bank-account-view.component.spec.ts` fail at suite level; it passes alone and on rerun, untouched Angular spec — flaky worker) |
+| web Jest `src/react/reports` + `src/react/admin-console`                         | 34 suites, 510 tests pass                                                                                                                                                 |
+| ESLint `--max-warnings=0` (new files, reports, web vault)                        | Pass                                                                                                                                                                      |
+| Prettier                                                                         | Pass                                                                                                                                                                      |
+| `tsc` web / bit-web / browser (`tsconfig.build.json`), desktop (`tsconfig.json`) | 0 errors                                                                                                                                                                  |
+| Angular `libs/vault` files changed                                               | None                                                                                                                                                                      |
 
 Not done here: browser QA (the section below; needs the Vaultwarden seed) and
 `angular-parity-reviewer` (not configured). Next: j (org items table, still "proposed — confirm")
@@ -733,6 +741,7 @@ Org items table: React `VaultItems` for the web `app-vault-items`. Confirmed by 
 2026-11-07 (recorded in decisions.md; closes the u24 open question). No Angular component was edited.
 
 Files (`apps/web/src/react/vault/vault-items/`, barrel `index.ts`):
+
 - `vault-items-data.ts`: the pure rules copied out of the three Angular components — row height,
   `optionsColumnWidthClass`, collection `canEdit/canDelete/canViewCollectionInfo`, cipher
   `canEditCipher` / `canAssignCollections` / `canManageCollection`, `buildItems` (collections first,
@@ -768,6 +777,7 @@ Files (`apps/web/src/react/vault/vault-items/`, barrel `index.ts`):
   calls `share()` like `ShareLinkMenuItemDirective`).
 
 Parity notes / deviations:
+
 - The `<tr>` is rendered by `VirtualTable`, so the row context menu is wired on every cell
   (`contextmenu` bubbles the same way) and `tw-group/cipher-row` sits on every row via `rowClassName`.
 - The name link cannot pass router `state: { focusAfterNav: false }` (React `NavigateOptions` has no
@@ -796,14 +806,14 @@ Dropped: none ("should create"-style cases did not exist).
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| `libs/vault` Jest (all) | 120 suites, 2,468 tests pass |
-| web Jest `src/react/vault` + `src/react/reports` + `src/react/admin-console` | 37 suites, 558 tests pass |
-| ESLint `--max-warnings=0` (new files, share barrel) | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web / browser (`tsconfig.build.json`), desktop (`tsconfig.json`) | 0 errors |
-| Angular `libs/vault` / web vault-items files changed | None |
+| Check                                                                            | Result                       |
+| -------------------------------------------------------------------------------- | ---------------------------- |
+| `libs/vault` Jest (all)                                                          | 120 suites, 2,468 tests pass |
+| web Jest `src/react/vault` + `src/react/reports` + `src/react/admin-console`     | 37 suites, 558 tests pass    |
+| ESLint `--max-warnings=0` (new files, share barrel)                              | Pass                         |
+| Prettier                                                                         | Pass                         |
+| `tsc` web / bit-web / browser (`tsconfig.build.json`), desktop (`tsconfig.json`) | 0 errors                     |
+| Angular `libs/vault` / web vault-items files changed                             | None                         |
 
 Not done here: browser QA (needs a React consumer: u24 g renders `VaultItems` in the org vault)
 and `angular-parity-reviewer` (not configured). Next: u24 f/g can start (f + g + j are done).
@@ -845,20 +855,20 @@ CipherService/SDK; fix-up, download, gates and logging match Angular) — signed
 
 Review fixes — implemented 2026-11-11 (none changed payloads, crypto or permissions except #1):
 
-| # | Sev | Finding | Resolution |
-| --- | --- | --- | --- |
-| 1 | high | Folder Select ignores form-level disable (personal ownership off) | Fixed: folder Select follows `formDisabled`. |
-| 2 | medium | Org change races (no concatMap); stale policy lookup can win | Fixed: latest-owner guard rejects stale async collection/policy results. |
-| 3 | medium | Custom-field rows keyed by index (reveal state moves on reorder/delete) | Fixed: stable per-row React keys. |
-| 4 | medium | Autofill URI rows keyed by index (match-detection panel moves) | Fixed: stable per-row React keys. |
-| 5 | medium | Assign dialog with org not found: silent, Submit stuck disabled | Fixed: logs the missing org and closes Canceled. |
-| 6 | medium | Custom-field textareas don't autosize | Fixed: controlled textareas remeasure on value and after layout settles. |
-| 7 | low | Decryption-failure and bulk-delete dialogs not centered | Fixed: explicit centered position; React simple dialogs now match Angular globally. |
-| 8 | low | Delete-shared-folder dialog hides warning icon | Fixed: warning icon is visible. |
-| 9 | low | Item-details header gets `tw-mb-2`; Angular never applies it (deviation note below was wrong) | Fixed: margin applies only when detail items exist. |
-| 10 | low | Invalid form with 0 counted fields can save | Fixed: validity is tracked separately from the display count. |
-| 11 | low | Collection options drop `name` | Fixed: options retain `name`, `listName`, and `labelName`. |
-| 12 | cosmetic | Show more/less typography; org icon title on wrapper; generator `uri ?? ""`; assign title count while loading | Fixed to match the Angular DOM/data behavior. |
+| #   | Sev      | Finding                                                                                                       | Resolution                                                                          |
+| --- | -------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | high     | Folder Select ignores form-level disable (personal ownership off)                                             | Fixed: folder Select follows `formDisabled`.                                        |
+| 2   | medium   | Org change races (no concatMap); stale policy lookup can win                                                  | Fixed: latest-owner guard rejects stale async collection/policy results.            |
+| 3   | medium   | Custom-field rows keyed by index (reveal state moves on reorder/delete)                                       | Fixed: stable per-row React keys.                                                   |
+| 4   | medium   | Autofill URI rows keyed by index (match-detection panel moves)                                                | Fixed: stable per-row React keys.                                                   |
+| 5   | medium   | Assign dialog with org not found: silent, Submit stuck disabled                                               | Fixed: logs the missing org and closes Canceled.                                    |
+| 6   | medium   | Custom-field textareas don't autosize                                                                         | Fixed: controlled textareas remeasure on value and after layout settles.            |
+| 7   | low      | Decryption-failure and bulk-delete dialogs not centered                                                       | Fixed: explicit centered position; React simple dialogs now match Angular globally. |
+| 8   | low      | Delete-shared-folder dialog hides warning icon                                                                | Fixed: warning icon is visible.                                                     |
+| 9   | low      | Item-details header gets `tw-mb-2`; Angular never applies it (deviation note below was wrong)                 | Fixed: margin applies only when detail items exist.                                 |
+| 10  | low      | Invalid form with 0 counted fields can save                                                                   | Fixed: validity is tracked separately from the display count.                       |
+| 11  | low      | Collection options drop `name`                                                                                | Fixed: options retain `name`, `listName`, and `labelName`.                          |
+| 12  | cosmetic | Show more/less typography; org icon title on wrapper; generator `uri ?? ""`; assign title count while loading | Fixed to match the Angular DOM/data behavior.                                       |
 
 Focused regression specs were added for the behavioral fixes. Test execution on 2026-11-11 is
 pending dependency restoration: this checkout has no root `node_modules`, and `npx jest` cannot
@@ -878,7 +888,7 @@ custom-field textarea height; password toggles on card number/SSN/passport; item
 VirtualTable row height with bulk bar; cell context menus; lease badge; shareManyWithServer path;
 header focus/scroll on mode switch in modal and drawer.
 
-## Reports browser QA — not green (2026-11-11)
+## Reports browser QA — not green (2026-11-11, superseded below)
 
 The seeded React/Angular run verified parity for all six personal report lists, item view content,
 copy/reveal, narrow layout, the delete request, and absence of page errors. It found two defects:
@@ -895,6 +905,66 @@ copy/reveal, narrow layout, the delete request, and absence of page errors. It f
 The edit failure invalidated the downstream generator, validation, save, reprompt, and attachment
 steps. A post-fix browser rerun and the organization-report pass are still required. Full evidence
 and disposition: `.debug/u29-qa/out/reports-qa.md`.
+
+## Completion — 2026-11-11
+
+### Tests, types, lint
+
+- Root `npm ci` restored; Jest runs. u29 suites: `libs/vault/src/react` 592 passed; web
+  `src/react/vault`, `src/react/reports`, `src/react/admin-console/collections` 440 passed.
+- Stale specs fixed: passport invalid-count expectation (third `invalid` argument, review #10);
+  the stale-policy regression test now opens the owner select with ArrowDown and queries
+  `[role=option]` directly (accessible-name queries break under `libs/vault/test.setup.ts`);
+  u24 `vault-cipher-actions.spec.ts` expects `centerPosition: true` (review #7).
+- `tsc`: 6 errors in u29 files that the 2026-11-07 records missed, all from web's
+  non-`strictNullChecks` config (`() => void x` and `null` literals widening to `any`, union
+  narrowing, the tooltip button `ref`). Type-only fixes in `vault-cipher-row.tsx`,
+  `vault-items-data.ts`, `collection-folder-dialogs.tsx`, `new-item-menu.tsx`. Browser and desktop
+  are clean. web/bit-web keep 13 errors owned by other units (`auth/lock.tsx`, `billing/*`,
+  u24 `vault-header.tsx`).
+
+### Defects found by browser QA
+
+| #   | Sev  | Defect                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Fix                                                                                                                                                                                                                |
+| --- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | high | Edit crashed the React item dialog: `NG0201: No provider found for CipherFormService`. `CipherFormModule` provides it to the Angular dialog only; the React form looked it up in the root injector. The unit specs mock the service, so they never saw it. Every downstream step (generator, validation, save, reprompt, attachments, archive, org report edit/save/delete) failed because of it. The 2026-11-11 "relative navigation" diagnosis was not the cause. | `vault-item-dialog.tsx` creates `DefaultCipherFormService` in Angular's `EnvironmentInjector` (`runInInjectionContext`) unless the locator already provides one. The spec registers a `mock<CipherFormService>()`. |
+| 2   | low  | Password generator hint, match-detection hint, view-only collections hints (form + assign dialog), at-risk password hint rendered as body text, not `<bit-hint>`. `asHint` wraps only string hints.                                                                                                                                                                                                                                                                 | Wrapped in `<Hint>`.                                                                                                                                                                                               |
+| 3   | low  | Passkey and SSH key (private, public, fingerprint) read-only fields kept the input border/padding. React `FormField` needs an explicit `readOnly`; Angular derives it from the input.                                                                                                                                                                                                                                                                               | `readOnly` on those `FormField`s.                                                                                                                                                                                  |
+
+### Angular baseline was not Angular
+
+`NODE_ENV=production` builds with type errors emit nothing, so every earlier "Angular" run
+(including 2026-11-10) served the leftover React build: those comparisons were React vs React.
+The baseline is now `ENV=development npm run build:bit` with a temporary, git-ignored
+`apps/web/config/local.json` of `{ "devFlags": { "reactRoutes": [] } }`, deleted after the build
+(the bundle shows `"reactRoutes":[]`). `scripts/rerun.sh` still uses the old Angular build step and
+needs the same change before it is reused.
+
+### Browser QA results (React vs real Angular, fresh seed)
+
+- Reports (`qa1.mjs`, `qa2.mjs`, React): 32/32 steps pass, no page errors; edit keeps
+  `action=edit`, deleted rows leave personal and org reports. The two narrow steps now need an item
+  that stays weak after the save step: `narrow-only.mjs` reruns them on "QA Exposed" (pass).
+- Review gaps (`qa4.mjs`): mode-switch focus/scroll (both builds focus `<main>`; not a
+  regression), match-detection options and the "Regular expression" warning dialog, notes
+  autosize, custom-field reorder (keyboard + drag), item details at 600px, hint and read-only
+  styling — identical in both builds.
+- Org vault (`qa3.mjs`): 9/9 steps identical in both builds, no page errors: rows, row height,
+  selection + bulk bar, sort, item view→edit→cancel URLs, item deep link, row and context menus,
+  nested collection navigation. Found and fixed a u24 defect on the way (recorded in u24): the
+  page was blank because the Angular batch action was created without the page injector.
+  Harness fix: items show only under the "All items" filter.
+
+### Not covered (follow-ups)
+
+- Card number / SSN / passport show-hide toggles: reachable from the org vault ("Org Card"), not
+  scripted yet. Do in u24 browser QA.
+- Assign collections spinner and `shareManyWithServer` path, bulk move, folder add/edit/delete and
+  delete-folder copy helpers, lease badge: opened from the personal vault. Do in u30.
+- `PM32009NewItemTypes` on/off, restricted types, suspended org in the New menu; rollback with the
+  `reports` route id off.
+- A single full rerun (`qa1`–`qa3`) on a fresh seed after `rerun.sh` gets the new Angular build
+  step and the narrow-step item change.
 
 ## Open questions
 

@@ -376,3 +376,188 @@ alongside it into `@bitwarden/vault-react`, and `@bitwarden/tools-share` exports
 Why: Both u24 (org vault) and u30 (personal vault) render this table; owning it in u29 next to the
 item dialogs lets u24 f/g start without a second port. The libs `vault-items-table` used by
 `vault-next` stays in u30. Closes the u24 open question.
+
+## 2026-11-11 — u29 done; QA baseline and dialog-scoped Angular services
+
+Decision: (1) u29 is marked done with the reports and org vault browser QA green against a real
+Angular baseline. Card/SSN/passport toggles move to u24 browser QA; assign-collections, bulk move,
+folder dialogs and the lease badge move to u30, whose pages open them. (2) The Angular QA baseline
+is a development build with `devFlags.reactRoutes` emptied through a temporary, git-ignored
+`apps/web/config/local.json`, not a `NODE_ENV=production` build. (3) When a React page or dialog
+replaces an Angular component, every service the Angular component received from its own
+`providers` or an imported module (`CipherFormModule`'s `CipherFormService`, a page's batch-bar
+services) must reach the React tree and any Angular component it embeds: through
+`reactComponentProviders`, a locator override created in `runInInjectionContext`, or
+`AngularComponentHost`'s `elementInjector`.
+
+Why: (2) a production build with type errors emits nothing, so earlier "Angular" runs silently
+served the leftover React build and compared React with React. (3) Two `NG0201` crashes (the item
+dialog's Edit, the blank org vault page) came from component-scoped providers that the React side
+looked up in the root or route injector. Unit specs mock these services, so only the browser QA
+caught them.
+
+## 2026-11-12 — u26 Package a: leaf route first; Add menu keeps Angular dialogs
+
+Decision: `sm-organization-suspended` is the first independently switchable `#/sm` React leaf.
+The React Add menu continues to open the existing Angular project, secret and machine-account
+dialogs through the shared Angular `DialogService` until u26 packages d/e/f port those dialogs.
+The original route/component and dialogs stay in place as rollback targets.
+
+Why: package a can be verified without prematurely coupling three larger feature packages, while
+using the same injector-owned service instances, organization state and dialog payloads as the
+Angular tree.
+
+## 2026-11-12 — u26 Package b: shared lists switch with their owning pages
+
+Decision: The React `SecretsList` and `ProjectsList` are prop-driven child components and do not
+get independent `reactRoute` flags. Packages d/e/f/h/j will consume them when each owning page is
+ported. Until then the existing Angular list components remain the live implementation and the
+rollback target. Both React lists reuse u15's entity-events dialog and the existing organization,
+account, configuration, toast and dialog service instances.
+
+Why: these lists render in five different page packages and are not routes themselves. Bridging a
+React child into every Angular parent now would add temporary framework boundaries without making
+any user-visible leaf independently switchable. Keeping the list API equivalent to the Angular
+inputs/outputs lets each page cut over atomically while centralizing event-log permission parity.
+
+## 2026-11-12 — u26 Package c: controlled policy selector; shared warning logic
+
+Decision: `AccessPolicySelector` is a controlled React component whose selected rows derive from
+`items` plus `value`; readonly items are always rendered but excluded from `onChange`. It remains
+a prop-driven child with no independent route flag. Organization lookup and self-access warning
+rules live in framework-neutral functions, with the existing Angular injectable delegating to
+them for coexistence.
+
+Why: packages d/e/f own the routes and forms that render the selector, so those owners are the
+useful rollback boundaries. Sharing one warning implementation keeps Angular pages and their later
+React replacements aligned, while retaining the injectable prevents changes to the live Angular
+callers before those packages cut over.
+
+## 2026-11-13 — u26 Package d: secrets leaf owns React dialogs
+
+Decision: `sm-secrets` switches the complete secrets leaf as one rollback boundary. Its React page
+opens React add/edit/view/delete and version-history dialogs through the dialog bridge, while the
+Angular page and dialog declarations remain unchanged for flag-off rollback. The shared React Add
+menu takes an optional secret action from its owning page; without one it continues opening the
+Angular dialog for Packages e/f and other coexistence routes.
+
+Why: the secret form depends on the Package b list and Package c selector, so switching the page
+and its dialogs atomically avoids a second form bridge and keeps one service-bus refresh path. The
+optional menu callback prevents React and Angular dialogs from opening together without forcing
+unmigrated project and machine-account pages across their later package boundaries.
+
+## 2026-11-13 — u26 Package e: one project rollback boundary, guarded child preserved
+
+Decision: `sm-projects` switches the projects list, project shell, all three tab routes and the
+React project dialogs together. The existing Angular components remain the flag-off targets, the
+default child redirect is unchanged, and `projectAccessGuard` remains attached to the Secrets tab.
+The shared Add menu accepts an optional project action so migrated Secrets Manager owners open the
+React project dialog while owners without a callback keep the Angular coexistence fallback.
+
+Why: the detail header and tab counts react to the same project/secret/access-policy buses as the
+three children, and the People/Machine Accounts tabs depend on Package c's controlled selector.
+One flag prevents a mixed shell/tab state while preserving the authorization boundary and lets the
+Package b/d shared lists and dialogs be reused without another framework bridge.
+
+## 2026-11-13 — u26 Package k: SM layout and navigation deferred to u31
+
+Decision: `sm-layout` and `sm-navigation` stay Angular. They are ported with u31's React layouts and
+React org switcher. No `reactRoute` flag is added for the `sidebar` outlet.
+
+Why: the layout hosts the named `sidebar` and primary router outlets. The Angular `bit-layout`
+reads overlay, push-mode and version state from `SideNavService`, which the u10 React
+`SideNavProvider` doesn't share. The org switcher is shared with the organization and provider
+layouts and has no React port. A React nav now would need a temporary `SideNavService` ↔ provider
+sync that u31 would delete. The nav contract and its quirks are recorded in the u26 unit file for u31.
+
+## 2026-11-13 — u26 closes as needs-qa; build unblocked with type-only fixes to u20/u21
+
+Decision: u26 is `needs-qa`. Its automated validation passes: Jest, lint, the commercial-dev
+build, and logged-out smoke with the flag off and on. Logged-in browser QA needs a Bitwarden server with
+Secrets Manager, which Vaultwarden lacks. The 11 pre-existing TS errors in u20 `lock.tsx` and u21
+billing files that blocked every bit build since u25 were fixed with type-only changes in this
+pass. The shared `TableCell` is now typed with `TdHTMLAttributes`.
+
+Why: the validation rules require a passing production build, and those errors made the build
+impossible no matter which unit was being validated. None of the fixes changes runtime behavior, and the
+affected suites (250 tests) still pass.
+
+## 2026-11-13 — u26 passes browser QA and is done
+
+Decision: u26 is `done`. Logged-in QA ran against Vaultwarden with an in-memory Secrets Manager API stub
+(`.debug/u26-qa/scripts/sm-stub.mjs`), because no SM-enabled Bitwarden server is available. The stub
+stores client-encrypted payloads only, so the real client crypto paths were exercised.
+
+Shared-component changes made during QA (they affect other units):
+
+- `libs/react-components` overlay restores focus when the same host is re-attached (fixes React menus
+  opening with focus on `<body>`, including u24's).
+- `TabLink` gains an `end` slot and `Header` a `secondary` slot, to match Angular markup.
+
+Why: the stub covers every SM endpoint that the u26 pages call. Behavior that only a real server gives
+(server-side permission errors, billing limits) is not covered and should be spot-checked on a staging
+server before cutover (u32).
+
+## 2026-11-13 — u27 Package i: provider layout deferred to u31; u27 closes as needs-qa
+
+Decision: `ProvidersLayoutComponent` (side nav, permission-gated items, tax-id warning) stays Angular and
+is ported with u31's React layouts. u27 is `needs-qa`: Jest, the commercial-dev build and the logged-out
+smoke pass with the flags on and off. Logged-in browser QA needs a provider-capable backend.
+
+Why: the reasons are the same as for u26 package k. The layout hosts the primary router outlet, the Angular `bit-layout` owns
+`SideNavService` state that the React `SideNavProvider` doesn't share, and the tax-id banner already stays in
+sync through the root `ProviderWarningsService`. The nav contract is recorded in the u27 unit file for u31.
+A type-only TS7011 fix to `providers/settings/account.react.tsx` was needed for the build.
+
+## 2026-11-19 — u31 Package a: one Angular-free route contract, flavored before the wildcard
+
+Decision: package a uses a framework-neutral `WebRouteSource` contract in `react-core`. One canonical
+inventory produces OSS or commercial React Router objects; commercial app roots precede OSS, licensed
+organization children follow it, and both use the shared wildcard. Page modules are supplied by a lazy page registry, and route handles retain data,
+ordered guard names, resolver names, Angular sibling order, and the environment-selector layout slot.
+React Router is pinned at 7.18.4, the version available in the repository's managed package cache.
+
+Why: importing Angular route modules into `apps/web-react` would keep Angular in the final bundle and
+make u32's deletion unsafe. A typed inventory gives packages b/c/d stable attachment points while the
+u03 characterization suite catches URL drift. Package a does not mount the router; package h remains
+the rollback boundary.
+
+## 2026-11-19 — u31 Package c: guards are named service adapters, not Angular closures
+
+Decision: React Router route loaders consume stable guard and resolver ids through an Angular-free
+`WebRouteSecurityService`. Guard factory arguments are encoded as `family:variant` ids, such as
+`organizationPermissionsGuard:billing`; package f's container supplies the service implementation.
+Each loader awaits the flattened parent-before-child chain before resolving route data. Paths and URLs
+are redirects, while a boolean rejection throws `GuardRejectedError` for the shell error boundary to
+keep the prior shell mounted. React pages attach async unsaved-change checks with `useCanDeactivate`.
+
+Why: importing Angular `CanActivateFn` closures or `UrlTree` into the React build would retain
+`@angular/router` through u32. The service boundary keeps one eventual service graph, preserves guard
+ordering and makes closure variants auditable in the route inventory. React Router has no loader
+equivalent for Angular's silent `false`, so an explicit rejection type is safer than rendering the
+protected page or redirecting to the same URL in a loop.
+
+## 2026-11-19 — u31 Package d: port leaves before their layout hosts
+
+Decision: the nine current `environment-selector` outlet declarations share one `reactRoute()`
+factory and one React page id. The legacy importer gets a React frame around its Angular child outlet;
+the upgraded importer pages keep their existing fully React frames. The environment selector,
+Secrets Manager request, and Families redemption pages are ordinary React leaves with Angular
+fallbacks until the shell flip.
+
+Why: package e still owns the layout hosts, so replacing the leaves first keeps the rollback boundary
+per route and makes them QA-able under the live Angular injector. Sharing the outlet declaration
+prevents the anonymous routes from drifting apart, while the temporary importer outlet preserves its
+child-route lifetime until React Router owns that hierarchy in package h.
+
+## 2026-11-19 — u31 Package f: container over the same providers, Angular kept as a headless host
+
+Decision: option A. One provider list feeds both builds: `jslibSafeProviders`, `webSafeProviders`,
+`webHostSeamProviders` and bit's `bitSafeProviders`. A framework-free `ServiceContainer` builds them; anything it
+cannot (decorator-injected classes, `Router`, CL `DialogService`/`ToastService`) resolves through a headless
+Angular host, which in turn gets every container token back through a bridge. `InitService` and `bootstrap()`
+share `runWebInit()`.
+
+Why: a second container would drift from the Angular graph and could hold a second copy of the in-memory keys. The
+bridge makes the container the owner of every token it lists and Angular the owner of the rest, so there is one
+instance of each. The Router-bound entries stay in a named seam file so g/h know exactly what to replace.

@@ -6,29 +6,29 @@ Status: done (2026-11-04). Packages a–f implemented and validated; manual QA p
 
 Routes under `#/settings/subscription/*` (`individual-billing-routing.module.ts`, lazy `IndividualBillingModule`) and `#/settings/add-plan` (`oss-routing.module.ts` 854–865). Use the `reactRoute()` pattern from u16.
 
-| URL | Component | Guards / matchers |
-|---|---|---|
-| `subscription` (shell) | SubscriptionComponent | – |
-| `subscription` (empty path) | redirects to `user-subscription` | – |
-| `user-subscription` (self-hosted) | SelfHostedAccountSubscriptionComponent | canMatch `isSelfHosted`, `hasPremiumPersonallyGuard` |
-| `user-subscription` (cloud) | CloudHostedAccountSubscriptionComponent | – |
-| `premium` (self-hosted / cloud) | SelfHostedPremium / CloudHostedPremium | canMatch `isSelfHosted` |
-| `payment-details` | AccountPaymentDetailsComponent | – |
-| `billing-history` | BillingHistoryViewComponent | redirects itself when self-hosted |
-| `add-plan` | CreateOrganizationComponent (organization-plans) | `#/create-organization` → `addPlanRedirectGuard` (VFO1Foundation) |
+| URL                               | Component                                        | Guards / matchers                                                 |
+| --------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
+| `subscription` (shell)            | SubscriptionComponent                            | –                                                                 |
+| `subscription` (empty path)       | redirects to `user-subscription`                 | –                                                                 |
+| `user-subscription` (self-hosted) | SelfHostedAccountSubscriptionComponent           | canMatch `isSelfHosted`, `hasPremiumPersonallyGuard`              |
+| `user-subscription` (cloud)       | CloudHostedAccountSubscriptionComponent          | –                                                                 |
+| `premium` (self-hosted / cloud)   | SelfHostedPremium / CloudHostedPremium           | canMatch `isSelfHosted`                                           |
+| `payment-details`                 | AccountPaymentDetailsComponent                   | –                                                                 |
+| `billing-history`                 | BillingHistoryViewComponent                      | redirects itself when self-hosted                                 |
+| `add-plan`                        | CreateOrganizationComponent (organization-plans) | `#/create-organization` → `addPlanRedirectGuard` (VFO1Foundation) |
 
 The `canMatch` split between self-hosted and cloud stays on the Angular route. `reactRoute()` wraps each variant separately.
 
 ## Packages (leaves first)
 
-| # | Package | Contents | Size (lines) | Risk |
-|---|---|---|---|---|
-| a | Billing history | React page with cursor paging (page size 5, loadMore) and the self-host redirect. Shared `app-billing-history` table: React port, Angular kept for org. Write a spec first. | ~270 | low |
-| b | Self-hosted pages | SelfHostedAccountSubscription and SelfHostedPremium, plus a React PricingCard. UpdateLicenseDialog stays bridged. Port the story. | ~350 | low–med |
-| c | Subscription shell | Header, VFO1 breadcrumbs, tabs (user-subscription/premium link switch), tabs hidden when self-hosted; hosts children through the bridge. | ~90 | med |
-| d | Payment details | React page. DisplayPaymentMethod, DisplayAccountCredit and the Stripe/Braintree dialogs stay bridged (shared with org and provider). | ~100 | med |
-| e | Cloud premium | CloudHostedPremium: `callToAction=upgradeToPremium` auto-open, redirects, `refreshIdentityToken` + `fullSync(true)` after upgrade. UnifiedUpgradeDialog stays bridged. | ~350 | med–high |
-| f | Cloud account subscription | CloudHostedAccountSubscription, adjust-storage dialog, React Subscription/Storage/AdditionalOptions cards. Flags PM36631 and PM29593, license download; offboarding, upgrade and resubscribe dialogs stay bridged. Port the existing spec. | ~1,000 | high |
+| #   | Package                    | Contents                                                                                                                                                                                                                                   | Size (lines) | Risk     |
+| --- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | -------- |
+| a   | Billing history            | React page with cursor paging (page size 5, loadMore) and the self-host redirect. Shared `app-billing-history` table: React port, Angular kept for org. Write a spec first.                                                                | ~270         | low      |
+| b   | Self-hosted pages          | SelfHostedAccountSubscription and SelfHostedPremium, plus a React PricingCard. UpdateLicenseDialog stays bridged. Port the story.                                                                                                          | ~350         | low–med  |
+| c   | Subscription shell         | Header, VFO1 breadcrumbs, tabs (user-subscription/premium link switch), tabs hidden when self-hosted; hosts children through the bridge.                                                                                                   | ~90          | med      |
+| d   | Payment details            | React page. DisplayPaymentMethod, DisplayAccountCredit and the Stripe/Braintree dialogs stay bridged (shared with org and provider).                                                                                                       | ~100         | med      |
+| e   | Cloud premium              | CloudHostedPremium: `callToAction=upgradeToPremium` auto-open, redirects, `refreshIdentityToken` + `fullSync(true)` after upgrade. UnifiedUpgradeDialog stays bridged.                                                                     | ~350         | med–high |
+| f   | Cloud account subscription | CloudHostedAccountSubscription, adjust-storage dialog, React Subscription/Storage/AdditionalOptions cards. Flags PM36631 and PM29593, license download; offboarding, upgrade and resubscribe dialogs stay bridged. Port the existing spec. | ~1,000       | high     |
 
 Batches: a–b, then c–d, then e–f.
 

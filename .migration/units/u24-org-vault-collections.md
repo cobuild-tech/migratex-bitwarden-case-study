@@ -1,14 +1,14 @@
 # u24-org-vault-collections
 
-Status: **in progress** (2026-11-07). Packages a–h done (code complete). Browser QA and parity review pending.
-Depends on u23-admin-members (done) and **u29-vault-item-ui (pending)**. Packages a–e can run
+Status: **done** (2026-11-12). Packages a–h done (code complete). Parity review done (2026-11-11). Org Card / SSN / passport toggles done (2026-11-12). Browser QA done (2026-11-12, see "Browser QA results"). u03 smoke tests done (2026-11-12).
+Depends on u23-admin-members (done) and u29-vault-item-ui (done 2026-11-11). Packages a–e can run
 before u29. Packages f–h need it.
 
 ## Scope
 
-| Path                                 | Component                                    | Guards / data                                                                  |
-| ------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------------------ |
-| `organizations/:organizationId/vault` | `VaultComponent` (`VaultModule`, lazy route) | `organizationPermissionsGuard(canAccessVaultTab)`; `titleId: "vaults"`         |
+| Path                                  | Component                                    | Guards / data                                                          |
+| ------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
+| `organizations/:organizationId/vault` | `VaultComponent` (`VaultModule`, lazy route) | `organizationPermissionsGuard(canAccessVaultTab)`; `titleId: "vaults"` |
 
 `getOrganizationRoute` sends owners to `vault` (checked in u23 QA), so the cutover must keep that
 redirect. Feature flag in scope: `VFO1Foundation` (terminology and icons via `Vfo1I18nPipe`,
@@ -18,17 +18,17 @@ unbound.
 
 ## Inventory (lines, `apps/web/src/app/admin-console/organizations/`)
 
-| Piece                                                         | Lines (ts / html) | Spec  | Notes                                                                                                   |
-| ------------------------------------------------------------- | ----------------- | ----- | ------------------------------------------------------------------------------------------------------- |
-| `shared/components/collection-dialog`                         | 729 / 198 (+56)   | none  | Info tab (name, external id, org select, free-org limit, change-plan) and access tab (`AccessSelector`), delete |
-| `collections/bulk-collections-dialog` (+ web adapter)         | 211+27 / 59       | 377   | Bulk add of group/member access to several collections                                                  |
-| `collections/vault.component`                                 | 741 / 159         | 247   | Page: items table, filter, header, dialogs, billing warnings, search, paging                            |
-| `collections/vault-header`                                    | 282 / 127         | 554   | Breadcrumbs, title, new menu, collection actions                                                        |
-| `collections/vault-filter` (+ service, routed filter model)   | 287+66+26 / 48    | 311   | Collection tree, routed filter in query params                                                          |
-| `collections/services/vault-cipher-actions`                   | 614               | 885   | Item actions (view/edit/clone/delete/restore/assign/events). They open u29 dialogs                      |
-| `collections/services/vault-collection-actions`               | 213               | 528   | Collection actions (add/edit/access/delete). They open the collection and bulk dialogs                  |
-| `collections/services/{default-,}vault-collection.service`    | 234+45            | none  | Data. Keep in Angular                                                                                   |
-| access-restricted, collection-name badge, group-name badge, get-collection-name pipe | 60+36+34+13 / 7 | 73 | Simple leaves                                                                                            |
+| Piece                                                                                | Lines (ts / html) | Spec | Notes                                                                                                           |
+| ------------------------------------------------------------------------------------ | ----------------- | ---- | --------------------------------------------------------------------------------------------------------------- |
+| `shared/components/collection-dialog`                                                | 729 / 198 (+56)   | none | Info tab (name, external id, org select, free-org limit, change-plan) and access tab (`AccessSelector`), delete |
+| `collections/bulk-collections-dialog` (+ web adapter)                                | 211+27 / 59       | 377  | Bulk add of group/member access to several collections                                                          |
+| `collections/vault.component`                                                        | 741 / 159         | 247  | Page: items table, filter, header, dialogs, billing warnings, search, paging                                    |
+| `collections/vault-header`                                                           | 282 / 127         | 554  | Breadcrumbs, title, new menu, collection actions                                                                |
+| `collections/vault-filter` (+ service, routed filter model)                          | 287+66+26 / 48    | 311  | Collection tree, routed filter in query params                                                                  |
+| `collections/services/vault-cipher-actions`                                          | 614               | 885  | Item actions (view/edit/clone/delete/restore/assign/events). They open u29 dialogs                              |
+| `collections/services/vault-collection-actions`                                      | 213               | 528  | Collection actions (add/edit/access/delete). They open the collection and bulk dialogs                          |
+| `collections/services/{default-,}vault-collection.service`                           | 234+45            | none | Data. Keep in Angular                                                                                           |
+| access-restricted, collection-name badge, group-name badge, get-collection-name pipe | 60+36+34+13 / 7   | 73   | Simple leaves                                                                                                   |
 
 Specs to port: about 2,975 lines. The collection dialog and the access-restricted component have no
 specs, so their React tests are new.
@@ -206,6 +206,7 @@ Needs `VaultFilterServiceAbstraction` bound to the org `VaultFilterService`. It 
 root, so package h must add it through `reactComponentProviders` (Angular provides it on the page).
 
 Deliberate differences (check in browser QA):
+
 - Angular's first load runs `resetFilter()` + select AllCollections when no type is selected. React
   does not navigate on load. For the default URL that navigation is a no-op. Verify that a
   `?collectionId=` deep link behaves the same (Angular may clear it if the bridge is already bound).
@@ -261,6 +262,7 @@ Validation: collections suites 119/119 (a–e) plus the Angular header spec (160
 folder) 0 errors. No Angular files changed. Parity reviewer and browser QA run with f/h.
 
 Deliberate differences (check in browser QA):
+
 - Breadcrumbs are buttons that navigate (the React `Breadcrumb` has `href`/`onClick` only), not
   `routerLink` anchors, so middle-click / open-in-new-tab is lost. The same applies to other
   React breadcrumbs.
@@ -296,7 +298,7 @@ Files in `apps/web/src/react/admin-console/collections/` (barrel exports all thr
   Angular service opens directly, not the adapter). The entity events dialog stays Angular
   (`openEntityEventsDialog` on the Angular `DialogService`, as u23 does).
   `useVaultCipherActions({ organization$, filter$, activeFilter$, editableCollections$,
-  formConfigService })`; the page passes `AdminConsoleCipherFormConfigService`.
+formConfigService })`; the page passes `AdminConsoleCipherFormConfigService`.
 
 Approach change (vs. the plan line "keep `vault-cipher-actions` and point its dialog calls at the
 React openers"): routing the Angular services' dialogs would mean editing them (they call the
@@ -306,6 +308,7 @@ page, so flag off = Angular dialogs, flag on (g/h) = React dialogs. Both ported 
 parity contract for the open → result → refresh/navigate sequence.
 
 Deviations (check in browser QA):
+
 - `navigate$` emits `{ queryParams, focusCipherId? }` instead of router `state.focusAfterNav`
   (React navigation has no state). Package g must merge the params (`replaceUrl`) and focus
   `#cipher-btn-<id>` itself.
@@ -318,6 +321,7 @@ Needs from g/h: the page provides `organization$`, `selectedCollection$`, `filte
 (`useVaultDialogs().assignCollections` / `.bulkDelete`, `bulkEditCollectionAccess`).
 
 Specs:
+
 - `vault-collection-actions.spec.ts` (30): all 28 Angular cases ported (add ×4, edit ×8,
   delete ×13, sync listener ×3) + `dispose` stops the listener + full edit params (access tab,
   read-only, unmanaged, initial permission).
@@ -331,13 +335,13 @@ Specs:
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| web Jest `src/react/admin-console/collections` | 9 suites, 218 tests pass (119 a–e + 99 f) |
-| ESLint `--max-warnings=0` (collections folder) | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web (`tsconfig.build.json`) | 0 errors in u24 files. 13 errors elsewhere from in-flight work, left alone: `src/react/auth/lock.tsx` (4), `src/react/billing/*` (7), `libs/vault/src/react/collection-folder-dialogs.tsx:384` and `new-item-menu.tsx:106` (1 each; these appeared after u29 j reported 0) |
-| Angular files changed | None |
+| Check                                          | Result                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| web Jest `src/react/admin-console/collections` | 9 suites, 218 tests pass (119 a–e + 99 f)                                                                                                                                                                                                                                  |
+| ESLint `--max-warnings=0` (collections folder) | Pass                                                                                                                                                                                                                                                                       |
+| Prettier                                       | Pass                                                                                                                                                                                                                                                                       |
+| `tsc` web / bit-web (`tsconfig.build.json`)    | 0 errors in u24 files. 13 errors elsewhere from in-flight work, left alone: `src/react/auth/lock.tsx` (4), `src/react/billing/*` (7), `libs/vault/src/react/collection-folder-dialogs.tsx:384` and `new-item-menu.tsx:106` (1 each; these appeared after u29 j reported 0) |
+| Angular files changed                          | None                                                                                                                                                                                                                                                                       |
 
 Not done here: parity reviewer (not configured) and browser QA (needs g/h; nothing renders these
 hooks yet).
@@ -388,6 +392,7 @@ replaces f's note about React adapters for the batch bar; the batch bar moves to
 `VaultCollectionActionsService` / `VaultCipherActionsService` are not needed (React ports).
 
 Deviations (check in browser QA):
+
 - Query params come from `useQueryParams()` pushed into a subject, not `route.queryParams`.
 - The decryption-failure deep link opens the React dialog (u29), not the Angular one.
 - The batch-bar host remounts once when the organization first loads (empty selection, no
@@ -403,14 +408,14 @@ after h.
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| web Jest `src/react/admin-console/collections` | 10 suites, 245 tests pass (218 a–f + 27 g) |
-| ESLint `--max-warnings=0` (collections folder) | Pass |
-| Prettier | Pass |
-| Targeted `tsc` (temporary config over the collections folder) | 0 errors in g files |
-| `tsc` web / bit-web (`tsconfig.build.json`) | 13 errors, same set as at f, none in u24: `lock.tsx` (4), `react/billing/*` (7), `libs/vault/src/react/collection-folder-dialogs.tsx`, `new-item-menu.tsx` (1 each) |
-| Angular files changed | None |
+| Check                                                         | Result                                                                                                                                                              |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| web Jest `src/react/admin-console/collections`                | 10 suites, 245 tests pass (218 a–f + 27 g)                                                                                                                          |
+| ESLint `--max-warnings=0` (collections folder)                | Pass                                                                                                                                                                |
+| Prettier                                                      | Pass                                                                                                                                                                |
+| Targeted `tsc` (temporary config over the collections folder) | 0 errors in g files                                                                                                                                                 |
+| `tsc` web / bit-web (`tsconfig.build.json`)                   | 13 errors, same set as at f, none in u24: `lock.tsx` (4), `react/billing/*` (7), `libs/vault/src/react/collection-folder-dialogs.tsx`, `new-item-menu.tsx` (1 each) |
+| Angular files changed                                         | None                                                                                                                                                                |
 
 Not done: parity reviewer (not configured) and browser QA (after h).
 
@@ -419,7 +424,7 @@ Not done: parity reviewer (not configured) and browser QA (after h).
 Files in `apps/web/src/app/admin-console/organizations/collections/`:
 
 - `organization-vault.routes.ts`: `organizationVaultRoutes` = `reactRoute({ path: "", reactId:
-  "organization-vault", react: OrgVaultPage, angular: VaultComponent })`, same guard
+"organization-vault", react: OrgVaultPage, angular: VaultComponent })`, same guard
   (`organizationPermissionsGuard(canAccessVaultTab)`) and `titleId: "vaults"`.
   `organizationVaultReactProviders` (passed as `reactComponentProviders`, so they live in the
   host's child injector and `RoutedVaultFilterService` sees the page's `ActivatedRoute`):
@@ -440,15 +445,80 @@ Turn on with `DEV_FLAGS={"reactRoutes":["organization-vault"]}` (dev only).
 
 ### Validation
 
-| Check | Result |
-| --- | --- |
-| web Jest `collections` (Angular + React folders) | 18 suites, 412 tests pass |
-| ESLint `--max-warnings=0` (changed files) | Pass |
-| Prettier | Pass |
-| `tsc` web / bit-web (`tsconfig.build.json`) | 0 errors (the 13 unrelated errors seen at f/g are gone) |
-| Angular components changed | None (only the routing module) |
+| Check                                            | Result                                                  |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| web Jest `collections` (Angular + React folders) | 18 suites, 412 tests pass                               |
+| ESLint `--max-warnings=0` (changed files)        | Pass                                                    |
+| Prettier                                         | Pass                                                    |
+| `tsc` web / bit-web (`tsconfig.build.json`)      | 0 errors (the 13 unrelated errors seen at f/g are gone) |
+| Angular components changed                       | None (only the routing module)                          |
 
 Not done: parity reviewer (not configured), u03 smoke tests and browser QA (below).
+
+## Parity review (2026-11-11)
+
+`angular-to-react:angular-parity-reviewer` run on five slices: collection dialog; bulk dialog +
+badges + access-restricted; vault filter; vault header; org vault page + cipher/collection actions.
+
+### Fixed
+
+- **High: org switch kept the previous org's state** (`collection-dialog.tsx`). With
+  `showOrgSelector`, changing org patched the old org's access (old member as Manage) and parent,
+  and the new org's initial values were never applied. The stored state is now tagged with the org
+  it was loaded for and treated as loading until it matches `selectedOrg`, as Angular's
+  `switchMap` on `selectedOrgId$` does. New spec: "switching org re-applies that org's initial
+  access" (fails on the previous code, passes now).
+- **Med: deleting the selected collection pushed a history entry** (`vault-collection-actions.ts`).
+  Angular navigates to the parent with `replaceUrl: true`. `VaultQueryNavigate` now takes options and
+  `navigateToParent` passes `replaceUrl: true`. Spec assertions updated.
+- **Med: default search placeholder** (`vault-filter-data.ts`). With no type and no collection in
+  the URL, the bridge selects "All collections", so Angular shows `searchCollection` /
+  `searchSharedFolder`; React showed `searchVault`. Spec updated (the old expectation encoded the bug).
+- **tsc: 2 errors in `vault-header.tsx`** (new since the last run, from shared `Icon` typing): the
+  loading spinner now renders Angular's plain `<i class="bwi bwi-spinner bwi-spin tw-text-muted"
+title aria-hidden>` instead of `Icon` with an unsupported `title`; `goTo` given a `void` body.
+
+### Checked, not a defect
+
+- `showBulkAddToCollections`: the Angular input is declared on `VaultItemsComponent` but never read.
+- "Add item" coachmark on the org "New" button: the new-user tour navigates to `/vault` for that
+  step, so it only shows on the org vault if the user leaves mid-step. Accepted difference.
+
+### Kept as low / accepted differences (not fixed)
+
+- Bulk dialog Cancel closes with `Canceled` instead of `undefined` (the web adapter maps both the same).
+- No host elements (`app-collection-badge`, `app-group-badge`, `collection-access-restricted`,
+  `app-filter-section`); no SCSS depends on them.
+- Collection dialog and page spinners use `ariaLabel` instead of `aria-hidden` + sr-only text.
+- Filter search has no `id="search"` (React `Search` takes no id).
+- Filter highlight / placeholder edge cases with an unknown `collectionId` or `type=all` plus a
+  `collectionId` (URLs the UI does not produce).
+- Filter shows one spinner until all three trees load; Angular renders sections as they arrive.
+- Empty-close dialogs: React tolerates `closed` completing without a value (Angular would throw
+  `EmptyError`).
+
+### Quirks preserved (Angular bugs kept for parity)
+
+- Free-org limit uses `===`, and also blocks edits in edit mode (shows Upgrade).
+- Delete uses `params.organizationId`, not the selected org.
+- Bulk dialog re-applies shared access on every data emission (overwrites edits).
+- "+ N more" badge text is hard-coded English; Collections filter label is hard-coded English.
+- Filter header `aria-controls="sub-filters"` points at a missing id.
+- Deep-link unknown cipher navigation has no `replaceUrl` and does not clear `action`.
+
+### Moved to browser QA
+
+- Focus after filter clicks and while typing in search (React navigations carry no
+  `state.focusAfterNav`), and focus return to `#cipher-btn-<id>` after dialogs.
+- Whether Angular's filter init strips `?collectionId=` on first load (timing dependent).
+- Breadcrumbs render a real href (middle-click / new tab).
+- `Button startIcon` vs inline `<i>` icon spacing; help link vs `bitLink` styling.
+- Collection dialog field error timing (`mode: "all"` vs touched).
+- Change-plan dialog opening after the React collection dialog closes; PAM callout render.
+
+Validation after fixes: collections specs 246 passed; ESLint (`--max-warnings=0`) and Prettier
+clean on changed files; `tsc` web and bit-web: 0 errors in u24 files (11 elsewhere: `lock.tsx` 4,
+`react/billing/*` 7; the two `libs/vault/src/react` errors from the last run are gone).
 
 ## Validation (per package)
 
@@ -472,6 +542,88 @@ items in several collections and one trashed item.
 - Items: open/edit/clone/delete/restore/assign collections, bulk delete/assign, deep links.
 - Personal vault "New collection" still opens the Angular dialog and works (rollback boundary).
 - Guards: plain member without vault tab access, logged-out deep link, title, owner org-root redirect.
+
+### Browser QA results (2026-11-12)
+
+Harness `.debug/u24-qa` (see its README): React vs a real Angular baseline, same seed, Vaultwarden
+1.37.4. Scripts qa6–qa10. No defects found; nothing changed in app code.
+
+| Checklist item                                                                              | Script     | Result                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Filter tree, types, trash, nested, search, URL params, back/forward, deep links             | qa6        | 26/26 same                                                                                                                                                                                                                                                                                          |
+| Header / New menu / collection menu: owner, admin                                           | qa7        | same                                                                                                                                                                                                                                                                                                |
+| Header for manager, member, plain                                                           | qa7        | Guard denies all three in both builds, which then bounce to `/` or `/vault`. The landing page varies run to run in both builds (timing), so not a defect. Both throw the same Angular guard error "Permission callback did not resolve to a boolean" (existing behavior, kept).                     |
+| Collection dialog: create, required name, access grants, save, edit, rename, delete, nested | qa8        | same, apart from the accepted differences below                                                                                                                                                                                                                                                     |
+| VFO1 on (shared-folder terminology)                                                         | qa8-vfo1   | same, apart from the accepted differences below                                                                                                                                                                                                                                                     |
+| Free-plan limit and change-plan prompt (org stubbed)                                        | qa8-free   | same                                                                                                                                                                                                                                                                                                |
+| Bulk collections dialog                                                                     | qa9        | same (only an Angular-side SignalR disconnect log)                                                                                                                                                                                                                                                  |
+| Items: menu, clone, assign, delete, trash, restore, permanent delete, bulk assign/delete    | qa9        | same, apart from the accepted differences below                                                                                                                                                                                                                                                     |
+| Logged-out deep link, title, owner org-root redirect, guards                                | qa10       | same once bundle paths are normalized (first run's extra token request did not repeat)                                                                                                                                                                                                              |
+| Personal vault "New collection" opens the Angular dialog and saves                          | qa10       | same                                                                                                                                                                                                                                                                                                |
+| PAM callout (bit build)                                                                     | code check | Can't be tested in a browser: `COLLECTION_ACCESS_RULE_CALLOUT` is not bound by `providePam()` in this checkout, so neither build renders it. The React host matches Angular (same `editMode && callout` condition, same `organizationId`/`collectionId` inputs). Re-check once PAM binds the token. |
+
+Accepted differences (screenshots match; the differences only show in the logs):
+
+- Multi-select placeholder "-- Type to filter --" is an `<input placeholder>` in React and a
+  `div.ng-placeholder` in ng-select. It looks the same but doesn't show up in `innerText`.
+- Multi-select clear control: React has a real button labeled "Clear all"; ng-select's is a span "×"
+  with title "Clear all". Same position and behavior.
+- Cipher form inputs (clone): React inputs have no `formcontrolname` attribute (u29 form).
+  Not visible.
+- Collection PUT body: `users` array order differs (React keeps selector order). The server treats
+  the list as a set; same members and permissions.
+
+### u03 smoke tests (2026-11-12)
+
+Run with the pinned Playwright (`npm run test:smoke` in `apps/web`), `SMOKE_SERVER=vaultwarden`,
+owner@qa.test on the u24-qa servers. The u24 builds are symlinked into `dist/apps/web/u24-react`
+and `u24-angular`.
+
+| Suite                                | React (18453)                               | Angular baseline (18454)           |
+| ------------------------------------ | ------------------------------------------- | ---------------------------------- |
+| Logged-in                            | 70 passed, 12 failed, 6 skipped (providers) | 70 passed, 12 failed, 6 skipped    |
+| Logged-out (`SMOKE_BUILD=u24-react`) | 128/128 passed                              | not rerun (baseline passed in u03) |
+
+Both u24 routes (`#/organizations/:id` and `…/vault`) pass in both builds. The 12 failing routes are
+**the same in both builds**, and none of them is a u24 route. They are new console errors from React
+code earlier units shipped to both builds: `#/settings/domain-rules` (u12: invalid HTML nesting
+warning), `#/settings/security/*` (u16, 5 routes), `#/settings/subscription/*` (u17, 5 routes: "Attempted
+to synchronously unmount a root while React was already rendering"), and `#/organizations/:id/members`
+(u23: "Unhandled error in angular ErrorResponse"). Not a u24 regression; follow up in those units.
+
+### Found during u29 QA (2026-11-11)
+
+- **Fixed: blank org vault page.** `org-vault-page.tsx` created the Angular
+  `VaultBatchActionComponent` through `AngularComponentHost` without an `elementInjector`, so it
+  saw only the environment injector and threw `NG0201: No provider found for VaultBatchBarService`
+  during layout, unmounting the whole page. It now passes `useService(Injector)` (the route host's
+  child injector holding `organizationVaultReactProviders`). Web collections specs: 245 passed.
+- u29's `qa3.mjs` (React vs a real Angular baseline, see u29 "Completion") is green: rows, row
+  height, selection + bulk bar, sort, item view/edit/cancel, deep link, row and context menus,
+  nested collection navigation. The list above is still open beyond that.
+- **Done 2026-11-12: card number / SSN / passport show-hide toggles** (u29 follow-up). Script
+  `.debug/u29-qa/scripts/qa5.mjs` (React vs real Angular baseline, fresh seed): "Org Card" from the
+  org vault (Finance) and "QA Identity" from the personal vault, view and edit, each toggle
+  revealed and hidden again. Compared per toggle: input type and value, `aria-label`,
+  `aria-pressed`, `title`, icon, plus edit-mode field list and mutating requests. Result: 4/4 steps
+  identical, no page errors, no requests.
+  - **Found and fixed: a visibility toggle in the cipher edit form saved the item.** React
+    `PasswordInputToggle` rendered `IconButton` with no `type`, so inside `cipherForm` it was a
+    submit button: clicking the card-number eye sent `PUT /api/ciphers/:id/admin` and closed the
+    dialog. Every Angular `bitPasswordInputToggle` is `type="button"`. Fixed at the source:
+    `libs/react-components/src/form-field/password-input-toggle.tsx` now defaults `type` to
+    `"button"` (covers card number/code, SSN, passport, license, bank fields, SSH key, login
+    password/TOTP and hidden custom fields; callers that already passed `type="button"` are
+    unchanged). New spec in `form-field.spec.tsx` ("is type=button and never submits the
+    surrounding form"): fails on the previous code, passes now. react-components + libs/vault react +
+    collections specs: 1198 passed. QA servers were reset from the seed snapshot afterwards because
+    earlier runs had saved "Org Card".
+  - Harness notes: the personal vault first shows `#/setup-extension` ("Add it later" → "Skip to web
+    app") and the new-user "Welcome to Bitwarden" dialog ("Skip"); `qa5` handles both. The QA
+    React build (`build:bit:dev`) still emits with the 11 known type errors in `lock.tsx` and
+    `react/billing/*`; npm exits 1, so check `build/app` timestamps rather than the exit code.
+- Each seeded collection row appears twice in both builds at the vault root and in Engineering;
+  same in Angular, so not a React defect. Check the seed before treating it as a bug.
 
 ## Open questions
 

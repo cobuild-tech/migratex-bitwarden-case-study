@@ -6,21 +6,21 @@ Status: done (2026-10-25)
 
 React ports in `libs/react-components/src`, exported from `@bitwarden/react-components`:
 
-| Angular                                                              | React                                                                                             |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `button[bitButton]` / `a[bitButton]` (+ `BaseButtonDirective`)       | `Button` (`as`, `buttonType`, `size`, `block`, `loading`, `disabled`, `startIcon`, `endIcon`)      |
-| `button[bitIconButton]`                                              | `IconButton` (`icon`, `label`, `buttonType`, `size`, `loading`, `disabled`)                        |
-| `a[bitLink]` / `button[bitLink]`                                     | `Link` (`as`, `linkType`, `startIcon`, `endIcon`, `truncate`, `disabled` for buttons)              |
-| `getButtonColorStyles`, `ButtonTypes`, `focusRing`, spinner debounce | `shared/button-styles.ts` (`useShowLoadingStyle` = `showLoadingStyle`)                             |
-| `[bitAction]`                                                        | `action` prop on `Button`/`IconButton`; `useAsyncAction`                                           |
-| `form[formGroup][bitSubmit]`                                         | `SubmitForm` (`onSubmit`, `formDisabled`, `allowDisabledFormSubmit`), `useSubmitForm`              |
-| `button[bitFormButton]`                                              | `formButton` prop on `Button`/`IconButton`                                                         |
-| `functionToObservable`                                               | `functionToObservable` (copied; `Utils.isPromise` inlined)                                         |
-| `[bitBaseChip]`                                                      | `baseChipClasses()` (`chips/base-chip.ts`)                                                         |
-| `bit-chip`, `bit-chip-content`, `button[bit-chip-dismiss-button]`    | `Chip` (`onDismiss`); `ChipContent`, `ChipDismissButton` (internal, not exported from the index)   |
-| `button[bit-chip-action]` / `a[bit-chip-action]`                     | `ChipAction`                                                                                       |
-| `bit-callout`                                                        | `Callout` (`onDismiss`, `titleSlot`, `end`)                                                        |
-| `bit-banner`                                                         | `Banner` (`onDismiss`, `actions`; reads the VFO1 flag through an optional `ConfigService`)         |
+| Angular                                                              | React                                                                                            |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `button[bitButton]` / `a[bitButton]` (+ `BaseButtonDirective`)       | `Button` (`as`, `buttonType`, `size`, `block`, `loading`, `disabled`, `startIcon`, `endIcon`)    |
+| `button[bitIconButton]`                                              | `IconButton` (`icon`, `label`, `buttonType`, `size`, `loading`, `disabled`)                      |
+| `a[bitLink]` / `button[bitLink]`                                     | `Link` (`as`, `linkType`, `startIcon`, `endIcon`, `truncate`, `disabled` for buttons)            |
+| `getButtonColorStyles`, `ButtonTypes`, `focusRing`, spinner debounce | `shared/button-styles.ts` (`useShowLoadingStyle` = `showLoadingStyle`)                           |
+| `[bitAction]`                                                        | `action` prop on `Button`/`IconButton`; `useAsyncAction`                                         |
+| `form[formGroup][bitSubmit]`                                         | `SubmitForm` (`onSubmit`, `formDisabled`, `allowDisabledFormSubmit`), `useSubmitForm`            |
+| `button[bitFormButton]`                                              | `formButton` prop on `Button`/`IconButton`                                                       |
+| `functionToObservable`                                               | `functionToObservable` (copied; `Utils.isPromise` inlined)                                       |
+| `[bitBaseChip]`                                                      | `baseChipClasses()` (`chips/base-chip.ts`)                                                       |
+| `bit-chip`, `bit-chip-content`, `button[bit-chip-dismiss-button]`    | `Chip` (`onDismiss`); `ChipContent`, `ChipDismissButton` (internal, not exported from the index) |
+| `button[bit-chip-action]` / `a[bit-chip-action]`                     | `ChipAction`                                                                                     |
+| `bit-callout`                                                        | `Callout` (`onDismiss`, `titleSlot`, `end`)                                                      |
+| `bit-banner`                                                         | `Banner` (`onDismiss`, `actions`; reads the VFO1 flag through an optional `ConfigService`)       |
 
 Supporting changes:
 
@@ -44,15 +44,15 @@ Conventions added for later units:
 
 ## Validation
 
-| Check                                              | Result                                                                                                                                                                       |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ported specs                                       | button (4 cases), callout (5), banner (2)                                                                                                                                    |
-| Characterization specs (`src/actions.spec.tsx`)    | button attributes/sizes/spinner delay/icons; `bitAction` loading, errors, disabled; `bitSubmit` + `bitFormButton` both directions; disabled form; icon button; link; chips; callout naming/dismiss/null; banner VFO1 |
-| `jest -c libs/react-components`                    | 217 tests pass (includes u06/u08 work in progress at the time); u05 suite 31/31                                                                                               |
-| `jest -c libs/react-core`                          | 15 pass (2 new `useOptionalService` cases)                                                                                                                                   |
-| `tsc` lib / spec / storybook                       | 0 errors                                                                                                                                                                     |
-| `eslint` (u05 files, react-core, react-bridge)     | clean                                                                                                                                                                        |
-| Parity review                                      | Done inline against the Angular sources (the close-out ran as a fork, which can't start the reviewer agent). No high or medium. Low items are under deviations                 |
+| Check                                           | Result                                                                                                                                                                                                               |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ported specs                                    | button (4 cases), callout (5), banner (2)                                                                                                                                                                            |
+| Characterization specs (`src/actions.spec.tsx`) | button attributes/sizes/spinner delay/icons; `bitAction` loading, errors, disabled; `bitSubmit` + `bitFormButton` both directions; disabled form; icon button; link; chips; callout naming/dismiss/null; banner VFO1 |
+| `jest -c libs/react-components`                 | 217 tests pass (includes u06/u08 work in progress at the time); u05 suite 31/31                                                                                                                                      |
+| `jest -c libs/react-core`                       | 15 pass (2 new `useOptionalService` cases)                                                                                                                                                                           |
+| `tsc` lib / spec / storybook                    | 0 errors                                                                                                                                                                                                             |
+| `eslint` (u05 files, react-core, react-bridge)  | clean                                                                                                                                                                                                                |
+| Parity review                                   | Done inline against the Angular sources (the close-out ran as a fork, which can't start the reviewer agent). No high or medium. Low items are under deviations                                                       |
 
 ### Visual parity (`scripts/visual-diff.mjs`)
 
@@ -61,14 +61,14 @@ Conventions added for later units:
 - `U04_TITLES` is now `PORTED_TITLES`. `NOT_PORTED_PREFIXES` lists chip-filter, chip-group and copy-click (u08). `--out` lets concurrent runs use separate output folders.
 - New interaction checks (real pointer and keyboard): hover and keyboard focus for button, icon button, link (anchor and button), chip action and chip dismiss; clicking a `bitAction` button and icon button shows the spinner.
 
-| Check                                    | Result                                                                                 |
-| ---------------------------------------- | -------------------------------------------------------------------------------------- |
-| Story snapshots (light + dark, u04 + u05) | **294 / 294 identical**                                                                |
-| Interaction checks                       | **39 / 39 identical** (25 u04 + 14 u05), none inert                                    |
-| Missing on the React side                | 0                                                                                      |
-| Not ported on purpose                    | 26 (u04's two, In Forms ×2, chip-filter ×9, chip-group ×9, copy-click ×4) |
-| Page errors                              | 0                                                                                      |
-| Negative control                         | Button default `px-4` → `px-5`: 16 button snapshots/checks differ (reverted)           |
+| Check                                     | Result                                                                       |
+| ----------------------------------------- | ---------------------------------------------------------------------------- |
+| Story snapshots (light + dark, u04 + u05) | **294 / 294 identical**                                                      |
+| Interaction checks                        | **39 / 39 identical** (25 u04 + 14 u05), none inert                          |
+| Missing on the React side                 | 0                                                                            |
+| Not ported on purpose                     | 26 (u04's two, In Forms ×2, chip-filter ×9, chip-group ×9, copy-click ×4)    |
+| Page errors                               | 0                                                                            |
+| Negative control                          | Button default `px-4` → `px-5`: 16 button snapshots/checks differ (reverted) |
 
 One story-level fix: Link `Inline` writes each run of text as one string. `text{" "}` makes two text nodes, which kerned "can be" differently from Angular's single node (78px).
 

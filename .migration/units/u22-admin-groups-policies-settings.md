@@ -584,10 +584,10 @@ types Vaultwarden rejects are served from an identical in-memory mock on both bu
 
 Found and fixed:
 
-| Severity | Difference | Fix |
-| -------- | ---------- | --- |
-| medium | Escape in a dirty React drawer did nothing; Angular prompts. The bridged dialog host had no React key handler | `Dialog` handles Escape on its `section` (`bit-dialog` `keydown.esc`), so it goes through the close predicate |
-| medium | Send types multi-select was rendered disabled in React | Not bound to `enabled`, matching Angular, where the form control's state wins |
+| Severity | Difference                                                                                                    | Fix                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| medium   | Escape in a dirty React drawer did nothing; Angular prompts. The bridged dialog host had no React key handler | `Dialog` handles Escape on its `section` (`bit-dialog` `keydown.esc`), so it goes through the close predicate |
+| medium   | Send types multi-select was rendered disabled in React                                                        | Not bound to `enabled`, matching Angular, where the form control's state wins                                 |
 
 Accepted: the shared React `MultiSelect` renders clear-all as a `<button aria-label="Clear all">`;
 ng-select renders a `×` `<span>`. They look the same on screen and the difference isn't Unit 22's.
@@ -638,12 +638,12 @@ confirm). In every run React and Angular had the same steps, form state, PUT bod
 
 Accepted (low):
 
-| Difference | Reason |
-| ---------- | ------ |
+| Difference                                                                                                                                                                                                                                     | Reason                                                                                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | After a declined "Never"/"On system lock" change from an empty type, React shows "Input is required." and disables Save; Angular shows no error and keeps Save enabled, and clicking it gives the "Maximum allowed timeout is required." toast | Angular reverts with `emitEvent: false`, which leaves the control's stale VALID status. Both builds block the save; React reports the error inline instead of copying the stale status |
-| React logs a dev-only warning for a `<div>` inside `<p>` (data ownership "Learn more" link) | The DOM is identical: Angular's `bitLink` also wraps its content in a `<div>`. The warning comes from the shared React `Link`, not Unit 22 |
-| In React drawers Save sits under the form; Angular pins the footer to the bottom of the drawer | Shared React `Drawer` layout (also present in QA 1–2). Logged for the u09 drawer owner |
-| React step-2 and Never-confirm `aria-modal` differ from Angular (`"false"`) | Same accepted u09 dialog decision as QA 1 |
+| React logs a dev-only warning for a `<div>` inside `<p>` (data ownership "Learn more" link)                                                                                                                                                    | The DOM is identical: Angular's `bitLink` also wraps its content in a `<div>`. The warning comes from the shared React `Link`, not Unit 22                                             |
+| In React drawers Save sits under the form; Angular pins the footer to the bottom of the drawer                                                                                                                                                 | Shared React `Drawer` layout (also present in QA 1–2). Logged for the u09 drawer owner                                                                                                 |
+| React step-2 and Never-confirm `aria-modal` differ from Angular (`"false"`)                                                                                                                                                                    | Same accepted u09 dialog decision as QA 1                                                                                                                                              |
 
 Not covered in the browser: turning an enabled auto-confirm policy off (`package-c-editors.spec.tsx` covers
 the early close), and the server creating "My items" collections for members (Vaultwarden doesn't support
@@ -680,9 +680,9 @@ confirmation prompts, with no console errors on either build.
 
 Found and fixed:
 
-| Severity | Difference | Fix |
-| -------- | ---------- | --- |
-| high | React Add group / edit did nothing: `NG0201: No provider found for InternalGroupApiService`. The service is `providedIn: CoreOrganizationModule`; `ReactDialogBridge` is root-provided, so React dialog content resolves from the root injector. Angular's `GroupsComponent` opens its dialog with the lazy module's `DialogService` | `GroupAddEditDialogData` now carries `groupService`; the page passes the instance it resolved from the route injector. Specs updated to assert it |
+| Severity | Difference                                                                                                                                                                                                                                                                                                                           | Fix                                                                                                                                               |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| high     | React Add group / edit did nothing: `NG0201: No provider found for InternalGroupApiService`. The service is `providedIn: CoreOrganizationModule`; `ReactDialogBridge` is root-provided, so React dialog content resolves from the root injector. Angular's `GroupsComponent` opens its dialog with the lazy module's `DialogService` | `GroupAddEditDialogData` now carries `groupService`; the page passes the instance it resolved from the route injector. Specs updated to assert it |
 
 Accepted (low): the multi-select placeholder is an `<input placeholder>` in React and a `<div>` in
 ng-select; same on screen, shared `MultiSelect` (as in QA 2).
@@ -727,22 +727,22 @@ accepted differences below.
 
 Found and fixed:
 
-| Severity | Difference | Fix |
-| -------- | ---------- | --- |
-| medium | React verify dialog showed "Input is required." as soon as it opened, replacing the hint. The `invalidSecret` effect in `UserVerificationFormInput` ran `trigger("secret")` on mount; Angular's setter never runs at creation | The effect skips its first run (`react/auth/user-verification-form-input.tsx`). Also affects personal two-step login (u16) |
-| medium | React verify dialog left focus on the dialog header; Angular focuses the password field. The field mounts after the async verification options load and autofocuses, then the `Dialog` fallback (two frames later) moved focus to the header | The shared React `Dialog` fallback keeps focus that is already inside the dialog body when it runs, as Angular's fallback never overrides an autofocused child (`libs/react-components/src/dialog/dialog.tsx`) |
-| low | VFO1 breadcrumb "Settings" was a `<button>`; Angular renders `<a href>` (same issue as QA 1) | `href` on the breadcrumb; spec asserts the `href` |
+| Severity | Difference                                                                                                                                                                                                                                   | Fix                                                                                                                                                                                                            |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| medium   | React verify dialog showed "Input is required." as soon as it opened, replacing the hint. The `invalidSecret` effect in `UserVerificationFormInput` ran `trigger("secret")` on mount; Angular's setter never runs at creation                | The effect skips its first run (`react/auth/user-verification-form-input.tsx`). Also affects personal two-step login (u16)                                                                                     |
+| medium   | React verify dialog left focus on the dialog header; Angular focuses the password field. The field mounts after the async verification options load and autofocuses, then the `Dialog` fallback (two frames later) moved focus to the header | The shared React `Dialog` fallback keeps focus that is already inside the dialog body when it runs, as Angular's fallback never overrides an autofocused child (`libs/react-components/src/dialog/dialog.tsx`) |
+| low      | VFO1 breadcrumb "Settings" was a `<button>`; Angular renders `<a href>` (same issue as QA 1)                                                                                                                                                 | `href` on the breadcrumb; spec asserts the `href`                                                                                                                                                              |
 
 Also fixed: React dev warnings in the Duo dialog (`value` prop `null`, uncontrolled → controlled) when the
 server returns null Duo fields; the inputs now render `""`. The form values and request body are unchanged.
 
 Accepted (low):
 
-| Difference | Reason |
-| ---------- | ------ |
-| Wrong password: React also shows "Incorrect password" under the field; Angular shows only the toast | Angular sets `invalidSecret = true` in its catch, intending the same inline error, but the form-input doesn't re-render it. React shows the intended state |
-| Enterprise text: Angular's template nests `<p>` in `<p>`, so the browser splits the SSO sentence into its own paragraph; React keeps one paragraph with two `<br>` | Same words and order. React also logs the dev-only `<div>` in `<p>` warning from the shared `Link` (accepted in QA 3) |
-| Dialog `aria-modal` (React none/`"true"`, Angular `"false"`) | Same accepted u09 dialog decision as QA 1 |
+| Difference                                                                                                                                                         | Reason                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wrong password: React also shows "Incorrect password" under the field; Angular shows only the toast                                                                | Angular sets `invalidSecret = true` in its catch, intending the same inline error, but the form-input doesn't re-render it. React shows the intended state |
+| Enterprise text: Angular's template nests `<p>` in `<p>`, so the browser splits the SSO sentence into its own paragraph; React keeps one paragraph with two `<br>` | Same words and order. React also logs the dev-only `<div>` in `<p>` warning from the shared `Link` (accepted in QA 3)                                      |
+| Dialog `aria-modal` (React none/`"true"`, Angular `"false"`)                                                                                                       | Same accepted u09 dialog decision as QA 1                                                                                                                  |
 
 Not covered in the browser: a real Duo backend (requests are mocked), OSS builds (the route is in OSS, but
 the page is the same), and self-hosted vs cloud (no difference in this page).
@@ -781,17 +781,17 @@ fixes, React and Angular match on every step except the accepted differences bel
 
 Found and fixed:
 
-| Severity | Difference | Fix |
-| -------- | ---------- | --- |
-| medium | React delete dialog focused the header; Angular focuses the master password field. The field mounts while the bridge's dialog container is still hidden, so React's one-shot `autoFocus` failed silently and the `Dialog` fallback chose the header | `UserVerificationFormInput` uses the shared `useAutofocus` hook (retries until focus sticks) with the `appAutofocus` marker, and the React `Dialog` fallback now prefers an `appAutofocus`/`bitAutofocus` descendant over the header, as Angular's fallback does. New dialog spec. Also affects every React user-verification dialog |
-| low | API key and collection-management descriptions rendered as `<div>`; Angular uses `<p bitTypography="body1">` | `Typography as="p"` |
+| Severity | Difference                                                                                                                                                                                                                                          | Fix                                                                                                                                                                                                                                                                                                                                  |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| medium   | React delete dialog focused the header; Angular focuses the master password field. The field mounts while the bridge's dialog container is still hidden, so React's one-shot `autoFocus` failed silently and the `Dialog` fallback chose the header | `UserVerificationFormInput` uses the shared `useAutofocus` hook (retries until focus sticks) with the `appAutofocus` marker, and the React `Dialog` fallback now prefers an `appAutofocus`/`bitAutofocus` descendant over the header, as Angular's fallback does. New dialog spec. Also affects every React user-verification dialog |
+| low      | API key and collection-management descriptions rendered as `<div>`; Angular uses `<p bitTypography="body1">`                                                                                                                                        | `Typography as="p"`                                                                                                                                                                                                                                                                                                                  |
 
 Accepted (low):
 
-| Difference | Reason |
-| ---------- | ------ |
-| React logs the dev-only `<div>` in `<p>` warning from the shared `Link` inside the descriptions | Same accepted issue as QA 3 |
-| Dialog `aria-modal` (React `"true"`, Angular `"false"`) | Same accepted u09 dialog decision as QA 1 |
+| Difference                                                                                      | Reason                                    |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| React logs the dev-only `<div>` in `<p>` warning from the shared `Link` inside the descriptions | Same accepted issue as QA 3               |
+| Dialog `aria-modal` (React `"true"`, Angular `"false"`)                                         | Same accepted u09 dialog decision as QA 1 |
 
 Not covered in the browser: self-hosted (name/email disabled — covered by the spec), an owner who cannot
 edit the subscription (the sync patch does not reach `canEditSubscription` on either build; spec covers
@@ -825,10 +825,10 @@ OSS matches commercial.
 
 Accepted (low):
 
-| Difference | Reason |
-| ---------- | ------ |
+| Difference                                                                                  | Reason                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Development builds call `GET /organizations/:id/two-factor` twice in React, once in Angular | `ReactRouteHost` renders in `StrictMode`, which runs effects twice in development; the first result is discarded by the effect's `current` flag. Production calls once |
-| React logs the dev-only `<div>` in `<p>` warning from the shared `Link` | Same accepted issue as QA 3 |
+| React logs the dev-only `<div>` in `<p>` warning from the shared `Link`                     | Same accepted issue as QA 3                                                                                                                                            |
 
 Not fixed, same on both builds: if the provider list request fails (Vaultwarden has no organization
 two-factor endpoint), the Providers spinner stays, because neither Angular `load()` nor the React hook

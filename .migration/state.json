@@ -9,7 +9,7 @@
   ],
   "phase": "execute",
   "plan_approved": true,
-  "next_unit": "u25-bit-leaves",
+  "next_unit": "u31-shell-flip",
   "units": [
     {
       "id": "u01-scaffold",
@@ -225,7 +225,7 @@
     {
       "id": "u24-org-vault-collections",
       "title": "Collections vault and collection dialogs",
-      "status": "in-progress",
+      "status": "done",
       "depends_on": [
         "u23-admin-members",
         "u29-vault-item-ui"
@@ -235,7 +235,7 @@
     {
       "id": "u25-bit-leaves",
       "title": "Domain verification, sso, scim, device approvals, member-access, integrations, PAM",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "u22-admin-groups-policies-settings"
       ],
@@ -244,7 +244,7 @@
     {
       "id": "u26-bit-secrets-manager",
       "title": "Secrets Manager #/sm tree",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "u11-cl-table",
         "u09-cl-dialog"
@@ -254,7 +254,7 @@
     {
       "id": "u27-bit-providers",
       "title": "Providers setup, clients, members, events, billing",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "u21-org-billing",
         "u23-admin-members"
@@ -264,7 +264,7 @@
     {
       "id": "u28-bit-access-intelligence",
       "title": "Access intelligence",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "u25-bit-leaves"
       ],
@@ -273,7 +273,7 @@
     {
       "id": "u29-vault-item-ui",
       "title": "libs/vault React port: cipher-view, cipher-form, vault dialogs",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "u13-tools-generator-send",
         "u11-cl-table"
@@ -283,7 +283,7 @@
     {
       "id": "u30-individual-vault",
       "title": "#/vault page, vault filters, #/folders",
-      "status": "pending",
+      "status": "done",
       "depends_on": [
         "u29-vault-item-ui"
       ],
@@ -292,7 +292,7 @@
     {
       "id": "u31-shell-flip",
       "title": "React layouts + hash router owns URLs; guards to loaders; bootstrap(); createWebServices(); web-react becomes build",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "u01-scaffold",
         "u02-bridge",
@@ -337,5 +337,5 @@
       "blocked_reason": null
     }
   ],
-  "updated": "2026-11-07"
+  "updated": "2026-11-19"
 }
