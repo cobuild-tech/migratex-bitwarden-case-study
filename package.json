@@ -268,5 +268,24 @@
   "engines": {
     "node": ">=24.17.0",
     "npm": "~11"
+  },
+  "allowScripts": {
+    "@compodoc/compodoc@1.2.1": true,
+    "less@4.5.1": true,
+    "less@4.9.0": true,
+    "nx@22.6.5": true,
+    "nx@22.7.10": true,
+    "@parcel/watcher@2.6.0": true,
+    "@swc/core@1.16.13": true,
+    "bufferutil@4.1.0": true,
+    "core-js@3.50.0": true,
+    "electron-winstaller@5.4.0": true,
+    "es5-ext@0.10.64": true,
+    "esbuild@0.28.1": true,
+    "lmdb@3.5.1": true,
+    "msgpackr-extract@3.0.4": true,
+    "ttf2woff2@8.0.1": true,
+    "unrs-resolver@1.12.2": true,
+    "utf-8-validate@6.0.5": true
   }
 }
