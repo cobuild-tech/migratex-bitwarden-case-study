@@ -56,9 +56,8 @@ export type GroupAddEditDialogData = {
   /** Tab to open first. Defaults to Group Info. */
   initialTab?: GroupAddEditTabType;
   /**
-   * The opener's group API service. `InternalGroupApiService` is scoped to
-   * `CoreOrganizationModule`, and React dialogs resolve services from the root injector, so the
-   * page passes the instance it resolved (Angular's dialog inherits the lazy module's injector).
+   * The opener's group API service (`InternalGroupApiService`), passed in by the page that
+   * resolved it.
    */
   groupService: InternalGroupApiService;
 };
