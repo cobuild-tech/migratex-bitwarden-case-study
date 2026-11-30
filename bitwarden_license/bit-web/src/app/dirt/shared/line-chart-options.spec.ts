@@ -1,13 +1,12 @@
-import { TestBed } from "@angular/core/testing";
-import type { Tick } from "chart.js";
+import type { Scale, Tick } from "chart.js";
 
-import { ChartConfig, LineChartComponent } from "./line-chart.component";
+import { buildLineChartOptions, ChartConfig } from "./line-chart-options";
 
-describe("LineChartComponent", () => {
+type TestAxis = { ticks: Tick[]; min?: number; max?: number };
+
+describe("buildLineChartOptions", () => {
   describe("afterBuildTicks hook", () => {
     function getHook(config: Partial<ChartConfig> = {}) {
-      TestBed.configureTestingModule({ imports: [LineChartComponent] });
-      const fixture = TestBed.createComponent(LineChartComponent);
       const fullConfig: ChartConfig = {
         xAxisType: "datetime",
         timeUnit: "day",
@@ -15,11 +14,14 @@ describe("LineChartComponent", () => {
         xMax: new Date(2026, 0, 31),
         ...config,
       };
-      const options = (fixture.componentInstance as any).buildOptions(fullConfig);
-      return options.scales.x.afterBuildTicks as (axis: any) => void;
+      const hook = buildLineChartOptions(fullConfig).scales?.x?.afterBuildTicks;
+      if (!hook) {
+        throw new Error("afterBuildTicks is not configured");
+      }
+      return (axis: TestAxis) => hook(axis as unknown as Scale);
     }
 
-    function makeAxis(opts: { ticks: Tick[]; min?: number; max?: number }) {
+    function makeAxis(opts: TestAxis): TestAxis {
       return { ticks: opts.ticks, min: opts.min, max: opts.max };
     }
 

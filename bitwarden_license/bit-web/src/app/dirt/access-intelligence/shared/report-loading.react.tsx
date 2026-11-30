@@ -2,7 +2,7 @@ import { ReportProgress } from "@bitwarden/bit-common/dirt/reports/risk-insights
 import { ProgressBar } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
 
-/** Progress step → message key and bar value; same table as `report-loading.component.ts`. */
+/** Progress step → message key and bar value; same table as the deleted Angular `ReportLoadingComponent`. */
 export const ProgressStepConfig = Object.freeze({
   [ReportProgress.FetchingMembers]: { message: "reviewingMemberData", progress: 20 },
   [ReportProgress.AnalyzingPasswords]: { message: "analyzingPasswords", progress: 40 },

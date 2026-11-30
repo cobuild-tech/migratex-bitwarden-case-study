@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { BehaviorSubject, of, throwError } from "rxjs";
+import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 
 import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence";
 import { createReport } from "@bitwarden/bit-common/dirt/reports/risk-insights/testing/test-helpers";
@@ -12,7 +12,7 @@ import { DialogService, ToastService } from "@bitwarden/react-components";
 import { mockComputedStyle, renderDialog } from "../../../onboarding/dialog-test-utils.react";
 import { AccessSecurityTasksService } from "../../services/abstractions/access-security-tasks.service";
 
-import { NewApplicationsDialogResultType } from "./new-applications-dialog-v2.component";
+import { NewApplicationsDialogResultType } from "./new-applications-dialog-v2.types";
 import { NewApplicationsDialogV2 } from "./new-applications-dialog-v2.react";
 
 const orgId = "org-1" as OrganizationId;
@@ -121,6 +121,34 @@ describe("NewApplicationsDialogV2 (React)", () => {
     expect(dataService.markApplicationsAsCritical$).toHaveBeenCalledWith(["a.com"]);
     expect(tasks.requestPasswordChangeForCriticalApplications$).toHaveBeenCalledWith(orgId, ["c1"]);
     expect(ref.close).toHaveBeenCalledWith(NewApplicationsDialogResultType.Complete);
+  });
+
+  it("selecting only apps without at-risk ciphers skips assign tasks and saves once", async () => {
+    const { ref } = setup();
+    fireEvent.click(screen.getAllByRole("button", { name: "selectApplication" })[1]); // b.com
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "markAsCritical" })));
+    expect(screen.queryByTestId("assign-task-dialog")).toBeNull();
+    expect(dataService.markApplicationsAsReviewed$).toHaveBeenCalledTimes(1);
+    expect(dataService.markApplicationsAsReviewed$).toHaveBeenCalledWith(
+      ["a.com", "b.com"],
+      expect.any(Date),
+    );
+    expect(dataService.markApplicationsAsCritical$).toHaveBeenCalledWith(["b.com"]);
+    expect(ref.close).toHaveBeenCalledWith(NewApplicationsDialogResultType.Complete);
+  });
+
+  it("ignores a second send while the first is still saving", async () => {
+    const pending = new Subject<void>();
+    dataService.markApplicationsAsReviewed$.mockReturnValue(pending);
+    setup();
+    fireEvent.click(star("selectApplication"));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "markAsCritical" })));
+    const send = screen.getByRole("button", { name: "sendNotifications" });
+    await act(async () => {
+      fireEvent.click(send);
+      fireEvent.click(send);
+    });
+    expect(dataService.markApplicationsAsReviewed$).toHaveBeenCalledTimes(1);
   });
 
   it("back returns to selection keeping the selection", async () => {

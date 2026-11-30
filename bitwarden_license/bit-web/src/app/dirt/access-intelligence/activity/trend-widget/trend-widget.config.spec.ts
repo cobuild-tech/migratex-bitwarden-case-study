@@ -6,7 +6,7 @@ import {
   TrendWidgetViewType,
 } from "./trend-widget.config";
 
-// Ported from the "lineChartConfiguration" cases of trend-widget.component.spec.ts.
+// Ported from the "lineChartConfiguration" cases of the deleted trend-widget.component.spec.ts.
 describe("trendChartConfiguration", () => {
   const point = (timestamp: string) => ({ timestamp, atRisk: 1, total: 2 });
   const today = new Date("2026-04-30T12:00:00Z");
@@ -29,6 +29,17 @@ describe("trendChartConfiguration", () => {
     );
     expect(config.timeUnit).toBe("day");
     expect(config.autoSkip).toBe(false);
+  });
+
+  it("pads a single-day All-time dataset by ±1 day", () => {
+    const config = trendChartConfiguration(TimePeriod.AllTime, [point(today.toISOString())]);
+
+    expect((config.xMin as Date).getTime()).toBe(
+      new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1).getTime(),
+    );
+    expect((config.xMax as Date).getTime()).toBe(
+      new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1).getTime(),
+    );
   });
 
   it("uses month-aligned bounds for All-time spans of 3 to 12 months", () => {
