@@ -1,7 +1,6 @@
 {
   "//": "TestBed specs for Angular components the React web build still ships (u32 i handoff: ported with their components in u32 l). They run in a separate Jest project on jest-preset-angular. Every other web/bit-web spec runs without TestBed (see apps/web/src/testing/test-injector.ts).",
   "web": [
-    "apps/web/src/app/admin-console/organizations/collections/bulk-collections-dialog/bulk-collections-dialog.component.spec.ts",
     "apps/web/src/app/admin-console/organizations/members/components/edit-member-dialog/edit-member-dialog.component.spec.ts",
     "apps/web/src/app/admin-console/organizations/members/components/invite-members-dialog/by-link-tab-tour.component.spec.ts",
     "apps/web/src/app/admin-console/organizations/members/components/invite-members-dialog/by-link-tab.component.spec.ts",
