@@ -164,6 +164,49 @@ describe("unit 27 package e provider members", () => {
     expect(close).toHaveBeenCalledWith(AddEditMemberDialogResultType.Saved);
   });
 
+  it.each([
+    [true, AddEditMemberDialogResultType.Deleted],
+    [false, undefined],
+  ])("removes the member after the warning (confirmed %s)", async (confirmed, result) => {
+    const member = user();
+    const data: AddEditMemberDialogParams = { providerId: "p1", user: member };
+    const { ref, close } = dialogRef(data);
+    const deleteProviderUser = jest.fn().mockResolvedValue(undefined);
+    const openSimpleDialog = jest.fn().mockResolvedValue(confirmed);
+    const showToast = jest.fn();
+
+    renderWithServices(
+      createElement(DialogScope, { dialogRef: ref, data }, createElement(AddEditMemberDialog)),
+      [
+        [ApiService, { deleteProviderUser }],
+        [DialogService, { openSimpleDialog }],
+        [ToastService, { showToast }],
+      ],
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "delete" }));
+    await waitFor(() =>
+      expect(openSimpleDialog).toHaveBeenCalledWith({
+        title: "Alice",
+        content: { key: "removeUserConfirmation" },
+        type: "warning",
+      }),
+    );
+    if (result == null) {
+      await Promise.resolve();
+      expect(deleteProviderUser).not.toHaveBeenCalled();
+      expect(close).not.toHaveBeenCalled();
+      return;
+    }
+    await waitFor(() => expect(close).toHaveBeenCalledWith(result));
+    expect(deleteProviderUser).toHaveBeenCalledWith("p1", "pu1");
+    expect(showToast).toHaveBeenCalledWith({
+      variant: "success",
+      title: undefined,
+      message: "removedUserId:Alice",
+    });
+  });
+
   it("bulk-confirms through the provider source: provider public keys, key and endpoint", async () => {
     const providerKey = { key: "provider" };
     const getPublicKeys = jest
