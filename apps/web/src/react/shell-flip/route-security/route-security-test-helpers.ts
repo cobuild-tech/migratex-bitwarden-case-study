@@ -1,5 +1,3 @@
-import * as fs from "fs";
-
 import { MockProxy } from "jest-mock-extended";
 
 import {
@@ -60,8 +58,7 @@ export type RouteIds = {
 };
 
 /** Every guard, matcher, resolver and deactivator id a route tree JSON file uses. */
-export function collectRouteIds(treeFile: string): RouteIds {
-  const tree = JSON.parse(fs.readFileSync(treeFile, "utf8")) as RouteTreeNode[];
+export function collectRouteIds(tree: readonly RouteTreeNode[]): RouteIds {
   const sources = routeTreeToSources(tree, { loadPage: async () => ({ Component: () => null }) });
   const ids: RouteIds = {
     guards: new Set(),

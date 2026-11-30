@@ -1,4 +1,3 @@
-import { formatCurrency, formatDate, getCurrencySymbol } from "@angular/common";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { combineLatest, firstValueFrom, map, of, switchMap } from "rxjs";
 
@@ -45,7 +44,15 @@ import {
   useBitField,
   useBitForm,
 } from "@bitwarden/react-components";
-import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
+import {
+  formatCurrency,
+  formatDate,
+  getCurrencySymbol,
+  useI18n,
+  useNavigate,
+  useObservable,
+  useService,
+} from "@bitwarden/react-core";
 
 import { FreeFamiliesPolicyService } from "../../app/billing/services/free-families-policy.service";
 import { WebHeader } from "../web-header";

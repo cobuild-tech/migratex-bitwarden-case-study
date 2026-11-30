@@ -1,5 +1,6 @@
 import { CollectionId } from "@bitwarden/common/types/guid";
-import { AvatarColor, BitwardenIcon } from "@bitwarden/components";
+import { AvatarColor } from "@bitwarden/components/avatar/avatar-color";
+import { BitwardenIcon } from "@bitwarden/components/shared/icon";
 
 export const VaultNavItemType = Object.freeze({
   Personal: "personal",

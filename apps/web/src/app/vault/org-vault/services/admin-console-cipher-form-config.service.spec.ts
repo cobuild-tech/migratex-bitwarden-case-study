@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
@@ -13,10 +12,16 @@ import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { RoutedVaultFilterService } from "@bitwarden/vault";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { AdminConsoleCipherFormConfigService } from "./admin-console-cipher-form-config.service";
 
 describe("AdminConsoleCipherFormConfigService", () => {
+  let testInjector: TestInjector;
+
+  afterEach(() => {
+    testInjector?.destroy();
+  });
   let adminConsoleConfigService: AdminConsoleCipherFormConfigService;
 
   const cipherId = "333-444-555" as CipherId;
@@ -65,28 +70,26 @@ describe("AdminConsoleCipherFormConfigService", () => {
     getCipher.mockClear();
     getCipher.mockResolvedValue({ id: cipherId, name: "Test Cipher" });
 
-    TestBed.configureTestingModule({
-      providers: [
-        AdminConsoleCipherFormConfigService,
-        { provide: OrganizationService, useValue: { organizations$: () => orgs$ } },
-        {
-          provide: CollectionAdminService,
-          useValue: { collectionAdminViews$: () => of([collection, collection2]) },
-        },
-        {
-          provide: PolicyService,
-          useValue: { policyAppliesToUser$: () => policyAppliesToUser$ },
-        },
-        {
-          provide: RoutedVaultFilterService,
-          useValue: { filter$: new BehaviorSubject({ organizationId: testOrg.id }) },
-        },
-        { provide: ApiService, useValue: { getCipherAdmin } },
-        { provide: CipherService, useValue: { get: getCipher } },
-        { provide: AccountService, useValue: mockAccountServiceWith("UserId" as UserId) },
-      ],
-    });
-    adminConsoleConfigService = TestBed.inject(AdminConsoleCipherFormConfigService);
+    testInjector = new TestInjector([
+      AdminConsoleCipherFormConfigService,
+      { provide: OrganizationService, useValue: { organizations$: () => orgs$ } },
+      {
+        provide: CollectionAdminService,
+        useValue: { collectionAdminViews$: () => of([collection, collection2]) },
+      },
+      {
+        provide: PolicyService,
+        useValue: { policyAppliesToUser$: () => policyAppliesToUser$ },
+      },
+      {
+        provide: RoutedVaultFilterService,
+        useValue: { filter$: new BehaviorSubject({ organizationId: testOrg.id }) },
+      },
+      { provide: ApiService, useValue: { getCipherAdmin } },
+      { provide: CipherService, useValue: { get: getCipher } },
+      { provide: AccountService, useValue: mockAccountServiceWith("UserId" as UserId) },
+    ]);
+    adminConsoleConfigService = testInjector.get(AdminConsoleCipherFormConfigService);
   });
 
   describe("buildConfig", () => {
@@ -115,7 +118,7 @@ describe("AdminConsoleCipherFormConfigService", () => {
     it("sets admin flag based on `canEditAllCiphers`", async () => {
       // Disable edit all ciphers on org
       testOrg.canEditAllCiphers = false;
-      adminConsoleConfigService = TestBed.inject(AdminConsoleCipherFormConfigService);
+      adminConsoleConfigService = testInjector.get(AdminConsoleCipherFormConfigService);
 
       let result = await adminConsoleConfigService.buildConfig("add", cipherId);
 

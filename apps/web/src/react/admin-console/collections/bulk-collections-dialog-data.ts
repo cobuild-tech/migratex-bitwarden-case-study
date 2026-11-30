@@ -10,7 +10,8 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 
-import { GroupApiService, GroupView } from "../../../app/admin-console/organizations/core";
+import { GroupApiService } from "../../../app/admin-console/organizations/core/services/group/group-api.service";
+import { GroupView } from "../../../app/admin-console/organizations/core/views/group.view";
 import {
   AccessItemType,
   AccessItemValue,

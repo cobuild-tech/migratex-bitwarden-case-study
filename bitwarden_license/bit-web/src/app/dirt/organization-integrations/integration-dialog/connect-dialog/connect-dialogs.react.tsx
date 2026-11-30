@@ -23,15 +23,12 @@ import { IntegrationDialogResultStatus } from "../integration-dialog-result-stat
 import type {
   DatadogConnectDialogParams,
   DatadogConnectDialogResult,
-} from "./connect-dialog-datadog.component";
-import type {
-  HecConnectDialogParams,
-  HecConnectDialogResult,
-} from "./connect-dialog-hec.component";
+} from "./connect-dialog-datadog.types";
+import type { HecConnectDialogParams, HecConnectDialogResult } from "./connect-dialog-hec.types";
 import type {
   ConnectViaHecTokenDialogParams,
   ConnectViaHecTokenDialogResult,
-} from "./connect-via-hec-token-dialog.component";
+} from "./connect-via-hec-token-dialog.types";
 
 type Values = { url: string; secret: string; index: string };
 type Result = DatadogConnectDialogResult | HecConnectDialogResult | ConnectViaHecTokenDialogResult;

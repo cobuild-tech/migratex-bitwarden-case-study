@@ -1,9 +1,9 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, mockReset } from "jest-mock-extended";
 
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { InvoicePreview } from "@bitwarden/pricing";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import {
   InvoicePreviewClient,
@@ -57,14 +57,13 @@ describe("InvoicePreviewService", () => {
     mockReset(mockClient);
     mockReset(mockLogService);
 
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: InvoicePreviewClient, useValue: mockClient },
-        { provide: LogService, useValue: mockLogService },
-      ],
-    });
+    const injector = new TestInjector([
+      InvoicePreviewService,
+      { provide: InvoicePreviewClient, useValue: mockClient },
+      { provide: LogService, useValue: mockLogService },
+    ]);
 
-    sut = TestBed.inject(InvoicePreviewService);
+    sut = injector.get(InvoicePreviewService);
   });
 
   describe("previewPremiumPurchaseCart", () => {

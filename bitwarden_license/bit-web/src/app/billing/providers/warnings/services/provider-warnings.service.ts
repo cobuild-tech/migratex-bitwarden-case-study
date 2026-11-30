@@ -18,7 +18,7 @@ import { Provider } from "@bitwarden/common/admin-console/models/domain/provider
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 import { RequirePaymentMethodDialogComponent } from "@bitwarden/web-vault/app/billing/payment/components";
 import { TaxIdWarningType } from "@bitwarden/web-vault/app/billing/warnings/types";
 

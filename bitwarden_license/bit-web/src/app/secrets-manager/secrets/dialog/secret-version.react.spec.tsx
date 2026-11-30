@@ -12,7 +12,7 @@ import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-t
 import { SecretVersionView } from "../../models/view/secret-version.view";
 import { SecretVersionService } from "../secret-version.service";
 import { SecretService } from "../secret.service";
-import { SecretVersionDialogParams } from "./secret-version.component";
+import { SecretVersionDialogParams } from "./secret-version.types";
 import { SecretVersionDialog } from "./secret-version.react";
 
 beforeAll(() => {
@@ -95,7 +95,7 @@ describe("SecretVersionDialog", () => {
 
     expect(await screen.findByText("currentVersion")).toBeTruthy();
     expect(getSecretVersions).toHaveBeenCalledWith("org-1", "secret-1");
-    expect(screen.getAllByDisplayValue("•".repeat(16))).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByDisplayValue("•".repeat(16))).toHaveLength(2));
     fireEvent.click(screen.getAllByRole("button", { name: "copyValue" })[0]);
     expect(copyToClipboard).toHaveBeenCalledWith("current-value");
   });

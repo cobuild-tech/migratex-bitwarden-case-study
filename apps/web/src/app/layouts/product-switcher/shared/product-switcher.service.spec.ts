@@ -1,6 +1,5 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Router, convertToParamMap } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { Observable, firstValueFrom, of } from "rxjs";
@@ -19,8 +18,11 @@ import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { ProductSwitcherService } from "./product-switcher.service";
+
+let testInjector: TestInjector;
 
 describe("ProductSwitcherService", () => {
   let service: ProductSwitcherService;
@@ -40,7 +42,7 @@ describe("ProductSwitcherService", () => {
   // Most of the tests don't need to test this aspect so `advanceTimersByTime`
   // is used to simulate the completion of the sync
   function initiateService() {
-    service = TestBed.inject(ProductSwitcherService);
+    service = testInjector.get(ProductSwitcherService);
     jest.advanceTimersByTime(201);
   }
 
@@ -62,43 +64,56 @@ describe("ProductSwitcherService", () => {
     providerService.providers$.mockReturnValue(of([]) as Observable<Provider[]>);
     platformUtilsService.isSelfHost.mockReturnValue(false);
 
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: Router, useValue: router },
-        { provide: OrganizationService, useValue: organizationService },
-        { provide: ProviderService, useValue: providerService },
-        { provide: AccountService, useValue: accountService },
-        { provide: PlatformUtilsService, useValue: platformUtilsService },
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            paramMap: of(activeRouteParams),
-            url: of([]),
-          },
+    testInjector = new TestInjector([
+      {
+        provide: ProductSwitcherService,
+        deps: [
+          OrganizationService,
+          ProviderService,
+          ActivatedRoute,
+          Router,
+          SyncService,
+          AccountService,
+          PlatformUtilsService,
+          PolicyService,
+          I18nService,
+          BillingAccountProfileStateService,
+        ],
+      },
+      { provide: Router, useValue: router },
+      { provide: OrganizationService, useValue: organizationService },
+      { provide: ProviderService, useValue: providerService },
+      { provide: AccountService, useValue: accountService },
+      { provide: PlatformUtilsService, useValue: platformUtilsService },
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          paramMap: of(activeRouteParams),
+          url: of([]),
         },
-        {
-          provide: I18nService,
-          useValue: {
-            t: (id: string, p1?: string | number, p2?: string | number, p3?: string | number) => id,
-          },
+      },
+      {
+        provide: I18nService,
+        useValue: {
+          t: (id: string, p1?: string | number, p2?: string | number, p3?: string | number) => id,
         },
-        {
-          provide: SyncService,
-          useValue: { getLastSync },
+      },
+      {
+        provide: SyncService,
+        useValue: { getLastSync },
+      },
+      {
+        provide: PolicyService,
+        useValue: {
+          policyAppliesToUser$: () => of(singleOrgPolicyEnabled),
         },
-        {
-          provide: PolicyService,
-          useValue: {
-            policyAppliesToUser$: () => of(singleOrgPolicyEnabled),
-          },
-        },
-        { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
-        {
-          provide: ConfigService,
-          useValue: { getFeatureFlag$: () => of(vfo1Enabled) },
-        },
-      ],
-    });
+      },
+      { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
+      {
+        provide: ConfigService,
+        useValue: { getFeatureFlag$: () => of(vfo1Enabled) },
+      },
+    ]);
   });
 
   afterEach(() => {

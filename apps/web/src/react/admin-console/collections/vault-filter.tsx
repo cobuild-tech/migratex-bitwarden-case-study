@@ -9,10 +9,11 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { cx, Search, SearchHandle } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
-import { VaultFilterServiceAbstraction, VaultFilterType } from "@bitwarden/vault";
+import { VaultFilterType } from "@bitwarden/vault/models/vault-filter-section.type";
+import { VaultFilterService as VaultFilterServiceAbstraction } from "@bitwarden/vault/abstractions/vault-filter.service";
 
 import { ACRoutedVaultFilterModel } from "../../../app/admin-console/organizations/collections/models/ac-routed-vault-filter.model";
-import { useVfo1Enabled } from "../access-selector";
+import { useVfo1Enabled } from "../access-selector/access-selector";
 
 import {
   ALL_COLLECTIONS_ID,

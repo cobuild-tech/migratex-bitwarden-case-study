@@ -1,36 +1,36 @@
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
+import { AccessIntelligenceApiService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/access-intelligence-api.service";
 import {
-  AccessIntelligenceApiService,
   AccessIntelligenceDataService,
-  AccessReportEncryptionService,
-  CipherHealthService,
-  DefaultAccessIntelligenceApiService,
   DefaultAccessIntelligenceDataService,
-  DefaultCipherHealthService,
-  DefaultDrawerStateService,
-  DefaultMemberCipherMappingService,
   DefaultReportGenerationService,
   DefaultReportPersistenceService,
   DrawerStateService,
-  FileReportPersistenceService,
   LegacyRiskInsightsEncryptionService,
-  MemberCipherMappingService,
-  ReportGenerationService,
   ReportPersistenceFeatureFlagService,
-  ReportPersistenceService,
 } from "@bitwarden/bit-common/dirt/access-intelligence/services";
+import { AccessReportEncryptionService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/access-report-encryption.service";
+import { CipherHealthService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/cipher-health.service";
+import { DefaultAccessIntelligenceApiService } from "@bitwarden/bit-common/dirt/access-intelligence/services/implementations/api/default-access-intelligence-api.service";
+import { DefaultCipherHealthService } from "@bitwarden/bit-common/dirt/access-intelligence/services/implementations/domain/default-cipher-health.service";
+import { DefaultDrawerStateService } from "@bitwarden/bit-common/dirt/access-intelligence/services/implementations/view/default-drawer-state.service";
+import { DefaultMemberCipherMappingService } from "@bitwarden/bit-common/dirt/access-intelligence/services/implementations/domain/default-member-cipher-mapping.service";
+import { FileReportPersistenceService } from "@bitwarden/bit-common/dirt/access-intelligence/services/implementations/persistence/file-report-persistence.service";
+import { MemberCipherMappingService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/member-cipher-mapping.service";
+import { ReportGenerationService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/report-generation.service";
+import { ReportPersistenceService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/report-persistence.service";
 import { CriticalAppsService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import {
   AllActivitiesService,
   CriticalAppsApiService,
   MemberCipherDetailsApiService,
   PasswordHealthService,
-  RiskInsightsApiService,
-  RiskInsightsDataService,
   RiskInsightsReportService,
   SecurityTasksApiService,
 } from "@bitwarden/bit-common/dirt/reports/risk-insights/services";
+import { RiskInsightsApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/api/risk-insights-api.service";
+import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/risk-insights-data.service";
 import { RiskInsightsOrchestratorService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/domain/risk-insights-orchestrator.service";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";

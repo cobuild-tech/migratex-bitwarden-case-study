@@ -7,7 +7,7 @@ import {
   useIntegrationState,
 } from "../../../dirt/organization-integrations/integrations.react";
 
-import type { SmIntegrationsTabData } from "./sm-integrations-tab.component";
+import type { SmIntegrationsTabData } from "./sm-integrations-tab.types";
 
 /** React counterpart of the route-data-driven `SmIntegrationsTabComponent`. */
 export function SmIntegrationsTabPage({

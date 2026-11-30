@@ -23,17 +23,18 @@ import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { Link, Search, SearchHandle } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
+import { VaultFilterService as VaultFilterService } from "@bitwarden/vault/abstractions/vault-filter.service";
+import { VaultFilter as VaultFilterModel } from "@bitwarden/vault/models/vault-filter.model";
+import { VaultFilterType } from "@bitwarden/vault/models/vault-filter-section.type";
 import {
   CipherStatus,
   CipherTypeFilter,
   CollectionFilter,
   FolderFilter,
   OrganizationFilter,
-  VaultFilter as VaultFilterModel,
-  VaultFilterServiceAbstraction as VaultFilterService,
-  VaultFilterType,
-} from "@bitwarden/vault";
-import { PremiumBadge, useVfo1Enabled } from "@bitwarden/vault-react";
+} from "@bitwarden/vault/models/vault-filter.type";
+import { PremiumBadge } from "@bitwarden/vault/react/vault-icon";
+import { useVfo1Enabled } from "@bitwarden/vault/react/cipher-view-sections";
 
 import { OrganizationOptions } from "./organization-options";
 import {

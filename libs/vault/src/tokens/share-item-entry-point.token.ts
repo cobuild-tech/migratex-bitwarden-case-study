@@ -1,6 +1,6 @@
 import { Type } from "@angular/core";
 
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
 /**
  * A component that offers to share the vault item bound to its `cipher` input, and renders nothing

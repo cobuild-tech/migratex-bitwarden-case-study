@@ -4,11 +4,11 @@ import { NoResults } from "@bitwarden/assets/svg";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { DialogService } from "@bitwarden/components";
 import {
   Badge,
   Button,
   Checkbox,
+  DialogService,
   Icon,
   IconButton,
   Link,
@@ -26,7 +26,7 @@ import {
   VirtualTable,
 } from "@bitwarden/react-components";
 import { useI18n, useObservable, useService } from "@bitwarden/react-core";
-import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
+import { openEntityEventsDialog } from "@bitwarden/web-vault/react/reports/entity-events-dialog";
 
 import { formatMediumDate } from "./medium-date";
 import { SecretListView } from "../models/view/secret-list.view";

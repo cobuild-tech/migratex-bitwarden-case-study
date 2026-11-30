@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
-import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/risk-insights-data.service";
 import { getUniqueMembers } from "@bitwarden/bit-common/dirt/reports/risk-insights/helpers";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -20,7 +20,7 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useObservable, useService } from "@bitwarden/react-core";
 
-import { CipherIcon } from "../../shared/app-table-row-scrollable.component";
+import { CipherIcon } from "../../shared/app-table-row-scrollable.types";
 import { AccessIntelligenceSecurityTasksService } from "../../shared/security-tasks.service";
 
 import { AssignTasksView } from "./assign-tasks-view.react";
@@ -28,7 +28,7 @@ import {
   DialogView,
   NewApplicationsDialogData,
   NewApplicationsDialogResultType,
-} from "./new-applications-dialog.component";
+} from "./new-applications-dialog.types";
 import { ReviewApplication, ReviewApplicationsView } from "./review-applications-view.react";
 
 /** React port of `NewApplicationsDialogComponent` (v1). */

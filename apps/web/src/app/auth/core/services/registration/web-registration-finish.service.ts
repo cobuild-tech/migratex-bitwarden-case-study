@@ -1,10 +1,8 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import {
-  DefaultRegistrationFinishService,
-  PasswordInputResult,
-  RegistrationFinishService,
-} from "@bitwarden/auth/angular";
+import { PasswordInputResult } from "@bitwarden/auth/angular/input-password/password-input-result";
+import { DefaultRegistrationFinishService } from "@bitwarden/auth/angular/registration/registration-finish/default-registration-finish.service";
+import { RegistrationFinishService } from "@bitwarden/auth/angular/registration/registration-finish/registration-finish.service";
 import { AccountApiService } from "@bitwarden/common/auth/abstractions/account-api.service";
 import { OpenOrgInviteRequest } from "@bitwarden/common/auth/models/request/registration/open-org-invite.request";
 import { RegisterFinishRequest } from "@bitwarden/common/auth/models/request/registration/register-finish.request";

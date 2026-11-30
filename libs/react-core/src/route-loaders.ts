@@ -54,7 +54,7 @@ export function createGuardedRouteLoader(
   runtime: WebRouteRuntime,
   finalLoader?: (args: LoaderFunctionArgs) => unknown | Promise<unknown>,
 ) {
-  return async (args: LoaderFunctionArgs) => {
+  const run = async (args: LoaderFunctionArgs) => {
     const context: WebGuardContext = { ...args, routeId, data };
 
     for (const guardName of guardNames) {
@@ -90,6 +90,24 @@ export function createGuardedRouteLoader(
     }
 
     return resolved;
+  };
+
+  return withHandledRejection(run);
+}
+
+/**
+ * While Angular islands remain (until u32), zone.js patches the global Promise and reports a
+ * rejection as unhandled before React Router's own `await` reaches it. A guard rejection is an
+ * expected outcome that the route error boundary handles, so mark the loader's promise as handled.
+ * React Router still receives the original promise and sees the rejection.
+ */
+export function withHandledRejection<A extends unknown[], R>(
+  loader: (...args: A) => Promise<R>,
+): (...args: A) => Promise<R> {
+  return (...args: A) => {
+    const result = loader(...args);
+    result.catch((): void => undefined);
+    return result;
   };
 }
 

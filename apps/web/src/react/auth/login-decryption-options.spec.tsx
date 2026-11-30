@@ -30,7 +30,8 @@ import { ValidationService } from "@bitwarden/common/platform/abstractions/valid
 import { makeSymmetricCryptoKey } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
-import { AnonLayoutWrapperDataService, DialogService, ToastService } from "@bitwarden/components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { DialogService, ToastService } from "@bitwarden/react-components";
 import { KeyService } from "@bitwarden/key-management";
 import { LegacyCompatKeyService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";

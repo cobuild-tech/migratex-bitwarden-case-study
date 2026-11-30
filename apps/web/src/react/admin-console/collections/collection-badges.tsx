@@ -8,7 +8,7 @@ import { Badge, BadgeList } from "@bitwarden/react-components";
 import { useService } from "@bitwarden/react-core";
 import { CollectionId } from "@bitwarden/sdk-internal";
 
-import { GroupView } from "../../../app/admin-console/organizations/core";
+import { GroupView } from "../../../app/admin-console/organizations/core/views/group.view";
 
 /** The `collectionNameFromId` pipe (`GetCollectionNameFromIdPipe`). */
 export function collectionNameFromId(

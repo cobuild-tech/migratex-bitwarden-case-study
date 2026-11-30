@@ -1,10 +1,10 @@
-import { TestBed } from "@angular/core/testing";
 import { BehaviorSubject, of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogRef, DialogService } from "@bitwarden/components";
 import { StateProvider } from "@bitwarden/state";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { VaultWelcomeDialogComponent } from "../components/vault-welcome-dialog/vault-welcome-dialog.component";
 
@@ -34,16 +34,14 @@ describe("WelcomeDialogService", () => {
 
     activeAccount$ = new BehaviorSubject<Account | null>(createAccount());
 
-    TestBed.configureTestingModule({
-      providers: [
-        WelcomeDialogService,
-        { provide: AccountService, useValue: { activeAccount$ } },
-        { provide: DialogService, useValue: {} },
-        { provide: StateProvider, useValue: { getUserState$ } },
-      ],
-    });
+    const injector = new TestInjector([
+      WelcomeDialogService,
+      { provide: AccountService, useValue: { activeAccount$ } },
+      { provide: DialogService, useValue: {} },
+      { provide: StateProvider, useValue: { getUserState$ } },
+    ]);
 
-    service = TestBed.inject(WelcomeDialogService);
+    service = injector.get(WelcomeDialogService);
   });
 
   describe("conditionallyShowWelcomeDialog", () => {

@@ -1,11 +1,15 @@
-import { fakeAsync, TestBed, tick } from "@angular/core/testing";
-
 import { ExtensionPageUrls } from "@bitwarden/common/vault/enums";
 import { VaultMessages } from "@bitwarden/common/vault/enums/vault-messages.enum";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { WebBrowserInteractionService } from "./web-browser-interaction.service";
 
 describe("WebBrowserInteractionService", () => {
+  let testInjector: TestInjector;
+
+  afterEach(() => {
+    testInjector?.destroy();
+  });
   let service: WebBrowserInteractionService;
   const postMessage = jest.fn();
   window.postMessage = postMessage;
@@ -15,13 +19,16 @@ describe("WebBrowserInteractionService", () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [WebBrowserInteractionService],
-    });
+    jest.useFakeTimers();
+    testInjector = new TestInjector([WebBrowserInteractionService]);
 
     postMessage.mockClear();
 
-    service = TestBed.inject(WebBrowserInteractionService);
+    service = testInjector.get(WebBrowserInteractionService);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   describe("extensionInstalled$", () => {
@@ -33,13 +40,13 @@ describe("WebBrowserInteractionService", () => {
       });
     });
 
-    it("returns false after the timeout", fakeAsync(() => {
+    it("returns false after the timeout", async () => {
       service.extensionInstalled$.subscribe((installed) => {
         expect(installed).toBe(false);
       });
 
-      tick(150);
-    }));
+      await jest.advanceTimersByTimeAsync(150);
+    });
 
     it("returns true when the extension is installed", (done) => {
       service.extensionInstalled$.subscribe((installed) => {
@@ -50,7 +57,7 @@ describe("WebBrowserInteractionService", () => {
       dispatchEvent(VaultMessages.HasBwInstalled);
     });
 
-    it("continues to listen for extension state changes after the first response", fakeAsync(() => {
+    it("continues to listen for extension state changes after the first response", async () => {
       const results: boolean[] = [];
 
       service.extensionInstalled$.subscribe((installed) => {
@@ -58,29 +65,29 @@ describe("WebBrowserInteractionService", () => {
       });
 
       // initial timeout, should emit false
-      tick(26);
+      await jest.advanceTimersByTimeAsync(26);
       expect(results[0]).toBe(false);
 
-      tick(2500);
+      await jest.advanceTimersByTimeAsync(2500);
       // then emit `HasBwInstalled`
       dispatchEvent(VaultMessages.HasBwInstalled);
-      tick(26);
+      await jest.advanceTimersByTimeAsync(26);
       expect(results[1]).toBe(true);
-    }));
+    });
   });
 
   describe("openExtension", () => {
-    it("posts a message to open the extension", fakeAsync(() => {
+    it("posts a message to open the extension", async () => {
       service.openExtension().catch(() => {});
 
       expect(postMessage).toHaveBeenCalledWith({
         command: VaultMessages.OpenBrowserExtensionToUrl,
       });
 
-      tick(1500);
-    }));
+      await jest.advanceTimersByTimeAsync(1500);
+    });
 
-    it("posts a message with the passed page", fakeAsync(() => {
+    it("posts a message with the passed page", async () => {
       service.openExtension(ExtensionPageUrls.Index).catch(() => {});
 
       expect(postMessage).toHaveBeenCalledWith({
@@ -88,8 +95,8 @@ describe("WebBrowserInteractionService", () => {
         url: ExtensionPageUrls.Index,
       });
 
-      tick(1500);
-    }));
+      await jest.advanceTimersByTimeAsync(1500);
+    });
 
     it("resolves when the extension opens", async () => {
       const openExtensionPromise = service.openExtension().catch(() => {
@@ -101,12 +108,12 @@ describe("WebBrowserInteractionService", () => {
       await openExtensionPromise;
     });
 
-    it("rejects if the extension does not open within the timeout", fakeAsync(() => {
+    it("rejects if the extension does not open within the timeout", async () => {
       service.openExtension().catch((error) => {
         expect(error).toBe("Failed to open the extension");
       });
 
-      tick(1500);
-    }));
+      await jest.advanceTimersByTimeAsync(1500);
+    });
   });
 });

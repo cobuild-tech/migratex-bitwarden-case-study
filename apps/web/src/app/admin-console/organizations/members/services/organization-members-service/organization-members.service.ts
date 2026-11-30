@@ -13,7 +13,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { KeyService } from "@bitwarden/key-management";
 
-import { GroupApiService } from "../../../core";
+import { GroupApiService } from "../../../core/services/group/group-api.service";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 
 @Injectable({ providedIn: "root" })

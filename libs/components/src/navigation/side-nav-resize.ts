@@ -1,4 +1,4 @@
-import { SIDERAIL_WIDTH_REM } from "../shared";
+import { SIDERAIL_WIDTH_REM } from "../shared/siderail-width";
 
 import { SIDE_NAV_WIDTH_BOUNDS } from "./side-nav-width.service";
 

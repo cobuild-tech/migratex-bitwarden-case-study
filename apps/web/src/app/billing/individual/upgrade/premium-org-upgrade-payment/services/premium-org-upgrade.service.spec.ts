@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -13,6 +12,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { AccountBillingClient } from "../../../../clients/account-billing.client";
 import { PreviewInvoiceClient } from "../../../../clients/preview-invoice.client";
@@ -105,23 +105,36 @@ describe("PremiumOrgUpgradeService", () => {
       }),
     } as any;
 
-    TestBed.configureTestingModule({
-      providers: [
-        PremiumOrgUpgradeService,
-        { provide: AccountBillingClient, useValue: accountBillingClient },
-        { provide: PreviewInvoiceClient, useValue: previewInvoiceClient },
-        { provide: SubscriberBillingClient, useValue: subscriberBillingClient },
-        { provide: SyncService, useValue: syncService },
-        { provide: AccountService, useValue: { activeAccount$: of(mockAccount) } },
-        { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
-        { provide: EncryptService, useValue: encryptService },
-        { provide: I18nService, useValue: i18nService },
-        { provide: ConfigService, useValue: configService },
-        { provide: InvoicePreviewService, useValue: invoicePreviewService },
-      ],
-    });
+    const injector = new TestInjector([
+      {
+        provide: PremiumOrgUpgradeService,
+        useFactory: (...args: ConstructorParameters<typeof PremiumOrgUpgradeService>) =>
+          new PremiumOrgUpgradeService(...args),
+        deps: [
+          AccountBillingClient,
+          PreviewInvoiceClient,
+          SubscriberBillingClient,
+          LegacyCompatKeyService,
+          I18nService,
+          EncryptService,
+          SyncService,
+          ConfigService,
+          InvoicePreviewService,
+        ],
+      },
+      { provide: AccountBillingClient, useValue: accountBillingClient },
+      { provide: PreviewInvoiceClient, useValue: previewInvoiceClient },
+      { provide: SubscriberBillingClient, useValue: subscriberBillingClient },
+      { provide: SyncService, useValue: syncService },
+      { provide: AccountService, useValue: { activeAccount$: of(mockAccount) } },
+      { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
+      { provide: EncryptService, useValue: encryptService },
+      { provide: I18nService, useValue: i18nService },
+      { provide: ConfigService, useValue: configService },
+      { provide: InvoicePreviewService, useValue: invoicePreviewService },
+    ]);
 
-    service = TestBed.inject(PremiumOrgUpgradeService);
+    service = injector.get(PremiumOrgUpgradeService);
   });
 
   describe("upgradeToOrganization", () => {

@@ -20,7 +20,7 @@ import {
 } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { SessionTimeoutSettingsComponentService } from "@bitwarden/key-management-ui";
+import { SessionTimeoutSettingsComponentService } from "@bitwarden/key-management-ui/session-timeout/services/session-timeout-settings-component.service";
 import { LogService } from "@bitwarden/logging";
 import {
   ControlState,

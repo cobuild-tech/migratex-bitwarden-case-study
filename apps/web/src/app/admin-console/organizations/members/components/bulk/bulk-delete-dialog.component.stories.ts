@@ -10,7 +10,7 @@ import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { DeleteManagedMemberWarningService } from "../../services/delete-managed-member/delete-managed-member-warning.service";
 
 import { BulkDeleteDialogComponent } from "./bulk-delete-dialog.component";
-import { BulkUserDetails } from "./bulk-status.component";
+import { BulkUserDetails } from "./bulk-status.types";
 
 const mockUsers: BulkUserDetails[] = [
   {

@@ -14,7 +14,8 @@ import { NavEntry } from "./layout-models";
 import { NavTree } from "./nav-tree";
 
 const coachmark = { open: false };
-jest.mock("@bitwarden/vault-react", () => ({
+jest.mock("@bitwarden/vault/react/vault-coachmark", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/vault-coachmark"),
   useCoachmarkAnchor: () => ({
     open: coachmark.open,
     popover: <div data-testid="coachmark-popover" />,

@@ -6,7 +6,7 @@ import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ExtensionPageUrls } from "@bitwarden/common/vault/enums";
 import { VaultMessages } from "@bitwarden/common/vault/enums/vault-messages.enum";
 import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
-import { AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/components/anon-layout/anon-layout-wrapper-data.service";
 
 import { WebBrowserInteractionService } from "./web-browser-interaction.service";
 

@@ -1,6 +1,6 @@
 import { ChangeEvent } from "react";
 
-import { Maybe } from "@bitwarden/pricing";
+import { Maybe } from "@bitwarden/pricing/types/maybe";
 import {
   BitForm,
   Button,
@@ -16,10 +16,10 @@ import {
   Validators,
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
-import { MAX_STORAGE_GB } from "@bitwarden/subscription";
+import { MAX_STORAGE_GB } from "@bitwarden/subscription/types/storage";
 
 import { AccountBillingClient } from "../../app/billing/clients/account-billing.client";
-import { AdjustAccountSubscriptionStorageDialogParams } from "../../app/billing/individual/subscription/adjust-account-subscription-storage-dialog.component";
+import { AdjustAccountSubscriptionStorageDialogParams } from "../../app/billing/individual/subscription/adjust-account-subscription-storage-dialog.types";
 
 import { formatDollars } from "./billing-format";
 import { useLocale } from "./subscription-cards";

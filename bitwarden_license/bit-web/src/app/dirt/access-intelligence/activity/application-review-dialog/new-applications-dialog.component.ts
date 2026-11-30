@@ -34,7 +34,7 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { CipherIcon } from "../../shared/app-table-row-scrollable.component";
+import { CipherIcon } from "../../shared/app-table-row-scrollable.types";
 import { AccessIntelligenceSecurityTasksService } from "../../shared/security-tasks.service";
 
 import { AssignTasksViewComponent } from "./assign-tasks-view.component";

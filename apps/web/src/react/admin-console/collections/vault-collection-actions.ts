@@ -18,7 +18,7 @@ import { DialogService, ToastService } from "@bitwarden/react-components";
 import { useService } from "@bitwarden/react-core";
 
 import { CollectionPermission } from "../../../app/admin-console/organizations/shared/components/access-selector/access-selector.models";
-import { useVfo1Enabled } from "../access-selector";
+import { useVfo1Enabled } from "../access-selector/access-selector";
 
 import {
   CollectionDialogAction,

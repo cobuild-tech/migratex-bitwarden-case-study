@@ -29,7 +29,7 @@ import {
   MemberDialogResult,
   MemberDialogTab,
 } from "@bitwarden/web-vault/react/admin-console/members/edit-member-dialog";
-import { useVfo1Enabled } from "@bitwarden/web-vault/react/admin-console/access-selector";
+import { useVfo1Enabled } from "@bitwarden/web-vault/react/admin-console/access-selector/access-selector";
 import { exportToCSV } from "@bitwarden/web-vault/app/dirt/reports/report-utils";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 

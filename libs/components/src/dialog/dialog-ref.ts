@@ -1,5 +1,4 @@
 import {
-  DialogConfig as CdkDialogConfig,
   DialogRef as CdkDialogRefBase,
   DialogCloseOptions,
 } from "@angular/cdk/dialog";
@@ -9,48 +8,11 @@ import { Observable, Subject } from "rxjs";
 
 import { LogService } from "@bitwarden/logging";
 
-export type DialogCloseRef = {
-  /** A boolean indicating whether the close succeeded */
-  closed: boolean;
-};
+import type { DialogCloseRef, DialogConfig } from "./dialog.contract";
+import { DialogRef } from "./dialog.contract";
 
-export abstract class DialogRef<R = unknown, C = unknown> implements Pick<
-  CdkDialogRefBase<R, C>,
-  "close" | "closed" | "disableClose" | "componentInstance"
-> {
-  abstract readonly isDrawer?: boolean;
-
-  // --- From CdkDialogRefBase ---
-  abstract close(result?: R, options?: DialogCloseOptions): Promise<DialogCloseRef>;
-  abstract readonly closed: Observable<R | undefined>;
-  abstract disableClose: boolean | undefined;
-  /**
-   * @deprecated
-   * Does not work with drawer dialogs.
-   **/
-  abstract componentInstance: C | null;
-
-  /**
-   * An optional predicate called before closing. Return `true` to allow the close, `false` to
-   * prevent it (e.g. to ask the user to confirm discarding unsaved changes). Settable at
-   * runtime so a dialog component can gate its own close based on its own state.
-   */
-  closePredicate?: (result?: R) => Promise<boolean>;
-}
-
-export type DialogConfig<D = unknown, R = unknown> = Pick<
-  CdkDialogConfig<D, R>,
-  | "data"
-  | "disableClose"
-  | "ariaModal"
-  | "positionStrategy"
-  | "height"
-  | "width"
-  | "restoreFocus"
-  | "closeOnNavigation"
-> & {
-  closePredicate?: (result?: R) => Promise<boolean>;
-};
+export type { DialogCloseRef, DialogConfig };
+export { DialogRef };
 
 /**
  * A reference to an open drawer. Returned by `DialogService.openDrawer()`.

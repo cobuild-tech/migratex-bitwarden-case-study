@@ -10,7 +10,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
-import { SubscriptionPreview } from "@bitwarden/subscription";
+import { SubscriptionPreview } from "@bitwarden/subscription/types/subscription-preview";
 
 import { SubscriptionPreviewService } from "../services/subscription-preview.service";
 

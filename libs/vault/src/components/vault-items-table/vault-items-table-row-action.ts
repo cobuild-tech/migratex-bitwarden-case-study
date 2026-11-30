@@ -1,5 +1,5 @@
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { BitwardenIcon } from "@bitwarden/components";
+import { BitwardenIcon } from "@bitwarden/components/shared/icon";
 
 /**
  * A client-supplied action for a row's overflow menu.

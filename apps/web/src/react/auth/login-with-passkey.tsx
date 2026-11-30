@@ -12,7 +12,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/react-core";
 import { KeyService } from "@bitwarden/key-management";
 import { Button, Link, Typography } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useQueryParams, useService } from "@bitwarden/react-core";

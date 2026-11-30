@@ -3,7 +3,6 @@ import { createElement } from "react";
 import { of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
-import { UserVerificationDialogComponent } from "@bitwarden/auth/angular";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
@@ -15,18 +14,20 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { CredentialGeneratorService } from "@bitwarden/generator-core";
-import { ToastService } from "@bitwarden/react-components";
+import { DialogService, ToastService } from "@bitwarden/react-components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 import { VaultExportServiceAbstraction } from "@bitwarden/vault-export-core";
 
 import { ExportPage, OrganizationExportPage } from "./export-page";
 
 // The header's product switcher and account menu are hosted Angular components.
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
-jest.mock("@bitwarden/auth/angular", () => ({
-  UserVerificationDialogComponent: { open: jest.fn() },
+jest.mock("../web-header", () => ({
+  WebHeader: ({ title }: { title: string }) => createElement("h1", {}, title),
+}));
+const verifyOpen = jest.fn();
+jest.mock("../auth/user-verification-dialog", () => ({
+  openUserVerificationDialog: (...args: unknown[]) => verifyOpen(...args),
 }));
 
 const account = { id: "00000000-0000-0000-0000-000000000001" };
@@ -89,7 +90,7 @@ function setup({
     [EventCollectionService, events],
     [CredentialGeneratorService, { generate$: () => of({ credential: "generated-pw" }) }],
     [FileDownloadService, downloads],
-    [AngularDialogService, {}],
+    [DialogService, {}],
     [ToastService, toast],
     [LogService, { error: jest.fn() }],
     [PlatformUtilsService, platform],
@@ -153,7 +154,7 @@ async function chooseEncryptedFormat() {
 }
 
 describe("React vault export page", () => {
-  beforeEach(() => jest.mocked(UserVerificationDialogComponent.open).mockReset());
+  beforeEach(() => verifyOpen.mockReset());
 
   it("shows the policy callout and disables export when personal export is disabled", () => {
     setup({ disablePersonal: true });
@@ -230,7 +231,7 @@ describe("React vault export page", () => {
         expect.objectContaining({ message: "filePasswordConfirmationMismatch" }),
       ),
     );
-    expect(UserVerificationDialogComponent.open).not.toHaveBeenCalled();
+    expect(verifyOpen).not.toHaveBeenCalled();
   });
 
   it("shows required errors on empty file passwords and stops before verification", async () => {
@@ -240,7 +241,7 @@ describe("React vault export page", () => {
     fireEvent.submit(document.getElementById("react-export-form")!);
 
     await waitFor(() => expect(screen.getAllByText("inputRequired")).toHaveLength(2));
-    expect(UserVerificationDialogComponent.open).not.toHaveBeenCalled();
+    expect(verifyOpen).not.toHaveBeenCalled();
   });
 
   it("resets the file passwords when the encryption type changes, as adjustValidators does", async () => {
@@ -256,20 +257,16 @@ describe("React vault export page", () => {
   });
 
   it("does nothing when verification is cancelled", async () => {
-    jest
-      .mocked(UserVerificationDialogComponent.open)
-      .mockResolvedValue({ userAction: "cancel", verificationSuccess: false } as never);
+    verifyOpen.mockResolvedValue({ userAction: "cancel", verificationSuccess: false } as never);
     const { exportService } = setup();
     fireEvent.submit(document.getElementById("react-export-form")!);
 
-    await waitFor(() => expect(UserVerificationDialogComponent.open).toHaveBeenCalled());
+    await waitFor(() => expect(verifyOpen).toHaveBeenCalled());
     expect(exportService.getExport).not.toHaveBeenCalled();
   });
 
   it("downloads a personal export and records the user audit event", async () => {
-    jest
-      .mocked(UserVerificationDialogComponent.open)
-      .mockResolvedValue({ userAction: "confirm", verificationSuccess: true } as never);
+    verifyOpen.mockResolvedValue({ userAction: "confirm", verificationSuccess: true } as never);
     const { exportService, downloads, events } = setup();
     fireEvent.submit(document.getElementById("react-export-form")!);
 
@@ -288,9 +285,7 @@ describe("React vault export page", () => {
   });
 
   it("exports the fixed organization with the organization audit event", async () => {
-    jest
-      .mocked(UserVerificationDialogComponent.open)
-      .mockResolvedValue({ userAction: "confirm", verificationSuccess: true } as never);
+    verifyOpen.mockResolvedValue({ userAction: "confirm", verificationSuccess: true } as never);
     const { exportService, events } = setup({ params: { organizationId: orgId } });
     fireEvent.submit(document.getElementById("react-export-form")!);
 

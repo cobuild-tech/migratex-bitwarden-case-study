@@ -2,8 +2,6 @@ import { ChangeEvent, FormEvent, useMemo, useState } from "react";
 import { combineLatest, map, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
-import { UserVerificationDialogComponent } from "@bitwarden/auth/angular";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
@@ -22,6 +20,7 @@ import {
   Button,
   Callout,
   Container,
+  DialogService,
   FormControlGroup,
   FormField,
   IconButton,
@@ -45,6 +44,7 @@ import {
 
 import { generateOnce } from "./generate-once";
 import { PasswordStrength } from "./password-strength";
+import { openUserVerificationDialog } from "../auth/user-verification-dialog";
 import { WebHeader } from "../web-header";
 
 const EncryptedExportType = { AccountEncrypted: 0, FileEncrypted: 1 } as const;
@@ -79,7 +79,7 @@ function VaultExportPage({ fixedOrganizationId }: { fixedOrganizationId?: Organi
   const events = useService(EventCollectionService);
   const generator = useService(CredentialGeneratorService);
   const downloads = useService(FileDownloadService);
-  const dialogs = useService(AngularDialogService);
+  const dialogs = useService(DialogService);
   const toast = useService(ToastService);
   const log = useService(LogService);
   const showBreadcrumbs$ = useMemo(
@@ -178,7 +178,7 @@ function VaultExportPage({ fixedOrganizationId }: { fixedOrganizationId?: Organi
     }
     setTouchAll((count) => count + 1);
     if (fileEncrypted && (!password || !confirmPassword)) return;
-    const verification = await UserVerificationDialogComponent.open(dialogs, {
+    const verification = await openUserVerificationDialog(dialogs, {
       title: "confirmVaultExport",
       bodyText: fileEncrypted
         ? "fileEncryptedExportWarningDesc"

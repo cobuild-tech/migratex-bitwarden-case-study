@@ -11,7 +11,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
 import { KeyService } from "@bitwarden/key-management";
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";

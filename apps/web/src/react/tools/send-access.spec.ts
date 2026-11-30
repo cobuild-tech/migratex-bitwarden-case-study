@@ -33,7 +33,7 @@ function textSend(overrides: Record<string, unknown> = {}) {
     type: SendType.Text,
     name: "My Send",
     creatorIdentifier: "owner@example.com",
-    expirationDate: null,
+    expirationDate: null as Date | null,
     text: { text: "secret text", hidden: false, maskedText: "••••••••" },
     ...overrides,
   };
@@ -44,7 +44,7 @@ function fileSend() {
     type: SendType.File,
     name: "File Send",
     creatorIdentifier: "owner@example.com",
-    expirationDate: null,
+    expirationDate: null as Date | null,
     file: { fileName: "report.pdf", sizeName: "1 KB" },
   };
 }

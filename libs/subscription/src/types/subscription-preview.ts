@@ -1,4 +1,4 @@
-import { Cart } from "@bitwarden/pricing";
+import { Cart } from "@bitwarden/pricing/types/cart";
 
 import { Storage } from "./storage";
 

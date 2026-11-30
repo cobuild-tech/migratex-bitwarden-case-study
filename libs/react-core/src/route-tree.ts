@@ -4,9 +4,9 @@ import type { RouteData, RoutePageModule, WebRouteSource } from "./route-table";
 export type GuardDescription = { family: string; args?: unknown[]; source?: string };
 
 /**
- * One node of `web-route-tree.{oss,bit}.json`, the dump of the live Angular router config. The
- * Angular modules stay the single source of truth; the React build reads this instead of
- * importing `@angular/router`.
+ * One node of the web route inventory (`web-routes.oss.ts` in apps/web, `web-routes.bit.ts` in
+ * bit-web). The inventory is the single source of truth for web routes; it began as a dump of the
+ * former Angular router config, so layout and page ids keep their Angular-era names.
  */
 export type RouteTreeNode = {
   path?: string;

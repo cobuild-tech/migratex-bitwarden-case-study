@@ -9,7 +9,7 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { SideNavService } from "@bitwarden/components";
+import { SideNavService } from "@bitwarden/components/navigation/side-nav.service";
 
 import { Vfo1TerminologyService } from "../../services/vfo1-terminology.service";
 

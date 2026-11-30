@@ -1,4 +1,4 @@
-import { inject, Injectable } from "@angular/core";
+import { Injectable } from "@angular/core";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 
@@ -6,7 +6,7 @@ import { RotateUserAccountKeysRequest } from "./request/rotate-user-account-keys
 
 @Injectable()
 export class UserKeyRotationApiService {
-  readonly apiService = inject(ApiService);
+  constructor(private readonly apiService: ApiService) {}
 
   postUserKeyUpdate(request: RotateUserAccountKeysRequest): Promise<any> {
     return this.apiService.send(

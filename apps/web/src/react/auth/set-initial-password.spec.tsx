@@ -22,7 +22,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, DialogService, ToastService } from "@bitwarden/components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { DialogService, ToastService } from "@bitwarden/react-components";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 
@@ -36,9 +37,10 @@ type HostProps = {
   };
 };
 let hostProps: HostProps | null = null;
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: (props: HostProps): null => {
-    hostProps = props;
+jest.mock("./input-password", () => ({
+  InputPassword: (props: HostProps["inputs"] & HostProps["outputs"]): null => {
+    const { onPasswordFormSubmit, onSecondaryButtonClick, ...inputs } = props;
+    hostProps = { inputs, outputs: { onPasswordFormSubmit, onSecondaryButtonClick } };
     return null;
   },
 }));

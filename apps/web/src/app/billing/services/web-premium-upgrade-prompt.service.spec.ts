@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { lastValueFrom, of } from "rxjs";
 
@@ -13,6 +12,7 @@ import {
   UnifiedUpgradeDialogComponent,
   UnifiedUpgradeDialogStatus,
 } from "@bitwarden/web-vault/app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { WebVaultPremiumUpgradePromptService } from "./web-premium-upgrade-prompt.service";
 
@@ -55,20 +55,31 @@ describe("WebVaultPremiumUpgradePromptService", () => {
       isSelfHost: jest.fn().mockReturnValue(false),
     } as unknown as jest.Mocked<PlatformUtilsService>;
 
-    TestBed.configureTestingModule({
-      providers: [
-        WebVaultPremiumUpgradePromptService,
-        { provide: DialogService, useValue: dialogServiceMock },
-        { provide: Router, useValue: routerMock },
-        { provide: DialogRef, useValue: dialogRefMock },
-        { provide: AccountService, useValue: accountServiceMock },
-        { provide: SyncService, useValue: syncServiceMock },
-        { provide: BillingAccountProfileStateService, useValue: billingAccountProfileServiceMock },
-        { provide: PlatformUtilsService, useValue: platformUtilsServiceMock },
-      ],
-    });
+    const injector = new TestInjector([
+      {
+        provide: WebVaultPremiumUpgradePromptService,
+        useFactory: (...args: ConstructorParameters<typeof WebVaultPremiumUpgradePromptService>) =>
+          new WebVaultPremiumUpgradePromptService(...args),
+        deps: [
+          DialogService,
+          AccountService,
+          SyncService,
+          BillingAccountProfileStateService,
+          PlatformUtilsService,
+          Router,
+          DialogRef,
+        ],
+      },
+      { provide: DialogService, useValue: dialogServiceMock },
+      { provide: Router, useValue: routerMock },
+      { provide: DialogRef, useValue: dialogRefMock },
+      { provide: AccountService, useValue: accountServiceMock },
+      { provide: SyncService, useValue: syncServiceMock },
+      { provide: BillingAccountProfileStateService, useValue: billingAccountProfileServiceMock },
+      { provide: PlatformUtilsService, useValue: platformUtilsServiceMock },
+    ]);
 
-    service = TestBed.inject(WebVaultPremiumUpgradePromptService);
+    service = injector.get(WebVaultPremiumUpgradePromptService);
   });
 
   it("prompts for premium upgrade and navigates to organization billing if organizationId is provided", async () => {

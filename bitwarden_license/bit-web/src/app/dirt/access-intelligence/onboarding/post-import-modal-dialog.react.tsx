@@ -12,7 +12,7 @@ import {
 import { useI18n, useService } from "@bitwarden/react-core";
 
 import { AccessIntelligenceCoachmarkService } from "./access-intelligence-coachmark.service";
-import type { PostImportModalDialogData } from "./post-import-modal-dialog.component";
+import type { PostImportModalDialogData } from "./post-import-modal-dialog.types";
 import { OnboardingService } from "./services/onboarding.service";
 
 /** React port of `PostImportModalDialogComponent`. */

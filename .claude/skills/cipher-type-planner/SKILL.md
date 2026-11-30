@@ -151,8 +151,8 @@ _Always included (shared):_
 
 _Include if `$0` is `web` or `all`:_
 
-- `apps/web/src/app/vault/individual-vault/vault-filter/components/vault-filter.component.ts` - Add to `allTypeFilters`, `searchPlaceholder`, and feature-flag-gate in `buildAllFilters()`
-- `apps/web/src/app/admin-console/organizations/collections/vault-filter/vault-filter.component.ts` - Feature-flag-gate in `buildAllFilters()`
+- `apps/web/src/app/vault/individual-vault/react/vault-filter-data.ts` (React) - Add the type's search placeholder and feature-flag-gate it in the type filters
+- `apps/web/src/react/admin-console/collections/vault-filter-data.ts` (React, org vault) - Add the search placeholder and feature-flag-gate the type filter
 
 _Include if `$0` is `desktop` or `all`:_
 
@@ -171,8 +171,8 @@ _Always included (shared):_
 
 _Include if `$0` is `web` or `all`:_
 
-- `apps/web/src/app/vault/individual-vault/vault-header/vault-header.component.ts` - Add `canCreate<Type>$` observable from feature flag
-- `apps/web/src/app/vault/individual-vault/vault-header/vault-header.component.html` - Bind `[canCreate<Type>]` to `<vault-new-cipher-menu>`
+- `libs/vault/src/react/new-item-menu-data.ts` (React) - Gate the new type like `canCreateSshKey`
+- `apps/web/src/app/vault/individual-vault/react/vault-next-page-data.ts` and `vault-header.tsx` (React) - Derive `canCreate<Type>` from the feature flag and pass it to the new-item menu (the org vault does the same in `apps/web/src/react/admin-console/collections/org-vault-page.tsx`)
 
 _Include if `$0` is `browser` or `all`:_
 
@@ -205,8 +205,7 @@ _Always included (shared):_
 
 _Include if `$0` is `web` or `all`:_
 
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts` - Policy configuration UI
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.html`
+- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts` - Policy definition (a simple toggle; no per-type UI or template)
 
 _Include if `$0` is `browser` or `all`:_
 
@@ -293,10 +292,10 @@ menu). Include only the sections relevant to `$0`.
 
 #### Web (include if `$0` is `web` or `all`)
 
-| File                                                                            | What to add                                                                                                               |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web/src/app/vault/components/vault-items/vault-cipher-row.component.ts`   | Add `is<Type>Cipher` and `hasVisible<Type>Options` getters. Add `hasVisible<Type>Options` to the `showMenuDivider` check. |
-| `apps/web/src/app/vault/components/vault-items/vault-cipher-row.component.html` | Add copy buttons using `@if` syntax with `appCopyField` directive.                                                        |
+| File                                                                | What to add                                                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `apps/web/src/react/vault/vault-items/vault-cipher-row.tsx` (React) | Add the type's copy menu items to the row menu, gated like the existing types. |
+| `libs/vault/src/react/copy-cipher-field-data.ts` (React)            | Map the type's copyable fields so `useCopyCipherField` can copy them.          |
 
 #### Desktop (include if `$0` is `desktop` or `all`)
 

@@ -5,11 +5,11 @@ import { LogService } from "@bitwarden/logging";
 import {
   validateAccessReportPayload,
   validateApplicationHealthReportDetailArray,
-} from "../../../../../reports/risk-insights/helpers";
+} from "../../../../../reports/risk-insights/helpers/type-guards/risk-insights-type-guards";
 import {
   ApplicationHealthReportDetail,
   MemberDetails,
-} from "../../../../../reports/risk-insights/models";
+} from "../../../../../reports/risk-insights/models/report-models";
 import { MemberRegistryEntryData, ApplicationHealthData } from "../../../../models";
 import { AccessReportPayload } from "../../../abstractions/access-report-encryption.service";
 import {

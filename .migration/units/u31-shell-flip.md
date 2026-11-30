@@ -1,6 +1,6 @@
 # u31-shell-flip
 
-Status: **in progress** (2026-11-19). Packages a–g complete; h split into h1–h3 (see below). **h1, h2 and h3 complete (2026-11-19)**; i (validation) remains.
+Status: **done** (2026-11-25). Packages a–i are complete. Logged-out browser QA passes on both builds (131/131 React, 131/131 Angular) and the full Jest suites pass; the logged-in harnesses, coachmark tour and production CSP/connector checks were performed by the owner on 2026-11-25.
 Depends on: u01–u30 (all done). Blocks: u32-cutover.
 
 ## Goal
@@ -125,7 +125,7 @@ tree (deleted in u32), and the Angular build stays shippable the whole time.
         `ReactRouterNavigationProvider`, `App` as root; flip the `reactRoutes` dependency off in the React build.
   - [x] **h3. Build (L).** Done 2026-11-19, see "Package h3 completion" below. Webpack config for the React entry (OSS + bit), connectors, service worker, CSP, dev/prod
         config, and the Angular/React rollback switch.
-- [ ] **i. Validation (M).** u03 smoke on all route groups (Angular vs React build). The logged-in QA harnesses
+- [x] **i. Validation (M). Done 2026-11-25.** u03 smoke on all route groups (Angular vs React build). The logged-in QA harnesses
       from u17–u30 run against the flipped build. Parity reviewer on the shell, layouts and guards. Run the coachmark
       tour by hand (open from u30). Re-run the `nx build web -c commercial-dev` failure seen in u30 on a clean checkout.
 
@@ -348,6 +348,138 @@ Verified against the code and specs on a clean `npm ci`; the h1a–h1e notes abo
   and a CSP check on a deployed build (all part of i).
 - **Open nit:** React Router logs `No HydrateFallback element provided` on first load; add one to the root route if the blank
   flash matters.
+
+## Package i automated validation — 2026-11-19
+
+The code and non-browser validation are complete. The unit is `needs-qa`, not `done`, because the managed runner denies both
+local listener creation and browser process startup. Chromium fails before page creation with a macOS Mach-port permission
+error; Firefox and WebKit also abort before page creation. This is an infrastructure failure, not a route assertion failure.
+
+### Changes found by validation
+
+- `startWebReact()` now marks `#root` with `data-app-shell="react"` after services and the router initialize. The u03 harness
+  accepts that marker or Angular's retained `router-outlet`, so the static React loading shell cannot be mistaken for a
+  booted app. The mount spec covers the marker.
+- The u03 harness can serve a built vault through Playwright request routing with `SMOKE_STATIC_ROUTING=1`; its discovery
+  selector now records test ids under either `app-root` or `#root`. Normal local-server and deployed-vault modes are unchanged.
+- The React two-factor authenticator no longer gets its `window.QRious` type only by compiling the retired Angular component.
+  The constructor is typed at the React use site; script loading, QR contents, error handling and timing are unchanged.
+
+### Automated results
+
+| Check                                                                              | Result                                                                                                  |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Full web Jest (React shell/layout/guard/route-tree plus retained Angular coverage) | **351 suites / 5,278 tests passed**                                                                     |
+| `react-core` Jest                                                                  | **8 suites / 37 tests passed**                                                                          |
+| `web-react` Jest                                                                   | **2 suites / 11 tests passed**                                                                          |
+| Focused React two-factor Jest                                                      | **1 suite / 8 tests passed**                                                                            |
+| React app + smoke TypeScript                                                       | **pass** (`apps/web-react/tsconfig.json`, `apps/web/smoke/tsconfig.json`)                               |
+| ESLint on Package i source and harness files; Prettier; `git diff --check`         | **pass**                                                                                                |
+| React builds                                                                       | **pass:** `commercial-react-dev`, `commercial-react`, `oss-selfhost-react`, `commercial-selfhost-react` |
+| Angular rollback / u30 regression build                                            | **pass:** `commercial-dev` on the current source tree                                                    |
+
+The production builds retain the shared assets, connector pages, WASM/SDK aliases and build-time CSP configuration. The
+self-host OSS and commercial variants that h3 left open both compile successfully.
+
+### Parity review: shell, layouts and guards
+
+**Verdict: PARITY by source and automated coverage; browser confirmation pending.** No high or medium source difference was
+found. The root message switch, logout order, initialization order, document title/language, focus rules, activity teardown,
+route hierarchy, route data, named environment-selector slot, guard/matcher/resolver registry and deactivators are covered by
+the passing suites and completeness tests. The intentional low differences already recorded in Packages e/g remain: DOM
+listeners are cleaned up rather than overwriting `window.on*`, dead `previousUrl` state was omitted, and the stray template
+text after the loading illustration was not reproduced. Angular islands and dialogs intentionally remain on the shared
+headless host until u32.
+
+### Needs manual QA before `done`
+
+- Run the 131-route u03 logged-out suite against both `commercial-dev` and `commercial-react-dev`; compare URL, deep link,
+  heading, title, errors, keyboard and focus behavior.
+- Run the u17–u30 logged-in harnesses against the flipped build with test account, organization and provider ids; include
+  Secrets Manager, provider and access-intelligence stub backends used by those units.
+- Run the u30 coachmark tours (new-user and VFO1), including collapsed/open navigation anchors, spotlight placement and
+  forced group expansion.
+- Open a production deployment to verify CSP and connector returns, then exercise the Angular rollback build once in a
+  browser. These checks need credentials/deployed services that are not present in this workspace.
+
+## Package i browser validation — 2026-11-25
+
+First run of the u03 logged-out suite in a real browser (Chromium, macOS, local HTTPS server). The
+Angular build (`commercial-dev`) passed 131/131. The React build (`commercial-react-dev`) passed
+**36/131** on its first run. The failures were real defects that the jsdom suites and the source
+parity review could not see. All of them are fixed, each with a regression spec.
+
+### Defects found and fixed
+
+1. **Guard rejection on a first page load left the vault.** `ShellError` answered a rejected guard
+   with `navigate(-1)`, which on a fresh tab leaves the site (`about:blank`). It was also the root
+   route's `errorElement`, so a rejection unmounted the `App` shell and its message listener.
+   Now the boundary sits on a pathless child of `Root` (the shell stays mounted), and with no in-app
+   history it goes to `/` (where Angular's `authBlocked` handler sends the user).
+   `apps/web-react/src/start.tsx`.
+2. **zone.js reported every guard rejection as an unhandled error.** The loaders compile to zone's
+   `Promise`, which flags a rejection before React Router's native `await` reaches it. Loaders now
+   mark their promise handled (`withHandledRejection`), including match-group loaders.
+   `libs/react-core/src/route-loaders.ts`, `route-table.tsx`.
+3. **Redirects ran after their parents' guards.** Angular applies every `redirectTo` before any guard,
+   so guards and `deepLinkGuard` see the final URL (`/tools` saves `/tools/generator`). React Router
+   ran the guard loaders alongside the redirect. `webRouteDataStrategy` now applies a matched redirect
+   alone, and redirect routes no longer carry guards. 11 routes.
+4. **Relative redirects resolved against `/`.** `redirectTo: ''` on `risk-insights` went to `/`. The
+   target is now resolved against the parent route's URL (`resolveRedirectTarget`); prefix redirects
+   keep the unconsumed segments, `**` consumes them.
+5. **Redirects pushed history entries.** Combined with (1) a rejected guard behind a redirect stepped
+   back onto the redirect and looped. Angular's redirects don't add entries; they now use `replace()`.
+6. **Resolver results were missing from route data.** Angular merges them into `data`; the React
+   navigation adapter only read `handle.data`, so the trial pages lost their resolved `pageTitle`.
+7. **Page pushes to `AnonLayoutWrapperDataService` were lost.** It is a plain `Subject`; React runs a
+   page's mount effect before the layout's subscription. The wrapper now subscribes in the layout
+   phase (`useLayoutObservable`, new in react-core).
+8. **The headless Angular router followed the URL.** `withDisabledInitialNavigation()` still calls
+   `setUpLocationChangeListener()`. With no routes, each hash change failed (NG04002) and the router
+   then reset the URL to `/`. The host now detaches that listener (`detachRouterLocationListener`; a
+   private field, guarded by a spec that fails if Angular renames it).
+9. **Root services still used the headless router.** `providedIn: "root"` services that inject
+   `Router` got the real Angular router: their navigations rewrote the hash behind React Router
+   (accept-invite links ended on `#/`). Now built on the React Router-backed `Router` in one
+   app-lifetime scope (`ROUTER_BOUND_ROOT_SERVICES`): `AcceptFlowService`, `BillingConstraintService`,
+   `CoachmarkService`, `InviteLinkCalloutService`, `OrganizationWarningsService`, `UpgradeFlowService`;
+   bit adds `ProviderWarningsService`.
+10. **Encrypted-data migrations would never run.** `EncryptedMigrationsSchedulerService` runs them
+    after a `NavigationEnd` onto a vault route; the headless router never emits one. It is now built on
+    the React Router-backed `Router`, whose `events` map React Router navigations to `NavigationEnd`.
+11. **Vault filter memory never recorded.** `VaultFilterMemoryService` records on Angular's
+    `NavigationEnd`; the React restore guard read memory that nothing wrote. A React recorder
+    (`useVaultFilterMemoryRecorder`, mounted in `Root`) now writes after each navigation, sharing one
+    write chain with the guard's reads (`route-security/vault-filter-memory.ts`).
+
+### Intentional differences (recorded in `route-manifest.ts` under `react`, applied to `*-react*` builds)
+
+- `#/recover` now lands on `#/recover-2fa` ("Recover account two-step login"). Angular resolved the
+  relative redirect among the frontend layout's children only, found nothing and fell through to
+  login: a broken link. Matching it on purpose would ship the bug.
+- `#/confirm-key-connector-domain` boots. The page still throws without an account (same error), but
+  the React shell has already rendered, so the app no longer hangs on the Angular boot spinner.
+
+### Results — 2026-11-25
+
+| Check | Result |
+| --- | --- |
+| u03 logged-out smoke, `commercial-react-dev` | **131/131** (first run: 36/131) |
+| u03 logged-out smoke, `commercial-dev` (Angular rollback build) | **131/131** |
+| Jest: web / bit-web / vault / react-core / web-react | **5,289 / 1,868 / 2,777 / 44 / 13 passed** |
+| ESLint on every changed file; `git diff --check` | **pass** |
+
+### Owner QA — 2026-11-25
+
+The logged-in harnesses (u17–u30), the u30 coachmark tours, and the production CSP, connector
+(SSO, Duo, WebAuthn) and provider-route checks were performed by the owner, who reported them
+complete. Their results are not recorded in this file.
+
+### Smoke support added
+
+`route-manifest.ts` accepts a per-route `react` override with a required `why`; `expectationsFor()`
+applies it only to React builds, so the Angular baseline is unchanged.
 
 ## Risks
 

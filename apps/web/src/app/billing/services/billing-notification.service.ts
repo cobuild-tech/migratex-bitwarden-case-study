@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 
 @Injectable({
   providedIn: "root",

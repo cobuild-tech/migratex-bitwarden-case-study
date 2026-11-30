@@ -19,17 +19,14 @@ import {
   AccessReportSummaryData,
   AccessReportSummaryView,
 } from "@bitwarden/bit-common/dirt/access-intelligence/models";
-import { AccessReportEncryptionService } from "@bitwarden/bit-common/dirt/access-intelligence/services";
-import { RiskInsightsApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services";
+import { AccessReportEncryptionService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/access-report-encryption.service";
+import { RiskInsightsApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/api/risk-insights-api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { LogService } from "@bitwarden/logging";
 
 import { TimePeriod } from "../activity/period-selector/period-selector.types";
-import {
-  TrendWidgetData,
-  TrendWidgetViewType,
-} from "../activity/trend-widget/trend-widget.component";
+import { TrendWidgetData, TrendWidgetViewType } from "../activity/trend-widget/trend-widget.config";
 
 import { RiskOverTimeService } from "./risk-over-time.service";
 

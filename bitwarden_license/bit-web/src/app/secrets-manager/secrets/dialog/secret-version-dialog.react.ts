@@ -5,8 +5,8 @@ import { DialogService, ToastService } from "@bitwarden/react-components";
 
 import { SecretService } from "../secret.service";
 
-import { SecretVersionDialogParams } from "./secret-version.component";
 import { SecretVersionDialog } from "./secret-version.react";
+import { SecretVersionDialogParams } from "./secret-version.types";
 
 export type SecretVersionDialogDependencies = {
   dialogs: DialogService;

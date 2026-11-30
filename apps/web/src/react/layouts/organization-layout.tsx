@@ -15,14 +15,13 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { getById } from "@bitwarden/common/platform/misc";
 import { Banner } from "@bitwarden/react-components";
 import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
-import { useSignalValue } from "@bitwarden/vault-react";
+import { Vfo1TerminologyService } from "@bitwarden/vault/services/vfo1-terminology.service";
+import { useSignalValue } from "@bitwarden/vault/react/use-signal-value";
 
-import { InviteLinkCalloutService } from "../../app/admin-console/organizations/members/services/invite-link-callout/invite-link-callout.service";
 import { FreeFamiliesPolicyService } from "../../app/billing/services/free-families-policy.service";
 import { OrganizationWarningsService } from "../../app/billing/organizations/warnings/services";
-import { TaxIdWarningComponent } from "../../app/billing/warnings/components";
-import { AngularComponentHost } from "../angular-component-host";
+import { TaxIdWarning } from "../billing/billing-warnings";
+import { useInviteLinkCallout } from "../admin-console/members/use-invite-link-callout";
 
 import { renderHostedNavSlot } from "./hosted-slots";
 import { useActiveUserId } from "./layout-hooks";
@@ -52,7 +51,7 @@ export function OrganizationLayout({ children }: { children?: ReactNode }) {
   const platformUtils = useService(PlatformUtilsService);
   const freeFamilies = useService(FreeFamiliesPolicyService);
   const warnings = useService(OrganizationWarningsService);
-  const inviteLinkCallout = useService(InviteLinkCalloutService);
+  const inviteLinkCallout = useInviteLinkCallout();
   const terminology = useService(Vfo1TerminologyService);
   const vfo1 = useSignalValue(terminology.enabled);
 
@@ -172,13 +171,10 @@ export function OrganizationLayout({ children }: { children?: ReactNode }) {
             {organization.isProviderUser && (
               <Banner>{t("accessingUsingProvider", organization.providerName)}</Banner>
             )}
-            <AngularComponentHost
-              component={TaxIdWarningComponent}
-              inputs={{
-                subscriber: { type: "organization", data: organization },
-                getWarning$: getTaxIdWarning$,
-              }}
-              outputs={{ billingAddressUpdated: () => warnings.refreshTaxIdWarning() }}
+            <TaxIdWarning
+              subscriber={{ type: "organization", data: organization }}
+              getWarning$={getTaxIdWarning$}
+              onBillingAddressUpdated={() => warnings.refreshTaxIdWarning()}
             />
           </>
         )

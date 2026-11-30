@@ -1,8 +1,7 @@
-import { UserTypePipe } from "@bitwarden/angular/pipes/user-type.pipe";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
-import { OrganizationUserView } from "../../../core";
-import { UserStatusPipe } from "../../pipes";
+import { OrganizationUserView } from "../../../core/views/organization-user.view";
+import { UserStatusFormatter, UserTypeFormatter } from "./user-label-formatters";
 
 export class MemberExport {
   /**
@@ -13,8 +12,8 @@ export class MemberExport {
    */
   static fromOrganizationUserView(
     i18nService: I18nService,
-    userTypePipe: UserTypePipe,
-    userStatusPipe: UserStatusPipe,
+    userTypePipe: UserTypeFormatter,
+    userStatusPipe: UserStatusFormatter,
     user: OrganizationUserView,
   ): Record<string, string> {
     const result = {

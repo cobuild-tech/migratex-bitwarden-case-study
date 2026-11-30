@@ -4,26 +4,28 @@ import { firstValueFrom, lastValueFrom, map, switchMap } from "rxjs";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { DialogService } from "@bitwarden/components";
 import { CommandDefinition, MessageListener } from "@bitwarden/messaging";
-import { Container } from "@bitwarden/react-components";
+import { Container, DialogService } from "@bitwarden/react-components";
 import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";
 
-import { SubscriberBillingClient } from "../../app/billing/clients";
-import { OrganizationWarningsService } from "../../app/billing/organizations/warnings/services";
-import {
-  ChangePaymentMethodDialogComponent,
-  DisplayAccountCreditComponent,
-  DisplayBillingAddressComponent,
-  DisplayPaymentMethodComponent,
-} from "../../app/billing/payment/components";
+import { SubscriberBillingClient } from "../../app/billing/clients/subscriber-billing.client";
+import { OrganizationWarningsService } from "../../app/billing/organizations/warnings/services/organization-warnings.service";
 import { BillingAddress, MaskedPaymentMethod } from "../../app/billing/payment/types";
 import { BitwardenSubscriber } from "../../app/billing/types";
 import { TaxIdWarningType } from "../../app/billing/warnings/types";
-import { AngularComponentHost } from "../angular-component-host";
+import {
+  ChangePaymentMethodDialog,
+  ChangePaymentMethodDialogData,
+  ChangePaymentMethodDialogResult,
+} from "./payment-dialogs";
 import { WebHeader } from "../web-header";
 
 import { OrganizationFreeTrialWarning } from "./billing-warnings";
+import {
+  DisplayAccountCredit,
+  DisplayBillingAddress,
+  DisplayPaymentMethod,
+} from "./payment-display";
 import { Spinner } from "./self-hosted-subscription";
 
 type View = {
@@ -34,8 +36,8 @@ type View = {
 
 /**
  * React port of `AccountPaymentDetailsComponent` (`#/settings/subscription/payment-details`).
- * The payment-method and credit displays (and their dialogs) stay Angular, hosted, because org
- * and provider billing share them.
+ * The payment-method and credit displays stay Angular-hosted because org and provider billing
+ * share them; their edit dialogs and this page's orchestration are React.
  */
 export function AccountPaymentDetailsPage() {
   const accounts = useService(AccountService);
@@ -87,15 +89,12 @@ export function AccountPaymentDetailsPage() {
         <Spinner />
       ) : (
         <>
-          <AngularComponentHost
-            component={DisplayPaymentMethodComponent}
-            inputs={{ subscriber: view.account, paymentMethod: view.paymentMethod }}
-            outputs={{ updated: setPaymentMethod }}
+          <DisplayPaymentMethod
+            subscriber={view.account}
+            paymentMethod={view.paymentMethod}
+            onUpdated={setPaymentMethod}
           />
-          <AngularComponentHost
-            component={DisplayAccountCreditComponent}
-            inputs={{ subscriber: view.account, credit: view.credit }}
-          />
+          <DisplayAccountCredit subscriber={view.account} credit={view.credit} />
         </>
       )}
     </Container>
@@ -177,9 +176,12 @@ export function OrganizationPaymentDetailsPage() {
     const current = viewRef.current;
     if (!current) return;
     const result = await lastValueFrom(
-      ChangePaymentMethodDialogComponent.open(dialogs, {
-        data: { subscriber: current.organization },
-      }).closed,
+      dialogs.open<ChangePaymentMethodDialogResult, ChangePaymentMethodDialogData>(
+        ChangePaymentMethodDialog,
+        {
+          data: { subscriber: current.organization },
+        },
+      ).closed,
     );
     if (result?.type === "success") await setPaymentMethod(result.paymentMethod);
   }, [dialogs, setPaymentMethod]);
@@ -269,24 +271,18 @@ export function OrganizationPaymentDetailsPage() {
           <Spinner />
         ) : (
           <>
-            <AngularComponentHost
-              component={DisplayPaymentMethodComponent}
-              inputs={{ subscriber: view.organization, paymentMethod: view.paymentMethod }}
-              outputs={{ updated: (value) => void setPaymentMethod(value) }}
+            <DisplayPaymentMethod
+              subscriber={view.organization}
+              paymentMethod={view.paymentMethod}
+              onUpdated={(value) => void setPaymentMethod(value)}
             />
-            <AngularComponentHost
-              component={DisplayBillingAddressComponent}
-              inputs={{
-                subscriber: view.organization,
-                billingAddress: view.billingAddress,
-                taxIdWarning: view.taxIdWarning,
-              }}
-              outputs={{ updated: setBillingAddress }}
+            <DisplayBillingAddress
+              subscriber={view.organization}
+              billingAddress={view.billingAddress}
+              taxIdWarning={view.taxIdWarning}
+              onUpdated={setBillingAddress}
             />
-            <AngularComponentHost
-              component={DisplayAccountCreditComponent}
-              inputs={{ subscriber: view.organization, credit: view.credit }}
-            />
+            <DisplayAccountCredit subscriber={view.organization} credit={view.credit} />
           </>
         )}
       </Container>

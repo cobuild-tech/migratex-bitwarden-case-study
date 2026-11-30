@@ -9,16 +9,12 @@ import { EventType } from "@bitwarden/common/dirt/event-logs";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
 import { EventService } from "@bitwarden/web-vault/app/dirt/event-logs";
 import { EventExportService } from "@bitwarden/web-vault/app/tools/event-export";
 import { renderReport } from "@bitwarden/web-vault/react/reports/report-test-utils";
 
 import { ProviderEventsPage } from "./events.react";
-
-jest.mock("@bitwarden/web-vault/react/angular-component-host", () => ({
-  AngularComponentHost: () => null,
-}));
 
 function setup({
   useEvents = true,

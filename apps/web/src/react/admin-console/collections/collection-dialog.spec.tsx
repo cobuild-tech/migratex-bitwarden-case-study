@@ -16,7 +16,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogScope, DialogService, ToastService } from "@bitwarden/react-components";
 
 import { GroupApiService } from "../../../app/admin-console/organizations/core";
@@ -117,8 +116,7 @@ function setup({
     ),
     [
       [ToastService, { showToast }],
-      [DialogService, { openSimpleDialog }],
-      [AngularDialogService, { open: angularOpen }],
+      [DialogService, { openSimpleDialog, open: angularOpen }],
       [AccountService, { activeAccount$: of({ id: "user-1" }) }],
       [OrganizationService, { organizations$: () => of(orgs) }],
       [

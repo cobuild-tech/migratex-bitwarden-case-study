@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { ReactElement } from "react";
+import { forwardRef, ReactElement, useImperativeHandle } from "react";
 import { BehaviorSubject, of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -42,22 +42,22 @@ type HostProps = {
   onComponentRef?: (instance: unknown) => void;
 };
 const hostCalls: HostProps[] = [];
-jest.mock("../angular-component-host", () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { useEffect } = require("react");
-  return {
-    AngularComponentHost: (props: HostProps) => {
-      hostCalls.push(props);
-      useEffect(() => {
-        props.onComponentRef?.(fakeInputPassword);
-        return () => props.onComponentRef?.(null);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, []);
-      return null;
-    },
-  };
-});
 const fakeInputPassword = { submit: jest.fn() };
+jest.mock("../auth/input-password", () => ({
+  InputPassword: forwardRef(function MockInputPassword(props: Record<string, unknown>, ref) {
+    hostCalls.push({ outputs: props as HostProps["outputs"] });
+    useImperativeHandle(ref, () => fakeInputPassword);
+    return null;
+  }),
+}));
+jest.mock("../web-header", () => ({
+  WebHeader: ({ children }: { children?: ReactElement }) => children ?? null,
+}));
+jest.mock("@bitwarden/vault/react/vault-icon", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/vault-icon"),
+  PremiumBadge: () => null,
+  VaultIcon: () => null,
+}));
 
 const t = (key: string, ...args: unknown[]) =>
   [key, ...args.filter((arg) => arg != null && arg !== "")].join(":");

@@ -1,20 +1,4 @@
-import { Constructor } from "type-fest";
-
-import {
-  AutoConfirmPolicyEditComponent,
-  BasePolicyEditComponent,
-  DisableSendPolicyComponent,
-  FillAssistPolicyComponent,
-  MasterPasswordPolicyComponent,
-  OrganizationDataOwnershipPolicyComponent,
-  OrganizationUserNotificationPolicyComponent,
-  PasswordGeneratorPolicyComponent,
-  ResetPasswordPolicyComponent,
-  SendControlsPolicyComponent,
-  SendOptionsPolicyComponent,
-  SimpleTogglePolicyComponent,
-  UriMatchDefaultPolicyComponent,
-} from "../../../../app/admin-console/organizations/policies";
+import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { AnyReactPolicyEditor, ReactPolicyEditors } from "../policy-editor";
 
 import { autoConfirmPolicyEditor } from "./auto-confirm";
@@ -37,20 +21,22 @@ export { autoConfirmPolicyEditor } from "./auto-confirm";
  * covers the bit-web policies that use it (personal vault export, free families sponsorship,
  * block claimed domain account creation).
  */
-export const ossReactPolicyEditors: ReactPolicyEditors = new Map<
-  Constructor<BasePolicyEditComponent>,
-  AnyReactPolicyEditor
->([
-  [SimpleTogglePolicyComponent, simpleTogglePolicyEditor],
-  [DisableSendPolicyComponent, disableSendPolicyEditor],
-  [SendOptionsPolicyComponent, sendOptionsPolicyEditor],
-  [SendControlsPolicyComponent, sendControlsPolicyEditor],
-  [UriMatchDefaultPolicyComponent, uriMatchDefaultPolicyEditor],
-  [MasterPasswordPolicyComponent, masterPasswordPolicyEditor],
-  [PasswordGeneratorPolicyComponent, passwordGeneratorPolicyEditor],
-  [FillAssistPolicyComponent, fillAssistPolicyEditor],
-  [OrganizationUserNotificationPolicyComponent, organizationUserNotificationPolicyEditor],
-  [ResetPasswordPolicyComponent, resetPasswordPolicyEditor],
-  [OrganizationDataOwnershipPolicyComponent, organizationDataOwnershipPolicyEditor],
-  [AutoConfirmPolicyEditComponent, autoConfirmPolicyEditor],
+export const ossReactPolicyEditors: ReactPolicyEditors = new Map<PolicyType, AnyReactPolicyEditor>([
+  [PolicyType.TwoFactorAuthentication, simpleTogglePolicyEditor],
+  [PolicyType.RemoveUnlockWithPin, simpleTogglePolicyEditor],
+  [PolicyType.SingleOrg, simpleTogglePolicyEditor],
+  [PolicyType.RequireSso, simpleTogglePolicyEditor],
+  [PolicyType.RestrictedItemTypes, simpleTogglePolicyEditor],
+  [PolicyType.AutotypeDefaultSetting, simpleTogglePolicyEditor],
+  [PolicyType.DisableSend, disableSendPolicyEditor],
+  [PolicyType.SendOptions, sendOptionsPolicyEditor],
+  [PolicyType.SendControls, sendControlsPolicyEditor],
+  [PolicyType.UriMatchDefaults, uriMatchDefaultPolicyEditor],
+  [PolicyType.MasterPassword, masterPasswordPolicyEditor],
+  [PolicyType.PasswordGenerator, passwordGeneratorPolicyEditor],
+  [PolicyType.FillAssist, fillAssistPolicyEditor],
+  [PolicyType.OrganizationUserNotification, organizationUserNotificationPolicyEditor],
+  [PolicyType.ResetPassword, resetPasswordPolicyEditor],
+  [PolicyType.OrganizationDataOwnership, organizationDataOwnershipPolicyEditor],
+  [PolicyType.AutomaticUserConfirmation, autoConfirmPolicyEditor],
 ]);

@@ -27,7 +27,6 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserPublicKey } from "@bitwarden/common/types/key";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
@@ -61,8 +60,8 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
 
-import { PurgeVaultComponent } from "../../app/vault/settings/purge-vault.component";
 import { UserVerificationFormInput } from "../auth/user-verification-form-input";
+import { PurgeVaultDialog } from "./purge-vault-dialog";
 import { WebHeader } from "../web-header";
 
 /** `UserNamePipe` */
@@ -910,7 +909,6 @@ export function AccountPage() {
   const { t } = useI18n();
   const accounts = useService(AccountService);
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const decryptionOptions = useService(UserDecryptionOptionsServiceAbstraction);
   const organizations = useService(OrganizationService);
   const accountDeletion = useService(AccountDeletionService);
@@ -943,7 +941,7 @@ export function AccountPage() {
     await lastValueFrom(ref.closed, { defaultValue: undefined });
   };
   const purgeVault = async () => {
-    const ref = PurgeVaultComponent.open(angularDialogs);
+    const ref = dialogs.open(PurgeVaultDialog);
     await lastValueFrom(ref.closed, { defaultValue: undefined });
   };
   const deleteAccount = async () => {

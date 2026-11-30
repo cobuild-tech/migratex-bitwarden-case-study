@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { createElement } from "react";
+import { createElement, forwardRef, useImperativeHandle } from "react";
 import { of } from "rxjs";
 
 import { InputPasswordFlow } from "@bitwarden/auth/angular";
@@ -19,21 +19,13 @@ type HostProps = {
 };
 const hostCalls: HostProps[] = [];
 const fakeInputPassword = { submit: jest.fn() };
-jest.mock("../../angular-component-host", () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { useEffect } = require("react");
-  return {
-    AngularComponentHost: (props: HostProps) => {
-      hostCalls.push(props);
-      useEffect(() => {
-        props.onComponentRef?.(fakeInputPassword);
-        return () => props.onComponentRef?.(null);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, []);
-      return <div data-testid="input-password" />;
-    },
-  };
-});
+jest.mock("../../auth/input-password", () => ({
+  InputPassword: forwardRef(function MockInputPassword(props: Record<string, unknown>, ref) {
+    hostCalls.push({ inputs: props });
+    useImperativeHandle(ref, () => fakeInputPassword);
+    return <div data-testid="input-password" />;
+  }),
+}));
 
 const organizationId = "00000000-0000-0000-0000-000000000001";
 const defaultData = {

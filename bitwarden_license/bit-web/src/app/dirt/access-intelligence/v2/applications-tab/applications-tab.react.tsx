@@ -1,7 +1,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { finalize, take } from "rxjs";
 
-import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence";
+import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/drawer-state.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
@@ -31,7 +31,7 @@ import {
   useUntilDestroyed,
 } from "../shared/use-applications-report.react";
 
-import { ApplicationFilterOption } from "./applications-tab.component";
+import { ApplicationFilterOption } from "../../shared/application-filter-option";
 
 /** React port of `<dirt-applications-tab>`. */
 export function ApplicationsTab({ organizationId }: { organizationId: OrganizationId }) {

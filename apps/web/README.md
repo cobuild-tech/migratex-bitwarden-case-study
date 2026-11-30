@@ -4,7 +4,7 @@
     <img src="https://raw.githubusercontent.com/bitwarden/brand/main/screenshots/web-vault.png" alt="" width="600" height="358" />
 </p>
 <p align="center">
-    The Bitwarden web project is an Angular application that powers the web vault (https://vault.bitwarden.com/).
+    The Bitwarden web project is a React application that powers the web vault (https://vault.bitwarden.com/).
 </p>
 <p align="center">
   <a href="https://github.com/bitwarden/clients/actions/workflows/build-web.yml?query=branch:main" target="_blank">
@@ -19,5 +19,7 @@
 </p>
 
 ## Documentation
+
+Architecture, how to add pages, routes, guards, services and dialogs, build configurations and the test layers: [docs/web-vault-react.md](../../docs/web-vault-react.md). The commercial build lives in `bitwarden_license/bit-web`; the shared React shell in `apps/web-react`.
 
 Please refer to the [Web vault section](https://contributing.bitwarden.com/getting-started/clients/web-vault/) of the [Contributing Documentation](https://contributing.bitwarden.com/) for build instructions, recommended tooling, code style tips, and lots of other great information to get you started.

@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { of } from "rxjs";
 
 import {
@@ -12,10 +11,13 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { KeyService } from "@bitwarden/key-management";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { GroupApiService } from "../../../core";
 
 import { OrganizationMembersService } from "./organization-members.service";
+
+let testInjector: TestInjector;
 
 describe("OrganizationMembersService", () => {
   let service: OrganizationMembersService;
@@ -86,19 +88,17 @@ describe("OrganizationMembersService", () => {
       decryptMany$: jest.fn(),
     } as any;
 
-    TestBed.configureTestingModule({
-      providers: [
-        OrganizationMembersService,
-        { provide: OrganizationUserApiService, useValue: organizationUserApiService },
-        { provide: GroupApiService, useValue: groupService },
-        { provide: ApiService, useValue: apiService },
-        { provide: KeyService, useValue: keyService },
-        { provide: AccountService, useValue: accountService },
-        { provide: CollectionService, useValue: collectionService },
-      ],
-    });
+    testInjector = new TestInjector([
+      OrganizationMembersService,
+      { provide: OrganizationUserApiService, useValue: organizationUserApiService },
+      { provide: GroupApiService, useValue: groupService },
+      { provide: ApiService, useValue: apiService },
+      { provide: KeyService, useValue: keyService },
+      { provide: AccountService, useValue: accountService },
+      { provide: CollectionService, useValue: collectionService },
+    ]);
 
-    service = TestBed.inject(OrganizationMembersService);
+    service = testInjector.get(OrganizationMembersService);
   });
 
   describe("loadUsers", () => {

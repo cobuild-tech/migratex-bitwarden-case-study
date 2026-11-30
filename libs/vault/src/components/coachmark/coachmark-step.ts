@@ -1,4 +1,4 @@
-import { PositionIdentifier } from "@bitwarden/components";
+import { PositionIdentifier } from "@bitwarden/components/popover/default-positions";
 
 /** Identifies a specific step in the coachmark tour */
 export type CoachmarkStepId =

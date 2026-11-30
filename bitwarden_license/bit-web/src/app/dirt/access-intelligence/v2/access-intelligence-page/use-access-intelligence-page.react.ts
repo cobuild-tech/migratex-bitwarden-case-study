@@ -14,11 +14,9 @@ import {
 } from "rxjs";
 import { concatMap, delay, finalize, skip } from "rxjs/operators";
 
-import {
-  AccessIntelligenceDataService,
-  DrawerStateService,
-} from "@bitwarden/bit-common/dirt/access-intelligence";
-import { ReportProgress } from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/access-intelligence-data.service";
+import { DrawerStateService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/drawer-state.service";
+import { ReportProgress } from "@bitwarden/bit-common/dirt/reports/risk-insights/models/report-models";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { skeletonLoadingDelay } from "@bitwarden/common/vault/utils/skeleton-loading.operator";
 import { DialogRef, DialogService } from "@bitwarden/react-components";

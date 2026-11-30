@@ -20,7 +20,7 @@ import { KdfConfigService, KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { UnlockService } from "@bitwarden/unlock";
-import { RouterService } from "@bitwarden/web-vault/app/core";
+import { RouterService } from "@bitwarden/web-vault/app/core/router.service";
 
 export class WebSetInitialPasswordService
   extends DefaultSetInitialPasswordService

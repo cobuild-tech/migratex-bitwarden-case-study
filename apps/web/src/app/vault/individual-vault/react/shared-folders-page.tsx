@@ -2,12 +2,9 @@ import { useMemo } from "react";
 
 import { DialogService } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
-import {
-  SharedFolders,
-  SharedFoldersBreadcrumbs,
-  useBulkDeleteDialog,
-  VaultOrganizationUserNotifications,
-} from "@bitwarden/vault-react";
+import { SharedFolders, useBulkDeleteDialog } from "@bitwarden/vault-react";
+import { SharedFoldersBreadcrumbs } from "@bitwarden/vault/react/shared-folders";
+import { VaultOrganizationUserNotifications } from "@bitwarden/vault/react/my-folders";
 
 import { createBulkEditCollectionAccessAdapter } from "../../../../react/admin-console/collections/use-vault-collection-dialogs";
 import { WebHeader } from "../../../../react/web-header";

@@ -1,8 +1,11 @@
-import { DrawerState, DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence";
 import {
   AccessReportView,
   MemberRegistryEntryView,
 } from "@bitwarden/bit-common/dirt/access-intelligence/models";
+import {
+  DrawerState,
+  DrawerType,
+} from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/drawer-state.service";
 
 import {
   AppAtRiskMembersData,

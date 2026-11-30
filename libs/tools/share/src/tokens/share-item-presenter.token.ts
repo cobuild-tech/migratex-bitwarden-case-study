@@ -1,5 +1,5 @@
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
 /**
  * Puts the client's sharing surface on screen for an item. Each client presents sharing

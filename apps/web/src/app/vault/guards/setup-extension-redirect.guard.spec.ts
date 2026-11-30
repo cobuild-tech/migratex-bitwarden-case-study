@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from "@angular/router";
 import { BehaviorSubject } from "rxjs";
 
@@ -8,12 +7,18 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-settings";
 import { StateProvider } from "@bitwarden/common/platform/state";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { WebBrowserInteractionService } from "../services/web-browser-interaction.service";
 
 import { setupExtensionRedirectGuard } from "./setup-extension-redirect.guard";
 
 describe("setupExtensionRedirectGuard", () => {
+  let testInjector: TestInjector;
+
+  afterEach(() => {
+    testInjector?.destroy();
+  });
   const _state = Object.freeze({}) as RouterStateSnapshot;
   const emptyRoute = Object.freeze({ queryParams: {} }) as ActivatedRouteSnapshot;
   const seventeenDaysAgo = new Date();
@@ -38,30 +43,26 @@ describe("setupExtensionRedirectGuard", () => {
     createUrlTree.mockClear();
     serverSettings$ = new BehaviorSubject<ServerSettings | null>(new ServerSettings());
 
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: Router, useValue: { createUrlTree } },
-        { provide: AccountService, useValue: { activeAccount$ } },
-        { provide: StateProvider, useValue: { getUser: () => ({ state$ }) } },
-        { provide: WebBrowserInteractionService, useValue: { extensionInstalled$ } },
-        {
-          provide: VaultProfileService,
-          useValue: { getProfileCreationDate },
-        },
-        {
-          provide: ConfigService,
-          useValue: { serverSettings$: serverSettings$.asObservable() },
-        },
-      ],
-    });
+    testInjector = new TestInjector([
+      { provide: Router, useValue: { createUrlTree } },
+      { provide: AccountService, useValue: { activeAccount$ } },
+      { provide: StateProvider, useValue: { getUser: () => ({ state$ }) } },
+      { provide: WebBrowserInteractionService, useValue: { extensionInstalled$ } },
+      {
+        provide: VaultProfileService,
+        useValue: { getProfileCreationDate },
+      },
+      {
+        provide: ConfigService,
+        useValue: { serverSettings$: serverSettings$.asObservable() },
+      },
+    ]);
   });
 
   function setupExtensionGuard(route?: ActivatedRouteSnapshot) {
     // Run the guard within injection context so `inject` works as you'd expect
     // Pass state object to make TypeScript happy
-    return TestBed.runInInjectionContext(async () =>
-      setupExtensionRedirectGuard(route ?? emptyRoute, _state),
-    );
+    return testInjector.run(async () => setupExtensionRedirectGuard(route ?? emptyRoute, _state));
   }
 
   it("returns `true` when the profile was created more than 30 days ago", async () => {

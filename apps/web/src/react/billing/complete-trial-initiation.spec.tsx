@@ -29,13 +29,12 @@ type HostProps = {
   outputs?: Record<string, (v: never) => void>;
 };
 let passwordHost: HostProps | undefined;
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: (props: HostProps) => {
-    if (props.component.name === "InputPasswordComponent") passwordHost = props;
-    return createElement("div", { "data-testid": `host-${props.component.name}` });
+jest.mock("../auth/input-password", () => ({
+  InputPassword: (props: Record<string, unknown>) => {
+    passwordHost = { component: { name: "InputPassword" }, inputs: props, outputs: props as never };
+    return createElement("div", { "data-testid": "input-password" });
   },
 }));
-
 let tokenized: { type: string; token: string } | null = { type: "card", token: "tok_1" };
 jest.mock("./enter-payment-method", () => ({
   emptyPaymentMethod: () => ({}),
@@ -325,7 +324,7 @@ describe("TrialBillingStep", () => {
     discounts.mapToCartDiscount.mockReturnValue({ type: "percent-off", value: 10 } as never);
     renderStep();
     expect(discounts.getEligibleDiscountsForTier$).toHaveBeenCalledWith(DiscountTierType.Families);
-    expect(screen.getByTestId("host-DiscountBadgeComponent")).toBeTruthy();
+    expect(screen.getByTestId("discount-badges").textContent).toContain("10% discount");
     expect(screen.getByLabelText("postal-code").getAttribute("data-tax-id")).toBe("false");
     // Families has no monthly price here: only the annual option.
     expect(screen.queryByLabelText(/monthly/)).toBeNull();

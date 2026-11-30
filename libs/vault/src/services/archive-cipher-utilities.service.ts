@@ -7,7 +7,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { CipherId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 
 import { PasswordRepromptService } from "./password-reprompt.service";
 

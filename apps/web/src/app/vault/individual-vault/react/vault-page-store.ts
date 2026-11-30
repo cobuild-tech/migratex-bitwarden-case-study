@@ -29,7 +29,8 @@ import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { createFilterFunction, RoutedVaultFilterModel } from "@bitwarden/vault";
+import { createFilterFunction } from "@bitwarden/vault/models/filter-function";
+import { RoutedVaultFilterModel } from "@bitwarden/vault/models/routed-vault-filter.model";
 
 import {
   canCreateCollections,

@@ -10,7 +10,8 @@
  */
 import { InitiationPath, PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
-import { Cart, Discount, DiscountTypes } from "@bitwarden/pricing";
+import { Cart } from "@bitwarden/pricing/types/cart";
+import { Discount, DiscountTypes } from "@bitwarden/pricing/types/discount";
 import { ValidationErrors, ValidatorFn, Validators } from "@bitwarden/react-components";
 
 import {

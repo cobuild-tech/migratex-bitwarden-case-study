@@ -1,13 +1,9 @@
-import { Router } from "@angular/router";
 import { ChangeEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
-import {
-  InputPasswordComponent,
-  InputPasswordFlow,
-  PasswordInputResult,
-  RegistrationFinishService,
-} from "@bitwarden/auth/angular";
+import { PasswordInputResult } from "@bitwarden/auth/angular/input-password/password-input-result";
+import { RegistrationFinishService } from "@bitwarden/auth/angular/registration/registration-finish/registration-finish.service";
+import { InputPasswordFlow } from "@bitwarden/auth/common";
 import { LoginStrategyServiceAbstraction, PasswordLoginCredentials } from "@bitwarden/auth/common";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -34,7 +30,7 @@ import {
 import { UserId } from "@bitwarden/user-core";
 
 import { RouterService } from "../../app/core/router.service";
-import { AngularComponentHost } from "../angular-component-host";
+import { InputPassword } from "../auth/input-password";
 
 import { plansValidators } from "./organization-plans-logic";
 import { OrganizationCreatedEvent, TrialBillingStep } from "./trial-billing-step";
@@ -69,7 +65,6 @@ export function CompleteTrialInitiationPage() {
   const navigate = useNavigate();
   const query = useQueryParams();
   const toast = useService(ToastService);
-  const router = useService(Router);
   const routerService = useService(RouterService);
   const registrationFinish = useService(RegistrationFinishService);
   const validation = useService(ValidationService);
@@ -103,12 +98,11 @@ export function CompleteTrialInitiationPage() {
     // `setupFamilySponsorship`; see the PM-44167 note on the Angular component: this only sets
     // an in-memory previous URL that nothing uses as a post-login redirect.
     if (query.sponsorshipToken != null) {
-      const route = router.createUrlTree(["setup/families-for-enterprise"], {
-        queryParams: { plan: query.sponsorshipToken },
-      });
-      routerService.setPreviousUrl(route.toString());
+      routerService.setPreviousUrl(
+        `/setup/families-for-enterprise?plan=${encodeURIComponent(query.sponsorshipToken)}`,
+      );
     }
-  }, [query, router, routerService, t, toast]);
+  }, [query, routerService, t, toast]);
 
   const [name, setName] = useState("");
   const nameControl = useControlState({ value: name, validators: plansValidators.name });
@@ -283,13 +277,7 @@ export function CompleteTrialInitiationPage() {
     next();
   };
 
-  const passwordForm = (
-    <AngularComponentHost
-      component={InputPasswordComponent}
-      inputs={passwordInputs}
-      outputs={passwordOutputs}
-    />
-  );
+  const passwordForm = <InputPassword {...passwordInputs} {...passwordOutputs} />;
 
   if (!params.useTrialStepper) {
     return <div>{passwordForm}</div>;

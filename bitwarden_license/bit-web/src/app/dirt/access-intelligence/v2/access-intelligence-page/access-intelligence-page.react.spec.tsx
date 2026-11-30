@@ -1,5 +1,4 @@
 import { Injector, signal } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 
@@ -15,6 +14,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { DialogService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { AccessIntelligenceCoachmarkService } from "../../onboarding/access-intelligence-coachmark.service";
 import { showNewAdminWelcomeDialog } from "../../onboarding/new-admin-welcome-dialog.react";
@@ -67,6 +67,8 @@ jest.mock("../shared/access-intelligence-drawer-v2/access-intelligence-drawer-v2
   AccessIntelligenceDrawerV2: () => null,
 }));
 
+let testInjector: TestInjector;
+
 const orgId = "org-1";
 
 // apps/web/test.setup.ts stubs getComputedStyle as `display: none`; role queries need a visible one.
@@ -104,7 +106,7 @@ function setup({
   flags?: Partial<Record<FeatureFlag, boolean>>;
   initialize$?: unknown;
 } = {}) {
-  TestBed.configureTestingModule({});
+  testInjector = new TestInjector();
   const dataService = {
     report$: new BehaviorSubject<unknown>(null),
     loading$: new BehaviorSubject<boolean>(false),
@@ -144,7 +146,7 @@ function setup({
   const result = renderWithServices(
     <AccessIntelligencePage />,
     [
-      [Injector, TestBed.inject(Injector)],
+      [Injector, testInjector.injector],
       [AccessIntelligenceDataService, dataService],
       [DrawerStateService, drawerStateService],
       [DialogService, dialogService],
@@ -174,7 +176,7 @@ function setup({
 
 async function flush() {
   await act(async () => {
-    TestBed.tick();
+    testInjector.flushEffects();
     await Promise.resolve();
   });
 }

@@ -13,7 +13,8 @@ import { VerifyDeleteRecoverRequest } from "@bitwarden/common/models/request/ver
 import { VerifyEmailRequest } from "@bitwarden/common/models/request/verify-email.request";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/react-core";
 import {
   Button,
   Callout,

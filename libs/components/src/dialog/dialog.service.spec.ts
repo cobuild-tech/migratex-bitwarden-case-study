@@ -10,7 +10,7 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { LogService } from "@bitwarden/logging";
 
-import { DialogService } from "./dialog.service";
+import { DefaultDialogService } from "./dialog.service";
 import { DrawerService } from "./drawer.service";
 
 @Component({
@@ -35,7 +35,7 @@ class InitialRouteComponent {}
 class OtherRouteComponent {}
 
 describe("DialogService", () => {
-  let service: DialogService;
+  let service: DefaultDialogService;
   let drawerService: DrawerService;
   let cdkDialog: MockProxy<CdkDialog>;
   let routerHarness: RouterTestingHarness;
@@ -49,7 +49,7 @@ describe("DialogService", () => {
 
     TestBed.configureTestingModule({
       providers: [
-        DialogService,
+        DefaultDialogService,
         { provide: CdkDialog, useValue: cdkDialog },
         {
           provide: AuthService,
@@ -70,7 +70,7 @@ describe("DialogService", () => {
     // Navigate to the initial route to set up the router state
     await routerHarness.navigateByUrl("/");
 
-    service = TestBed.inject(DialogService);
+    service = TestBed.inject(DefaultDialogService);
     drawerService = TestBed.inject(DrawerService);
     jest.spyOn(drawerService, "forceCloseAll");
   });

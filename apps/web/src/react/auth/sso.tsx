@@ -1,7 +1,10 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
-import { SsoClientType, SsoComponentService } from "@bitwarden/auth/angular";
+import {
+  SsoClientType,
+  SsoComponentService,
+} from "@bitwarden/auth/angular/sso/sso-component.service";
 import {
   LoginStrategyServiceAbstraction,
   LoginSuccessHandlerService,
@@ -23,10 +26,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { ToastService } from "@bitwarden/components";
-import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
-import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
 import {
+  ToastService,
   Button,
   ControlState,
   FormField,
@@ -37,6 +38,8 @@ import {
   useControlState,
   Validators,
 } from "@bitwarden/react-components";
+import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
+import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
 import {
   RouteParams,
   useI18n,

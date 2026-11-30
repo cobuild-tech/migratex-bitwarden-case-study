@@ -12,14 +12,13 @@ import {
   useSideNav,
 } from "@bitwarden/react-components";
 import { useI18n, useObservable, useRouteHref, useService } from "@bitwarden/react-core";
-import { useCoachmarkAnchor } from "@bitwarden/vault-react";
+import { useCoachmarkAnchor } from "@bitwarden/vault/react/vault-coachmark";
 
-import { UpgradeNavButtonComponent } from "../../app/billing/individual/upgrade/upgrade-nav-button/upgrade-nav-button/upgrade-nav-button.component";
 import {
   ProductSwitcherItem,
   ProductSwitcherService,
 } from "../../app/layouts/product-switcher/shared/product-switcher.service";
-import { AngularComponentHost } from "../angular-component-host";
+import { UpgradeNavButton } from "../billing/upgrade-nav";
 
 const NO_PRODUCTS: ProductSwitcherItem[] = [];
 
@@ -210,7 +209,7 @@ export function ProductSwitcher({ variant = "primary" }: { variant?: "primary" |
             active={product.isActive}
           />
         ))}
-      {showUpgrade && <AngularComponentHost component={UpgradeNavButtonComponent} />}
+      {showUpgrade && <UpgradeNavButton />}
       {more.length > 0 && (
         <section className="tw-mt-2 tw-flex tw-w-full tw-flex-col tw-gap-2 tw-border-0">
           <span className="tw-text-xs !tw-text-fg-nav tw-p-2 tw-pb-0">

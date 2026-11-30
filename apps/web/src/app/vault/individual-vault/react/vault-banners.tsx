@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { filter, firstValueFrom, map } from "rxjs";
 
@@ -11,7 +10,7 @@ import { MessageListener } from "@bitwarden/common/platform/messaging";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { Banner, Link } from "@bitwarden/react-components";
-import { useI18n, useService } from "@bitwarden/react-core";
+import { useI18n, useNavigate, useService } from "@bitwarden/react-core";
 
 import { OrganizationFreeTrialWarning } from "../../../../react/billing/billing-warnings";
 import { VerifyEmail } from "../../../../react/settings/account";
@@ -75,7 +74,7 @@ export type VaultBannersProps = {
 export function VaultBanners({ organizations = [], service }: VaultBannersProps) {
   const { t } = useI18n();
   // React navigation has no `state`; the payment page reads `launchPaymentModalAutomatically` from it.
-  const router = useService(Router);
+  const navigate = useNavigate();
   const accountService = useService(AccountService);
   const messageListener = useService(MessageListener);
   const ownService = useVaultBannersService();
@@ -119,7 +118,7 @@ export function VaultBanners({ organizations = [], service }: VaultBannersProps)
   };
 
   const navigateToPaymentMethod = (organizationId: string) =>
-    router.navigate(["organizations", organizationId, "billing", "payment-details"], {
+    navigate(["organizations", organizationId, "billing", "payment-details"], {
       state: { launchPaymentModalAutomatically: true },
     });
 

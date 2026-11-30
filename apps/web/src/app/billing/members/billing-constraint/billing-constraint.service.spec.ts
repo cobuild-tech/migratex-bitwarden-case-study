@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { of } from "rxjs";
 
@@ -8,16 +7,18 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/react-components";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import {
   ChangePlanDialogResultType,
-  openChangePlanDialog,
-} from "../../organizations/change-plan-dialog.component";
+  openReactChangePlanDialog,
+} from "../../../../react/billing/change-plan-dialog";
 
 import { BillingConstraintService, SeatLimitResult } from "./billing-constraint.service";
 
-jest.mock("../../organizations/change-plan-dialog.component");
+jest.mock("../../../../react/billing/change-plan-dialog");
 
 describe("BillingConstraintService", () => {
   let service: BillingConstraintService;
@@ -95,20 +96,23 @@ describe("BillingConstraintService", () => {
       refreshMetadataCache: jest.fn(),
     } as any;
 
-    (openChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
+    (openReactChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
 
-    TestBed.configureTestingModule({
-      providers: [
-        BillingConstraintService,
-        { provide: I18nService, useValue: i18nService },
-        { provide: DialogService, useValue: dialogService },
-        { provide: ToastService, useValue: toastService },
-        { provide: Router, useValue: router },
-        { provide: OrganizationMetadataServiceAbstraction, useValue: organizationMetadataService },
-      ],
-    });
+    const injector = new TestInjector([
+      {
+        provide: BillingConstraintService,
+        useFactory: (...args: ConstructorParameters<typeof BillingConstraintService>) =>
+          new BillingConstraintService(...args),
+        deps: [I18nService, DialogService, ToastService, Router],
+      },
+      { provide: I18nService, useValue: i18nService },
+      { provide: DialogService, useValue: dialogService },
+      { provide: ToastService, useValue: toastService },
+      { provide: Router, useValue: router },
+      { provide: OrganizationMetadataServiceAbstraction, useValue: organizationMetadataService },
+    ]);
 
-    service = TestBed.inject(BillingConstraintService);
+    service = injector.get(BillingConstraintService);
   });
 
   describe("checkSeatLimit", () => {
@@ -246,15 +250,13 @@ describe("BillingConstraintService", () => {
         seats: 10,
       });
       const mockDialogRef = { closed: of(ChangePlanDialogResultType.Closed) };
-      (openChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
+      (openReactChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
 
       const seatLimitReached = await service.seatLimitReached(result, organization, "invite");
 
-      expect(openChangePlanDialog).toHaveBeenCalledWith(dialogService, {
-        data: {
-          organizationId: organization.id,
-          productTierType: organization.productTierType,
-        },
+      expect(openReactChangePlanDialog).toHaveBeenCalledWith(dialogService, {
+        organizationId: organization.id,
+        productTierType: organization.productTierType,
       });
       expect(toastService.showToast).not.toHaveBeenCalled();
       expect(seatLimitReached).toBe(true);
@@ -268,7 +270,7 @@ describe("BillingConstraintService", () => {
       };
       const organization = createMockOrganization({ canEditSubscription: true, seats: 10 });
       const mockDialogRef = { closed: of(ChangePlanDialogResultType.Submitted) };
-      (openChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
+      (openReactChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
 
       const seatLimitReached = await service.seatLimitReached(result, organization, "invite");
 
@@ -307,15 +309,13 @@ describe("BillingConstraintService", () => {
       };
       const organization = createMockOrganization();
       const mockDialogRef = { closed: of(ChangePlanDialogResultType.Closed) };
-      (openChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
+      (openReactChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
 
       const seatLimitReached = await service.seatLimitReached(result, organization, "restore");
 
-      expect(openChangePlanDialog).toHaveBeenCalledWith(dialogService, {
-        data: {
-          organizationId: organization.id,
-          productTierType: organization.productTierType,
-        },
+      expect(openReactChangePlanDialog).toHaveBeenCalledWith(dialogService, {
+        organizationId: organization.id,
+        productTierType: organization.productTierType,
       });
       expect(seatLimitReached).toBe(true);
     });
@@ -328,7 +328,7 @@ describe("BillingConstraintService", () => {
       };
       const organization = createMockOrganization();
       const mockDialogRef = { closed: of(ChangePlanDialogResultType.Submitted) };
-      (openChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
+      (openReactChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
 
       const seatLimitReached = await service.seatLimitReached(result, organization, "restore");
 
@@ -562,7 +562,9 @@ describe("BillingConstraintService", () => {
           canEditSubscription: true,
           productTierType: ProductTierType.Free,
         });
-        const mockSimpleDialogRef = { closed: of(false) };
+        const mockSimpleDialogRef = { closed: of(false) } as unknown as ReturnType<
+          typeof dialogService.openSimpleDialogRef
+        >;
         dialogService.openSimpleDialogRef.mockReturnValue(mockSimpleDialogRef);
 
         await service.seatLimitReached(result, organization, "restore");
@@ -598,7 +600,9 @@ describe("BillingConstraintService", () => {
           canEditSubscription: true,
           productTierType: ProductTierType.Free,
         });
-        const mockSimpleDialogRef = { closed: of(true) };
+        const mockSimpleDialogRef = { closed: of(true) } as unknown as ReturnType<
+          typeof dialogService.openSimpleDialogRef
+        >;
         dialogService.openSimpleDialogRef.mockReturnValue(mockSimpleDialogRef);
 
         await service.seatLimitReached(result, organization, "restore");
@@ -619,7 +623,9 @@ describe("BillingConstraintService", () => {
           canEditSubscription: true,
           productTierType: ProductTierType.Enterprise,
         });
-        const mockSimpleDialogRef = { closed: of(true) };
+        const mockSimpleDialogRef = { closed: of(true) } as unknown as ReturnType<
+          typeof dialogService.openSimpleDialogRef
+        >;
         dialogService.openSimpleDialogRef.mockReturnValue(mockSimpleDialogRef);
 
         await expect(service.seatLimitReached(result, organization, "restore")).rejects.toThrow(

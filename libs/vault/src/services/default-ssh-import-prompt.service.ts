@@ -8,7 +8,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SshKeyApi } from "@bitwarden/common/vault/models/api/ssh-key.api";
 import { SshKeyData } from "@bitwarden/common/vault/models/data/ssh-key.data";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { SshKeyPasswordPromptComponent } from "@bitwarden/importer-ui";
 import { import_ssh_key, SshKeyImportError, SshKeyView } from "@bitwarden/sdk-internal";
 

@@ -10,7 +10,7 @@ import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 import { SecretListView } from "../models/view/secret-list.view";
 import { SecretService } from "../secrets/secret.service";
 import { NewMenu } from "../shared/new-menu.react";
-import { SecretsListComponent } from "../shared/secrets-list.component";
+import { copySecretUuid } from "../shared/secret-copy-actions";
 import { SecretsList } from "../shared/secrets-list.react";
 import { useSmRefresh } from "../shared/use-sm-refresh.react";
 import {
@@ -61,7 +61,7 @@ export function TrashPage() {
         onViewSecret={() => undefined}
         onCopySecretName={() => undefined}
         onCopySecretValue={() => undefined}
-        onCopySecretUuid={(id) => SecretsListComponent.copySecretUuid(id, platform, i18n)}
+        onCopySecretUuid={(id) => copySecretUuid(id, platform, i18n)}
         onDeleteSecrets={(items) =>
           dialogs.open<string[], SecretHardDeleteDialogData>(SecretHardDeleteDialog, {
             data: { organizationId, secretIds: items.map((item) => item.id) },

@@ -4,19 +4,22 @@ import { firstValueFrom, lastValueFrom, Observable, of } from "rxjs";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { DialogService } from "@bitwarden/components";
-import { Banner, Callout, Link } from "@bitwarden/react-components";
+import { Banner, Callout, DialogService, Link } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
-import { SubscriberBillingClient } from "../../app/billing/clients";
-import { OrganizationWarningsService } from "../../app/billing/organizations/warnings/services";
+import { SubscriberBillingClient } from "../../app/billing/clients/subscriber-billing.client";
+import { OrganizationWarningsService } from "../../app/billing/organizations/warnings/services/organization-warnings.service";
 import {
   OrganizationFreeTrialWarning as FreeTrialWarning,
   OrganizationResellerRenewalWarning as ResellerRenewalWarning,
   OrganizationScheduledPriceIncreaseWarning as ScheduledPriceIncreaseWarning,
 } from "../../app/billing/organizations/warnings/types";
-import { EditBillingAddressDialogComponent } from "../../app/billing/payment/components";
+import {
+  EditBillingAddressDialog,
+  EditBillingAddressDialogData,
+  EditBillingAddressDialogResult,
+} from "./payment-dialogs";
 import { NonIndividualSubscriber } from "../../app/billing/types";
 import { TaxIdWarningType, TaxIdWarningTypes } from "../../app/billing/warnings/types";
 
@@ -205,9 +208,12 @@ export function TaxIdWarning({
   const edit = async () => {
     const billingAddress = await billing.getBillingAddress(subscriber);
     const result = await lastValueFrom(
-      EditBillingAddressDialogComponent.open(dialogs, {
-        data: { subscriber, billingAddress, taxIdWarning: warning ?? undefined },
-      }).closed,
+      dialogs.open<EditBillingAddressDialogResult, EditBillingAddressDialogData>(
+        EditBillingAddressDialog,
+        {
+          data: { subscriber, billingAddress, taxIdWarning: warning ?? undefined },
+        },
+      ).closed,
     );
     if (result?.type === "success") {
       onBillingAddressUpdated?.();

@@ -17,7 +17,7 @@ import {
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 
-import { BulkUserDetails } from "./bulk-status.component";
+import { BulkUserDetails } from "./bulk-status.types";
 
 @Directive()
 export abstract class BaseBulkConfirmComponent implements OnInit {

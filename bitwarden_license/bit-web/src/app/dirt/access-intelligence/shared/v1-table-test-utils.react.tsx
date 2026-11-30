@@ -1,5 +1,4 @@
 import { Injector, signal } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
 import { ReactElement } from "react";
 import { BehaviorSubject, of } from "rxjs";
 
@@ -18,6 +17,7 @@ import { CipherId } from "@bitwarden/common/types/guid";
 import { ToastService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 
+import { currentTestInjector, resetTestInjector } from "../v2/shared/tab-test-utils.react";
 import { AccessIntelligenceCoachmarkService } from "../onboarding/access-intelligence-coachmark.service";
 
 import type { ApplicationTableDataSource } from "./app-table-row-scrollable.component";
@@ -58,7 +58,7 @@ export function enriched(
 
 /** Mocks shaped like the Angular spec's `RiskInsightsDataService` / security-tasks mocks. */
 export function createV1Mocks() {
-  TestBed.configureTestingModule({});
+  resetTestInjector();
   const drawerDetails$ = new BehaviorSubject<DrawerDetails>({
     open: false,
     invokerId: "",
@@ -115,7 +115,7 @@ export function renderV1(ui: ReactElement, mocks: V1Mocks, params: Record<string
   return renderWithServices(
     ui,
     [
-      [Injector, TestBed.inject(Injector)],
+      [Injector, currentTestInjector().injector],
       [RiskInsightsDataService, mocks.dataService],
       [AccessIntelligenceSecurityTasksService, mocks.securityTasksService],
       [AccessIntelligenceCoachmarkService, mocks.coachmarkService],

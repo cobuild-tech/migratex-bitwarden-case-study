@@ -7,12 +7,12 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { DialogService } from "@bitwarden/react-components";
 import { useService } from "@bitwarden/react-core";
+import { CollectionDialogOpenParams } from "@bitwarden/vault/tokens/collection-dialog.token";
 import {
-  CollectionDialogOpenParams,
   CollectionDialogOutcome,
   CollectionDialogRef,
   CollectionDialogTab,
-} from "@bitwarden/vault";
+} from "@bitwarden/vault/tokens/collection-dialog.token";
 
 import {
   CollectionDialogAction,

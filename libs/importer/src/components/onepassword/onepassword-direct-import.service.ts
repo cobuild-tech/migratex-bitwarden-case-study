@@ -4,7 +4,7 @@ import { CollectionView } from "@bitwarden/common/admin-console/models/collectio
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
-import { DialogRef, DialogService } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/components/dialog/dialog.contract";
 
 import {
   OnePasswordErrorField,

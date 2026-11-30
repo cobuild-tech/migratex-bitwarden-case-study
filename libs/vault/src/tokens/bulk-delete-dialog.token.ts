@@ -1,7 +1,7 @@
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
 export interface BulkDeleteDialogParams {
   cipherIds?: string[];

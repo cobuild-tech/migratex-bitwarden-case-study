@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { BadgeVariant } from "@bitwarden/components";
+import type { BadgeVariant } from "@bitwarden/components";
 
 /**
  * Weak password details containing the score

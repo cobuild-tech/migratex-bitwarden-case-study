@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { ReplaySubject } from "rxjs";
 
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
@@ -6,6 +5,7 @@ import {
   Environment,
   EnvironmentService,
 } from "@bitwarden/common/platform/abstractions/environment.service";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { PeopleTableDataSource, peopleFilter } from "./people-table-data-source";
 
@@ -20,6 +20,8 @@ interface MockUser {
 class TestPeopleTableDataSource extends PeopleTableDataSource<any> {
   protected statusType = OrganizationUserStatusType;
 }
+
+let testInjector: TestInjector;
 
 describe("PeopleTableDataSource", () => {
   let dataSource: TestPeopleTableDataSource;
@@ -49,13 +51,11 @@ describe("PeopleTableDataSource", () => {
       environment$: environmentSubject.asObservable(),
     } as any;
 
-    TestBed.configureTestingModule({
-      providers: [{ provide: EnvironmentService, useValue: mockEnvironmentService }],
-    });
+    testInjector = new TestInjector([
+      { provide: EnvironmentService, useValue: mockEnvironmentService },
+    ]);
 
-    dataSource = TestBed.runInInjectionContext(
-      () => new TestPeopleTableDataSource(mockEnvironmentService),
-    );
+    dataSource = testInjector.run(() => new TestPeopleTableDataSource(mockEnvironmentService));
   });
 
   describe("limitAndUncheckExcess", () => {

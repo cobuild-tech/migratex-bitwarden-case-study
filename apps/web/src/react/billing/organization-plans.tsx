@@ -36,7 +36,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { Cart, CartSummaryComponent, Discount } from "@bitwarden/pricing";
+import { Cart } from "@bitwarden/pricing/types/cart";
+import { Discount } from "@bitwarden/pricing/types/discount";
 import {
   Button,
   Callout,
@@ -58,16 +59,17 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
 
-import { PreviewInvoiceClient, SubscriberBillingClient } from "../../app/billing/clients";
+import { PreviewInvoiceClient } from "../../app/billing/clients/preview-invoice.client";
+import { SubscriberBillingClient } from "../../app/billing/clients/subscriber-billing.client";
 import { DEFAULT_TRIAL_LENGTH_DAYS } from "../../app/billing/constants";
 import { PremiumOrgUpgradeService } from "../../app/billing/individual/upgrade/premium-org-upgrade-payment/services/premium-org-upgrade.service";
 import { tokenizablePaymentMethodToLegacyEnum } from "../../app/billing/payment/types";
 import { InvoicePreviewService } from "../../app/billing/services/invoice-preview.service";
 import { SubscriptionDiscountService } from "../../app/billing/services/subscription-discount.service";
-import { OrganizationSelfHostingLicenseUploaderComponent } from "../../app/billing/shared/self-hosting-license-uploader/organization-self-hosting-license-uploader.component";
-import { AngularComponentHost } from "../angular-component-host";
+import { OrganizationSelfHostingLicenseUploader } from "./self-hosting-license-uploader";
 
 import { formatDollars } from "./billing-format";
+import { CartSummary } from "./cart-summary";
 import {
   BillingAddressFields,
   emptyBillingAddress,
@@ -611,10 +613,7 @@ export function OrganizationPlans({
         </>
       )}
       {selfHosted && (
-        <AngularComponentHost
-          component={OrganizationSelfHostingLicenseUploaderComponent}
-          outputs={{ onLicenseFileUploaded: (id: string) => onLicenseFileUploaded(id) }}
-        />
+        <OrganizationSelfHostingLicenseUploader onLicenseFileUploaded={onLicenseFileUploaded} />
       )}
       {ctx && !selfHosted && (
         <SubmitForm onSubmit={submit} className={sponsoredPlanLayout ? "tw-pt-2" : "tw-pt-6"}>
@@ -821,10 +820,7 @@ export function OrganizationPlans({
                 )}
                 {cart && (
                   <div className={cost.previewFailed ? "tw-hidden" : undefined}>
-                    <AngularComponentHost
-                      component={CartSummaryComponent}
-                      inputs={{ cart, showDiscountBadges: true }}
-                    />
+                    <CartSummary cart={cart} showDiscountBadges />
                   </div>
                 )}
               </div>

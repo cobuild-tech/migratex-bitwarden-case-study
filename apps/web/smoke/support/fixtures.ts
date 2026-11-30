@@ -1,4 +1,24 @@
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, join, normalize, resolve, sep } from "node:path";
+
 import { expect, Page, test as base } from "@playwright/test";
+
+const BUILD = process.env.SMOKE_BUILD ?? "commercial-dev";
+const DIST_DIR = resolve(__dirname, "../../../../dist/apps/web", BUILD);
+const STATIC_ROUTING = process.env.SMOKE_STATIC_ROUTING === "1";
+
+const CONTENT_TYPES: Record<string, string> = {
+  ".css": "text/css",
+  ".html": "text/html; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".js": "text/javascript",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".wasm": "application/wasm",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+};
 
 /**
  * The web vault calls its server on its own origin (apps/web/config/base.json has no `urls`).
@@ -61,6 +81,37 @@ async function stubServer(page: Page, observation: Observation) {
   );
 }
 
+/**
+ * Serves a built vault through Playwright request routing. This is equivalent to serve-dist.mjs,
+ * but works in managed runners that do not allow a process to bind a localhost port.
+ */
+async function stubStaticBuild(page: Page) {
+  if (!existsSync(join(DIST_DIR, "index.html"))) {
+    throw new Error(`No build at ${DIST_DIR}. Build it first.`);
+  }
+  await page.route("https://web-vault.test/**", async (route) => {
+    const url = new URL(route.request().url());
+    const pathname = decodeURIComponent(url.pathname);
+    let file: string | null = normalize(join(DIST_DIR, pathname));
+    if (file !== DIST_DIR && !file.startsWith(`${DIST_DIR}${sep}`)) {
+      await route.fulfill({ status: 403 });
+      return;
+    }
+    if (!existsSync(file) || statSync(file).isDirectory()) {
+      file = pathname === "/" || extname(pathname) === "" ? join(DIST_DIR, "index.html") : null;
+    }
+    if (file == null) {
+      await route.fulfill({ status: 404 });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: CONTENT_TYPES[extname(file)] ?? "application/octet-stream",
+      body: readFileSync(file),
+    });
+  });
+}
+
 function collectErrors(page: Page, observation: Observation) {
   page.on("pageerror", (error) => observation.errors.push(`pageerror: ${error.message}`));
   page.on("console", (message) => {
@@ -106,7 +157,7 @@ export async function openRoute(page: Page, hash: string) {
 
 /** Whether the app rendered its router outlet, or is still on the boot spinner. */
 export async function booted(page: Page): Promise<boolean> {
-  return (await page.locator("app-root router-outlet").count()) > 0;
+  return (await page.locator('app-root router-outlet, #root[data-app-shell="react"]').count()) > 0;
 }
 
 const DEEP_LINK_KEY = "global_router_deepLinkRedirectUrl";
@@ -135,12 +186,15 @@ export function currentRoute(page: Page): string {
  * With SMOKE_BASE_URL set, the suite drives a deployed vault and its real server instead of a
  * local build with stubs. See README.md.
  */
-export const REAL_SERVER = !!process.env.SMOKE_BASE_URL;
+export const REAL_SERVER = !!process.env.SMOKE_BASE_URL && !STATIC_ROUTING;
 
 export const test = base.extend<{ observation: Observation }>({
   observation: async ({ page }, use) => {
     const observation: Observation = { serverCalls: [], errors: [] };
     collectErrors(page, observation);
+    if (STATIC_ROUTING) {
+      await stubStaticBuild(page);
+    }
     if (!REAL_SERVER) {
       await stubServer(page, observation);
     }

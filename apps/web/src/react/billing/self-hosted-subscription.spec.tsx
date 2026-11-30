@@ -13,10 +13,8 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogScope, DialogService, ToastService } from "@bitwarden/react-components";
 
-import { UpdateLicenseDialogComponent } from "../../app/billing/shared/update-license-dialog.component";
 import { UpdateLicenseDialogResult } from "../../app/billing/shared/update-license-types";
 
 import { renderWithServices } from "./billing-test-utils";
@@ -29,18 +27,11 @@ import {
   SelfHostedPremiumPage,
 } from "./self-hosted-subscription";
 
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: () => createElement("div", { "data-testid": "angular-component" }),
-}));
 jest.mock("../web-header", () => ({
   WebHeader: () => createElement("header", null),
 }));
 
-jest.mock("../../app/billing/shared/update-license-dialog.component", () => ({
-  UpdateLicenseDialogComponent: { open: jest.fn() },
-}));
-
-const openDialog = UpdateLicenseDialogComponent.open as jest.Mock;
+const openDialog = jest.fn();
 
 function dialogResult(result: unknown) {
   const closed = new Subject<unknown>();
@@ -131,7 +122,7 @@ describe("SelfHostedAccountSubscriptionPage", () => {
     const r = renderWithServices(createElement(SelfHostedAccountSubscriptionPage), [
       [AccountService, { activeAccount$: of(account) }],
       [ApiService, api],
-      [AngularDialogService, {}],
+      [DialogService, { open: openDialog }],
       [EnvironmentService, environment],
     ]);
     return { api, ...r };
@@ -287,9 +278,10 @@ describe("SelfHostedOrganizationSubscriptionPage", () => {
     expect(screen.getByText("licenseAndBillingManagementDesc")).toBeTruthy();
   });
 
-  it("keeps provider-managed subscription content in the Angular rollback host", async () => {
+  it("shows the provider-managed notice when the subscription cannot be viewed", async () => {
     setupOrganization({ canViewSubscription: false });
-    expect(await screen.findByTestId("angular-component")).toBeTruthy();
+    expect(await screen.findByText(/^billingManagedByProvider/)).toBeTruthy();
+    expect(screen.getByText("billingContactProviderForAssistance")).toBeTruthy();
   });
 });
 
@@ -300,7 +292,7 @@ describe("SelfHostedPremiumPage", () => {
     const r = renderWithServices(createElement(SelfHostedPremiumPage), [
       [AccountService, { activeAccount$: of(account) }],
       [BillingAccountProfileStateService, { hasPremiumPersonally$: () => premium$ }],
-      [AngularDialogService, {}],
+      [DialogService, { open: openDialog }],
       [EnvironmentService, environment],
       [ToastService, toast],
       [ConfigService, { getFeatureFlag$: () => of(vfo1) }],

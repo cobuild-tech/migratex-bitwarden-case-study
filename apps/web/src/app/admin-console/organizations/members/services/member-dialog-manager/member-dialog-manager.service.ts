@@ -7,9 +7,10 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { CenterPositionStrategy, DialogService, ToastService } from "@bitwarden/components";
+import { CenterPositionStrategy, DialogService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
+import { Vfo1TerminologyService } from "@bitwarden/vault/services/vfo1-terminology.service";
 import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";

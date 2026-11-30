@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of, Subject } from "rxjs";
@@ -21,6 +20,7 @@ import {
   PasswordRepromptService,
   VaultItemDialogComponent,
 } from "@bitwarden/vault";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { AssignCollectionsWebComponent } from "../components/assign-collections";
 
@@ -30,6 +30,11 @@ import { WebVaultItemActionsService } from "./vault-item-actions.service";
 const flushMicrotasks = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 describe("WebVaultItemActionsService", () => {
+  let testInjector: TestInjector;
+
+  afterEach(() => {
+    testInjector?.destroy();
+  });
   const userId = "user-1" as UserId;
   const cipherId = "cipher-1" as CipherId;
 
@@ -115,21 +120,19 @@ describe("WebVaultItemActionsService", () => {
       .mockClear()
       .mockReturnValue({ closed: of(undefined) } as unknown as DialogRef<never>);
 
-    TestBed.configureTestingModule({
-      providers: [
-        WebVaultItemActionsService,
-        { provide: AccountService, useValue: accountService },
-        { provide: CipherService, useValue: cipherService },
-        { provide: DefaultCipherFormConfigService, useValue: cipherFormConfigService },
-        { provide: DialogService, useValue: dialogService },
-        { provide: I18nService, useValue: i18nService },
-        { provide: PasswordRepromptService, useValue: passwordRepromptService },
-        { provide: Router, useValue: router },
-        { provide: ToastService, useValue: toastService },
-      ],
-    });
+    testInjector = new TestInjector([
+      WebVaultItemActionsService,
+      { provide: AccountService, useValue: accountService },
+      { provide: CipherService, useValue: cipherService },
+      { provide: DefaultCipherFormConfigService, useValue: cipherFormConfigService },
+      { provide: DialogService, useValue: dialogService },
+      { provide: I18nService, useValue: i18nService },
+      { provide: PasswordRepromptService, useValue: passwordRepromptService },
+      { provide: Router, useValue: router },
+      { provide: ToastService, useValue: toastService },
+    ]);
 
-    service = TestBed.inject(WebVaultItemActionsService);
+    service = testInjector.get(WebVaultItemActionsService);
   });
 
   afterEach(() => {

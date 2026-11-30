@@ -1,5 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 
+import { createWebRouteTable, GuardRejectedError } from "@bitwarden/react-core";
+
 import { startWebReact } from "./start";
 
 const bind = jest.fn();
@@ -13,7 +15,14 @@ jest.mock("@bitwarden/web-vault/react/shell-flip/start-web-services", () => ({
 
 jest.mock("@bitwarden/web-vault/react/shell-flip/app-shell/app", () => {
   const { Outlet } = jest.requireActual("react-router-dom");
-  return { App: () => <Outlet /> };
+  return {
+    App: () => (
+      <>
+        <p>app shell</p>
+        <Outlet />
+      </>
+    ),
+  };
 });
 
 jest.mock("@bitwarden/web-vault/react/shell-flip/route-security", () => ({
@@ -59,6 +68,7 @@ describe("startWebReact", () => {
 
     expect(startWebServices).toHaveBeenCalledWith({ layers: undefined });
     expect(bind).toHaveBeenCalledTimes(1);
+    expect(document.getElementById("root")).toHaveAttribute("data-app-shell", "react");
     await waitFor(() => expect(screen.getByText("route page")).toBeInTheDocument());
   });
 
@@ -78,5 +88,48 @@ describe("startWebReact", () => {
 
     expect(startWebServices).toHaveBeenCalledWith({ layers: [layer] });
     await waitFor(() => expect(screen.getByText("route page")).toBeInTheDocument());
+  });
+
+  describe("when a guard rejects", () => {
+    const rejectingTable = () => [
+      { index: true, element: <p>home page</p> },
+      {
+        path: "guarded",
+        loader: () => {
+          throw new GuardRejectedError("authGuard");
+        },
+        element: <p>guarded page</p>,
+      },
+    ];
+
+    it("goes to / on the first page load instead of leaving the vault, keeping the shell", async () => {
+      jest.mocked(createWebRouteTable).mockReturnValueOnce(rejectingTable() as never);
+      window.history.replaceState(null, "", "#/guarded");
+      const back = jest.spyOn(window.history, "go");
+
+      await startWebReact({ flavor: "oss" });
+
+      await waitFor(() => expect(screen.getByText("home page")).toBeInTheDocument());
+      expect(window.location.hash).toBe("#/");
+      expect(screen.getByText("app shell")).toBeInTheDocument();
+      expect(screen.queryByText("guarded page")).not.toBeInTheDocument();
+      expect(back).not.toHaveBeenCalled();
+      back.mockRestore();
+    });
+
+    it("steps back to the previous in-app page after an in-app navigation", async () => {
+      jest.mocked(createWebRouteTable).mockReturnValueOnce(rejectingTable() as never);
+      window.history.replaceState(null, "", "#/");
+      const back = jest.spyOn(window.history, "go");
+
+      await startWebReact({ flavor: "oss" });
+      await waitFor(() => expect(screen.getByText("home page")).toBeInTheDocument());
+      window.history.pushState({ usr: null, key: "k", idx: 1 }, "", "#/guarded");
+      window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+
+      await waitFor(() => expect(back).toHaveBeenCalledWith(-1));
+      expect(screen.getByText("app shell")).toBeInTheDocument();
+      back.mockRestore();
+    });
   });
 });

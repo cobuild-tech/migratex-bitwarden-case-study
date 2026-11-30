@@ -121,7 +121,7 @@ Each cipher type has a dedicated view section component in:
 | Icon builder        | `libs/common/src/vault/icon/build-cipher-icon.ts` (switch on `CipherType`)          |
 | Vault filter model  | `libs/vault/src/models/vault-filter.model.ts`                                       |
 | Filter function     | `libs/vault/src/models/filter-function.ts`                                          |
-| Web type filter     | `apps/web/src/app/vault/individual-vault/vault-filter/`                             |
+| Web type filter     | `apps/web/src/app/vault/individual-vault/react/vault-filter-data.ts` (React)        |
 | Desktop type filter | `apps/desktop/src/vault/app/vault/vault-filter/filters/type-filter.component.ts`    |
 | Desktop v3 filter   | `apps/desktop/src/vault/app/vault-v3/vault-filter/filters/type-filter.component.ts` |
 | Angular lib filter  | `libs/angular/src/vault/vault-filter/components/type-filter.component.ts`           |
@@ -292,8 +292,7 @@ The `RestrictedItemTypesService` (`libs/common/src/vault/services/restricted-ite
 
 However, if the new type should appear in the policy configuration UI:
 
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts`
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.html`
+- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts` (the policy definition; it is a simple toggle with no per-type template)
 
 CLI restricted types service:
 

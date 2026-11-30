@@ -9,12 +9,11 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogService, ToastService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 
 import { ProjectService } from "../projects/project.service";
-import { OperationType } from "../secrets/dialog/secret-dialog.component";
+import { OperationType } from "../secrets/dialog/secret-dialog.types";
 import { SecretService } from "../secrets/secret.service";
 import { ServiceAccountDialog } from "../service-accounts/dialog/service-account-dialog.react";
 import { ServiceAccountService } from "../service-accounts/service-account.service";
@@ -109,7 +108,6 @@ function setup({
         },
       ],
       [DialogService, { open, closeAll }],
-      [AngularDialogService, { open: jest.fn() }],
       [Router, { navigate: jest.fn() }],
       [PlatformUtilsService, {}],
       [

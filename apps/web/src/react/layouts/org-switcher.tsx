@@ -14,7 +14,7 @@ import {
   useRouteHref,
   useService,
 } from "@bitwarden/react-core";
-import { orgIconTile } from "@bitwarden/vault";
+import { orgIconTile } from "@bitwarden/vault/models/vault-icon-tile";
 
 import { useFeatureFlag } from "./layout-hooks";
 

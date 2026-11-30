@@ -12,8 +12,8 @@ import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-repromp
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LogService } from "@bitwarden/logging";
 import { useObservable, useOptionalService, useService } from "@bitwarden/react-core";
-import { CipherFormConfigService } from "@bitwarden/vault";
-import { VaultItemDialogResult } from "@bitwarden/vault-react";
+import { CipherFormConfigService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
+import { VaultItemDialogResult } from "@bitwarden/vault/react/vault-item-dialog-data";
 
 import { AdminConsoleCipherFormConfigService } from "../../app/vault/org-vault/services/admin-console-cipher-form-config.service";
 import { useWebVaultDialogs } from "../vault/web-vault-item-dialog";

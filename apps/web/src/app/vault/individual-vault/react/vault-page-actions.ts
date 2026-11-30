@@ -17,26 +17,26 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import type { DialogRef, DialogService, SimpleDialogOptions } from "@bitwarden/react-components";
-import {
-  AttachmentDialogResult,
-  CipherFormConfig,
-  FolderFilter,
-  VaultItemDialogMode,
-} from "@bitwarden/vault";
+import { AttachmentDialogResult } from "@bitwarden/vault/react/cipher-form-login-data";
+import { VaultItemDialogMode } from "@bitwarden/vault/react/vault-item-dialog-data";
+import { CipherFormConfig } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
+import { FolderFilter } from "@bitwarden/vault/models/vault-filter.type";
 import {
   AddEditFolderDialogResult,
-  AddItemDialogCloseResult,
   BulkDeleteDialogResult,
   CollectionAssignmentResult,
+} from "@bitwarden/vault/react/collection-folder-dialogs-data";
+import { AddItemDialogCloseResult } from "@bitwarden/vault/react/new-item-menu-data";
+import {
   openAddEditFolderDialog,
-  openAddItemDialog,
   openAssignCollectionsDialog,
   openBulkDeleteDialog,
   openDeleteSharedFolderDialog,
   PasswordReprompt,
-  VaultItemDialogParams,
-  VaultItemDialogResult,
 } from "@bitwarden/vault-react";
+import { openAddItemDialog } from "@bitwarden/vault/react/new-item-menu";
+import { VaultItemDialogParams } from "@bitwarden/vault/react/vault-item-dialog";
+import { VaultItemDialogResult } from "@bitwarden/vault/react/vault-item-dialog-data";
 
 import {
   CollectionDialogAction,

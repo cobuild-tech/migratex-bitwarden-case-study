@@ -20,7 +20,8 @@ import {
   Tooltip,
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useService } from "@bitwarden/react-core";
-import { OrganizationNameBadge, vfo1IconClass, vfo1Key } from "@bitwarden/vault-react";
+import { OrganizationNameBadge } from "@bitwarden/vault/react/leaves";
+import { vfo1IconClass, vfo1Key } from "@bitwarden/vault/react/collection-folder-dialogs-data";
 
 import type { GroupView } from "../../../app/admin-console/organizations/core";
 import { CollectionPermission } from "../../../app/admin-console/organizations/shared/components/access-selector/access-selector.models";

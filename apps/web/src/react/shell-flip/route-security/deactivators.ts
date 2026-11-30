@@ -4,9 +4,9 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { CanDeactivate, ServiceLocator } from "@bitwarden/react-core";
-import { SendFormService } from "@bitwarden/send-ui";
+import { SendFormService } from "@bitwarden/send-ui/send-form/abstractions/send-form.service";
 
-import { policiesDeactivateHandler } from "../../../app/admin-console/organizations/policies";
+import { policiesDeactivateHandler } from "../../../app/admin-console/organizations/policies/policies-deactivate-handler";
 import { unsavedSendEditsHandler } from "../../../app/tools/guards/unsaved-send-edits-handler";
 
 /**

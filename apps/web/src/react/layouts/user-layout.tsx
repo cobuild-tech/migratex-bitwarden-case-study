@@ -13,8 +13,8 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { useObservable, useService } from "@bitwarden/react-core";
-import { SendPolicyService } from "@bitwarden/send-ui";
-import { CoachmarkService } from "@bitwarden/vault";
+import { SendPolicyService } from "@bitwarden/send-ui/services/send-policy.service";
+import { CoachmarkService } from "@bitwarden/vault/components/coachmark/coachmark.service";
 import { useSignalValue, VaultNavSection } from "@bitwarden/vault-react";
 
 import { PremiumSubscriptionRoutingService } from "../../app/billing/individual/services/premium-subscription-routing.service";

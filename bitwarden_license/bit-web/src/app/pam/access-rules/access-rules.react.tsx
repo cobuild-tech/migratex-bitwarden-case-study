@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
@@ -28,7 +27,14 @@ import {
   Tooltip,
   Typography,
 } from "@bitwarden/react-components";
-import { useI18n, useNavigate, useObservable, useParams, useService } from "@bitwarden/react-core";
+import {
+  formatDate,
+  useI18n,
+  useNavigate,
+  useObservable,
+  useParams,
+  useService,
+} from "@bitwarden/react-core";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 import {

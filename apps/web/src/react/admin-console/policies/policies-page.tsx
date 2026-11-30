@@ -21,8 +21,6 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { getById } from "@bitwarden/common/platform/misc";
-// Definitions without a React editor keep their Angular drawer, opened through the Angular service.
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import {
   Badge,
   Breadcrumb,
@@ -46,18 +44,14 @@ import {
   useService,
 } from "@bitwarden/react-core";
 
-import {
-  BasePolicyEditDefinition,
-  POLICY_EDIT_REGISTER,
-  PolicyEditDialogResult,
-  PolicyEditDrawerComponent,
-  registerPoliciesDeactivateHandler,
-} from "../../../app/admin-console/organizations/policies";
+import { registerPoliciesDeactivateHandler } from "../../../app/admin-console/organizations/policies/policies-deactivate-handler";
 import { WebHeader } from "../../web-header";
 
 import { ossReactPolicyEditors } from "./editors";
+import { PolicyEditDialogResult, WebPolicyDefinition } from "./policy-definition";
 import { PolicyEditDrawer, PolicyEditDrawerData } from "./policy-edit-drawer";
 import { REACT_POLICY_EDITORS, ReactPolicyEditors } from "./policy-editor";
+import { POLICY_EDIT_REGISTER } from "./policy-register";
 import {
   PolicyDefinition,
   PolicySection,
@@ -68,11 +62,11 @@ import {
 
 // The locator resolves Angular injection tokens as well as abstract-class tokens.
 const POLICY_REGISTER_TOKEN = POLICY_EDIT_REGISTER as unknown as ServiceToken<
-  BasePolicyEditDefinition[]
+  readonly WebPolicyDefinition[]
 >;
 const REACT_EDITORS_TOKEN = REACT_POLICY_EDITORS as unknown as ServiceToken<ReactPolicyEditors>;
 
-/** The open drawer, Angular or React: both refs close through their discard-edits predicate. */
+/** The open React drawer ref closes through its discard-edits predicate. */
 type OpenDrawerRef = {
   close: () => Promise<{ closed: boolean }>;
   closed: Observable<unknown>;
@@ -81,9 +75,7 @@ type OpenDrawerRef = {
 /**
  * React port of `PoliciesComponent` (`organizations/:organizationId/settings/policies`). The list,
  * VFO1 labels, `display$` filtering, `?policyId=` launch and the unsaved-edits deactivate check are
- * React. Every OSS and bit-web policy has a React editor (u22 packages b–c); a definition without one
- * (an editor component or custom dialog not in `REACT_POLICY_EDITORS`) still opens its Angular
- * drawer.
+ * React. Every OSS and bit-web policy has a React editor (u22 packages b–c).
  */
 export function PoliciesPage() {
   const { t } = useI18n();
@@ -94,7 +86,6 @@ export function PoliciesPage() {
   const policyApi = useService(PolicyApiServiceAbstraction);
   const policyService = useService(PolicyService);
   const config = useService(ConfigService);
-  const angularDialogs = useService(AngularDialogService);
   const dialogs = useService(DialogService);
   const register = useService(POLICY_REGISTER_TOKEN);
   // bit-web provides its own map; the OSS build provides none.
@@ -164,20 +155,13 @@ export function PoliciesPage() {
     org: Organization,
   ): Promise<OpenDrawerRef | undefined> => {
     const { editor } = policy;
-    // Each dialog service only closes its own drawers, so close the open one (Angular or React)
-    // first; its discard-edits prompt can keep it open.
+    // Close the open drawer first; its discard-edits prompt can keep it open.
     const open = drawerRef.current;
     if (open && !(await open.close()).closed) {
       return undefined;
     }
-    if (editor.kind === "react") {
-      return dialogs.openDrawer<PolicyEditDialogResult, PolicyEditDrawerData>(PolicyEditDrawer, {
-        data: { policy: editor.definition, organization: org, editor: editor.editor },
-      });
-    }
-    const dialogComponent = editor.definition.editDialogComponent ?? PolicyEditDrawerComponent;
-    return dialogComponent.openDrawer(angularDialogs, {
-      data: { policy: editor.definition, organization: org },
+    return dialogs.openDrawer<PolicyEditDialogResult, PolicyEditDrawerData>(PolicyEditDrawer, {
+      data: { policy: editor.definition, organization: org, editor: editor.editor },
     });
   };
 

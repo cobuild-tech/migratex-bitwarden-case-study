@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { BehaviorSubject } from "rxjs";
 
 import { AuthRequestServiceAbstraction } from "@bitwarden/auth/common";
@@ -16,10 +15,16 @@ import {
 } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { VaultBannersService, VisibleVaultBanner } from "./vault-banners.service";
 
 describe("VaultBannersService", () => {
+  let testInjector: TestInjector;
+
+  afterEach(() => {
+    testInjector?.destroy();
+  });
   let service: VaultBannersService;
   const isSelfHost = jest.fn().mockReturnValue(false);
   const hasPremiumFromAnySource$ = new BehaviorSubject<boolean>(false);
@@ -40,35 +45,45 @@ describe("VaultBannersService", () => {
     isSelfHost.mockClear();
     getEmailVerified.mockClear().mockResolvedValue(true);
 
-    TestBed.configureTestingModule({
-      providers: [
-        VaultBannersService,
-        {
-          provide: PlatformUtilsService,
-          useValue: { isSelfHost },
-        },
-        {
-          provide: BillingAccountProfileStateService,
-          useValue: { hasPremiumFromAnySource$: () => hasPremiumFromAnySource$ },
-        },
-        {
-          provide: StateProvider,
-          useValue: fakeStateProvider,
-        },
-        {
-          provide: AccountService,
-          useValue: { accounts$ },
-        },
-        {
-          provide: SyncService,
-          useValue: { lastSync$: () => lastSync$ },
-        },
-        {
-          provide: AuthRequestServiceAbstraction,
-          useValue: { getPendingAuthRequests$: () => pendingAuthRequests$ },
-        },
-      ],
-    });
+    testInjector = new TestInjector([
+      {
+        provide: VaultBannersService,
+        deps: [
+          AccountService,
+          StateProvider,
+          BillingAccountProfileStateService,
+          PlatformUtilsService,
+          SyncService,
+          AuthRequestServiceAbstraction,
+        ],
+        useFactory: (...args: ConstructorParameters<typeof VaultBannersService>) =>
+          new VaultBannersService(...args),
+      },
+      {
+        provide: PlatformUtilsService,
+        useValue: { isSelfHost },
+      },
+      {
+        provide: BillingAccountProfileStateService,
+        useValue: { hasPremiumFromAnySource$: () => hasPremiumFromAnySource$ },
+      },
+      {
+        provide: StateProvider,
+        useValue: fakeStateProvider,
+      },
+      {
+        provide: AccountService,
+        useValue: { accounts$ },
+      },
+      {
+        provide: SyncService,
+        useValue: { lastSync$: () => lastSync$ },
+      },
+      {
+        provide: AuthRequestServiceAbstraction,
+        useValue: { getPendingAuthRequests$: () => pendingAuthRequests$ },
+      },
+    ]);
   });
 
   afterEach(() => {
@@ -86,13 +101,13 @@ describe("VaultBannersService", () => {
     });
 
     it("shows outdated browser banner", async () => {
-      service = TestBed.inject(VaultBannersService);
+      service = testInjector.get(VaultBannersService);
 
       expect(await service.shouldShowUpdateBrowserBanner(userId)).toBe(true);
     });
 
     it("dismisses outdated browser banner", async () => {
-      service = TestBed.inject(VaultBannersService);
+      service = testInjector.get(VaultBannersService);
 
       expect(await service.shouldShowUpdateBrowserBanner(userId)).toBe(true);
 
@@ -113,13 +128,13 @@ describe("VaultBannersService", () => {
     });
 
     it("shows verify email banner", async () => {
-      service = TestBed.inject(VaultBannersService);
+      service = testInjector.get(VaultBannersService);
 
       expect(await service.shouldShowVerifyEmailBanner(userId)).toBe(true);
     });
 
     it("dismisses verify email banner", async () => {
-      service = TestBed.inject(VaultBannersService);
+      service = testInjector.get(VaultBannersService);
 
       expect(await service.shouldShowVerifyEmailBanner(userId)).toBe(true);
 
@@ -151,7 +166,7 @@ describe("VaultBannersService", () => {
     it("shows pending auth request banner when there is a pending request", async () => {
       pendingAuthRequests$.next([new AuthRequestResponse(authRequestResponse)]);
 
-      service = TestBed.inject(VaultBannersService);
+      service = testInjector.get(VaultBannersService);
 
       expect(await service.shouldShowPendingAuthRequestBanner(userId)).toBe(true);
     });
@@ -159,7 +174,7 @@ describe("VaultBannersService", () => {
     it("does not show pending auth request banner when there are no pending requests", async () => {
       pendingAuthRequests$.next([]);
 
-      service = TestBed.inject(VaultBannersService);
+      service = testInjector.get(VaultBannersService);
 
       expect(await service.shouldShowPendingAuthRequestBanner(userId)).toBe(false);
     });
@@ -167,7 +182,7 @@ describe("VaultBannersService", () => {
     it("dismisses pending auth request banner", async () => {
       pendingAuthRequests$.next([new AuthRequestResponse(authRequestResponse)]);
 
-      service = TestBed.inject(VaultBannersService);
+      service = testInjector.get(VaultBannersService);
 
       expect(await service.shouldShowPendingAuthRequestBanner(userId)).toBe(true);
 

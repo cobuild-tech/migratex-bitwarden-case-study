@@ -1,8 +1,8 @@
 import { act, render, screen } from "@testing-library/react";
-import { Component, ReactNode } from "react";
+import { Component, ReactNode, useEffect } from "react";
 import { BehaviorSubject, Observable, Subject } from "rxjs";
 
-import { useObservable } from "./use-observable";
+import { useLayoutObservable, useObservable } from "./use-observable";
 
 function Value({ source$ }: { source$: Observable<string> }) {
   return <p data-testid="value">{useObservable(source$, "initial")}</p>;
@@ -78,5 +78,54 @@ describe("useObservable", () => {
     act(() => source$.error(new Error("boom")));
 
     expect(screen.getByTestId("error")).toHaveTextContent("boom");
+  });
+});
+
+describe("useLayoutObservable", () => {
+  it("receives a value a child pushes from its mount effect, which useObservable misses", () => {
+    const subject = new Subject<string>();
+    function Child(): null {
+      useEffect(() => subject.next("pushed"), []);
+      return null;
+    }
+    function PassiveLayout() {
+      const value = useObservable(subject, "none");
+      return (
+        <>
+          <p data-testid="passive">{value}</p>
+          <Child />
+        </>
+      );
+    }
+    function EagerLayout() {
+      const value = useLayoutObservable(subject, "none");
+      return (
+        <>
+          <p data-testid="eager">{value}</p>
+          <Child />
+        </>
+      );
+    }
+
+    render(<PassiveLayout />);
+    expect(screen.getByTestId("passive")).toHaveTextContent("none");
+
+    render(<EagerLayout />);
+    expect(screen.getByTestId("eager")).toHaveTextContent("pushed");
+  });
+
+  it("starts a new source from the initial value", () => {
+    const first = new BehaviorSubject("a");
+    const second = new Subject<string>();
+    function View({ source }: { source: Subject<string> }) {
+      return <p data-testid="v">{useLayoutObservable(source, "initial")}</p>;
+    }
+
+    const { rerender } = render(<View source={first} />);
+    expect(screen.getByTestId("v")).toHaveTextContent("a");
+    rerender(<View source={second} />);
+    expect(screen.getByTestId("v")).toHaveTextContent("initial");
+    act(() => second.next("b"));
+    expect(screen.getByTestId("v")).toHaveTextContent("b");
   });
 });

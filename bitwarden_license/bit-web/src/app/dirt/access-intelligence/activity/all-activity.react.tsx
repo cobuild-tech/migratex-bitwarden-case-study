@@ -1,10 +1,8 @@
 import { ReactElement, useEffect, useRef } from "react";
 
-import {
-  AllActivitiesService,
-  ReportStatus,
-  RiskInsightsDataService,
-} from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import { AllActivitiesService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/all-activities.service";
+import { ReportStatus } from "@bitwarden/bit-common/dirt/reports/risk-insights/models/report-models";
+import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/risk-insights-data.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogService, PopoverAnchor } from "@bitwarden/react-components";
 import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";

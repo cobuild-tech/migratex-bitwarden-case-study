@@ -1,7 +1,7 @@
 import { InputSignal, Type } from "@angular/core";
 
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
 export type VaultRowLeaseBadge = Type<{ cipher: InputSignal<CipherViewLike | null> }>;
 

@@ -23,7 +23,8 @@ import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
-import { All, RoutedVaultFilterService } from "@bitwarden/vault";
+import { All } from "@bitwarden/vault/models/routed-vault-filter.model";
+import { RoutedVaultFilterService } from "@bitwarden/vault/services/routed-vault-filter.service";
 
 import { AddAccessStatusType, VaultCollectionService } from "./vault-collection.service";
 

@@ -4,8 +4,7 @@ import { BehaviorSubject, of } from "rxjs";
 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { DialogService } from "@bitwarden/components";
-import { DialogService as ReactDialogService } from "@bitwarden/react-components";
+import { DialogService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 
 import { OrgSuspendedPage } from "./org-suspended.react";
@@ -37,7 +36,6 @@ describe("OrgSuspendedPage", () => {
       createElement(OrgSuspendedPage),
       [
         [DialogService, { open: jest.fn() }],
-        [ReactDialogService, { open: jest.fn() }],
         [AccountService, { activeAccount$ }],
         [
           OrganizationService,

@@ -1,10 +1,12 @@
-import { ApplicationRef, Injector, signal, WritableSignal } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
+import { Injector, signal, WritableSignal } from "@angular/core";
 import { act, screen } from "@testing-library/react";
 
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { useSignalValue } from "./use-signal.react";
+
+let testInjector: TestInjector;
 
 let renders = 0;
 
@@ -15,13 +17,11 @@ function Probe({ source }: { source: WritableSignal<{ label: string }> }) {
 }
 
 function setup(initial = { label: "a" }) {
-  TestBed.configureTestingModule({});
+  testInjector = new TestInjector();
   const source = signal(initial);
   renders = 0;
-  const result = renderWithServices(<Probe source={source} />, [
-    [Injector, TestBed.inject(Injector)],
-  ]);
-  const flush = () => act(() => TestBed.inject(ApplicationRef).tick());
+  const result = renderWithServices(<Probe source={source} />, [[Injector, testInjector.injector]]);
+  const flush = () => act(() => testInjector.flushEffects());
   return { ...result, source, flush };
 }
 

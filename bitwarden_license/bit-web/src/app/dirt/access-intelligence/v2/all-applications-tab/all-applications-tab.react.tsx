@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { finalize } from "rxjs";
 
-import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence";
+import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/drawer-state.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { Button, Search, ToastService, Typography } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";

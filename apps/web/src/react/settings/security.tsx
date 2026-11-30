@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Outlet } from "react-router";
 import { map, of, switchMap } from "rxjs";
 
 import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
@@ -14,7 +15,6 @@ import {
   useService,
 } from "@bitwarden/react-core";
 
-import { AngularRouterOutlet } from "../angular-router-outlet";
 import { WebHeader } from "../web-header";
 
 const SECURITY_PATH = "/settings/security";
@@ -78,7 +78,7 @@ export function SecurityPage() {
         tabs={<TabNavBar links={links} />}
       />
       <Container>
-        <AngularRouterOutlet />
+        <Outlet />
       </Container>
     </>
   );

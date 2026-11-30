@@ -11,13 +11,9 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { Storage } from "../../types/storage";
+import { StorageCardAction, StorageCardActions } from "../../types/card-actions";
 
-export const StorageCardActions = {
-  AddStorage: "add-storage",
-  RemoveStorage: "remove-storage",
-} as const;
-
-export type StorageCardAction = (typeof StorageCardActions)[keyof typeof StorageCardActions];
+export { type StorageCardAction, StorageCardActions } from "../../types/card-actions";
 
 @Component({
   selector: "billing-storage-card",

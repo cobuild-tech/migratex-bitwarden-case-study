@@ -13,8 +13,13 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { AnonLayoutWrapperDataService, DialogService, ToastService } from "@bitwarden/components";
-import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
+import { DialogService, ToastService } from "@bitwarden/react-components";
+import {
+  AnonLayoutWrapperDataService,
+  NavigationProvider,
+  ServiceLocator,
+  ServicesProvider,
+} from "@bitwarden/react-core";
 
 import { RegistrationStartPage } from "./registration-start";
 

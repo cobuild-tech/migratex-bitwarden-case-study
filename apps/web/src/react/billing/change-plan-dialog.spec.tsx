@@ -27,8 +27,8 @@ import { InvoicePreviewService } from "../../app/billing/services/invoice-previe
 import { renderWithServices } from "./billing-test-utils";
 import { ChangePlanDialog, ChangePlanDialogData } from "./change-plan-dialog";
 
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: () => createElement("div", { "data-testid": "cart-summary" }),
+jest.mock("./cart-summary", () => ({
+  CartSummary: () => createElement("div", { "data-testid": "cart-summary" }),
 }));
 
 const tokenized = { type: "card", token: "tok_1" };

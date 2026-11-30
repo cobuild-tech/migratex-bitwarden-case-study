@@ -1,10 +1,10 @@
 import { ReactNode, useEffect, useState } from "react";
+import { Outlet } from "react-router";
 
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Typography } from "@bitwarden/react-components";
 import { useService } from "@bitwarden/react-core";
 
-import { AngularRouterOutlet } from "../angular-router-outlet";
 import { EnvironmentSelectorPage } from "../shell-flip/leftover-pages";
 
 import { useBodyClass } from "./layout-hooks";
@@ -17,7 +17,7 @@ import { useBodyClass } from "./layout-hooks";
  * The footer's `<environment-selector>` is the component, not the named outlet: the named
  * `environment-selector` routes belong to the anonymous layout (see `AnonLayoutWrapper`).
  */
-export function FrontendLayout({ children = <AngularRouterOutlet /> }: { children?: ReactNode }) {
+export function FrontendLayout({ children = <Outlet /> }: { children?: ReactNode }) {
   const platformUtils = useService(PlatformUtilsService);
   const [version, setVersion] = useState<string>();
   const year = new Date().getFullYear().toString();

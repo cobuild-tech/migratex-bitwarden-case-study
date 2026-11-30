@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, mockReset } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -16,6 +15,7 @@ import { SyncService } from "@bitwarden/common/platform/sync";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { LogService } from "@bitwarden/logging";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import {
   AccountBillingClient,
@@ -121,28 +121,40 @@ describe("UpgradePaymentService", () => {
     mockAccountService.activeAccount$ = of(null);
     mockOrganizationService.organizations$.mockReturnValue(of([]));
 
-    TestBed.configureTestingModule({
-      providers: [
-        UpgradePaymentService,
-        {
-          provide: SubscriberBillingClient,
-          useValue: mockSubscriberBillingClient,
-        },
-        {
-          provide: OrganizationBillingServiceAbstraction,
-          useValue: mockOrganizationBillingService,
-        },
-        { provide: AccountBillingClient, useValue: mockAccountBillingClient },
-        { provide: PreviewInvoiceClient, useValue: mockPreviewInvoiceClient },
-        { provide: LogService, useValue: mockLogService },
-        { provide: SyncService, useValue: mockSyncService },
-        { provide: OrganizationService, useValue: mockOrganizationService },
-        { provide: AccountService, useValue: mockAccountService },
-        { provide: ConfigService, useValue: mockConfigService },
-      ],
-    });
+    const injector = new TestInjector([
+      {
+        provide: UpgradePaymentService,
+        useFactory: (...args: ConstructorParameters<typeof UpgradePaymentService>) =>
+          new UpgradePaymentService(...args),
+        deps: [
+          OrganizationBillingServiceAbstraction,
+          AccountBillingClient,
+          PreviewInvoiceClient,
+          LogService,
+          SyncService,
+          OrganizationService,
+          AccountService,
+          SubscriberBillingClient,
+        ],
+      },
+      {
+        provide: SubscriberBillingClient,
+        useValue: mockSubscriberBillingClient,
+      },
+      {
+        provide: OrganizationBillingServiceAbstraction,
+        useValue: mockOrganizationBillingService,
+      },
+      { provide: AccountBillingClient, useValue: mockAccountBillingClient },
+      { provide: PreviewInvoiceClient, useValue: mockPreviewInvoiceClient },
+      { provide: LogService, useValue: mockLogService },
+      { provide: SyncService, useValue: mockSyncService },
+      { provide: OrganizationService, useValue: mockOrganizationService },
+      { provide: AccountService, useValue: mockAccountService },
+      { provide: ConfigService, useValue: mockConfigService },
+    ]);
 
-    sut = TestBed.inject(UpgradePaymentService);
+    sut = injector.get(UpgradePaymentService);
   });
 
   describe("userIsOwnerOfFreeOrg$", () => {

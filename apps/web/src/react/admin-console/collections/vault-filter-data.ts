@@ -8,16 +8,18 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
 import { RestrictedCipherType } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
+import { VaultFilterService as VaultFilterServiceAbstraction } from "@bitwarden/vault/abstractions/vault-filter.service";
 import {
   All,
+  isRoutedVaultFilterItemType,
+  RoutedVaultFilterItemType,
+} from "@bitwarden/vault/models/routed-vault-filter.model";
+import { VaultFilterType } from "@bitwarden/vault/models/vault-filter-section.type";
+import {
   CipherStatus,
   CipherTypeFilter,
   CollectionFilter,
-  isRoutedVaultFilterItemType,
-  RoutedVaultFilterItemType,
-  VaultFilterServiceAbstraction,
-  VaultFilterType,
-} from "@bitwarden/vault";
+} from "@bitwarden/vault/models/vault-filter.type";
 
 import { ACRoutedVaultFilterModel } from "../../../app/admin-console/organizations/collections/models/ac-routed-vault-filter.model";
 

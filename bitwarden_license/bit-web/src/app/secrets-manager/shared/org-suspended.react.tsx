@@ -15,7 +15,7 @@ import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 import {
   OperationType as ProjectOperationType,
   ProjectOperation,
-} from "../projects/dialog/project-dialog.component";
+} from "../projects/dialog/project-dialog.types";
 import { ProjectDialog } from "../projects/dialog/project-dialog.react";
 import { NewMenu } from "./new-menu.react";
 

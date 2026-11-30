@@ -1,9 +1,11 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { WebSsoComponentService } from "./web-sso-component.service";
+
+let testInjector: TestInjector;
 
 describe("WebSsoComponentService", () => {
   let service: WebSsoComponentService;
@@ -12,10 +14,11 @@ describe("WebSsoComponentService", () => {
   beforeEach(() => {
     i18nService = mock<I18nService>();
 
-    TestBed.configureTestingModule({
-      providers: [WebSsoComponentService, { provide: I18nService, useValue: i18nService }],
-    });
-    service = TestBed.inject(WebSsoComponentService);
+    testInjector = new TestInjector([
+      { provide: WebSsoComponentService, deps: [I18nService] },
+      { provide: I18nService, useValue: i18nService },
+    ]);
+    service = testInjector.get(WebSsoComponentService);
   });
 
   it("creates the service", () => {

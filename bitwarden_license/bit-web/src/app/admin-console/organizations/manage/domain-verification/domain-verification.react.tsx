@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { map, switchMap } from "rxjs";
 
@@ -34,10 +33,10 @@ import {
   ToastService,
   Typography,
 } from "@bitwarden/react-components";
-import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";
+import { formatDate, useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
-import type { DomainAddEditDialogData } from "./domain-add-edit-dialog/domain-add-edit-dialog.component";
+import type { DomainAddEditDialogData } from "./domain-add-edit-dialog/domain-add-edit-dialog.types";
 import { DomainAddEditDialog } from "./domain-add-edit-dialog/domain-add-edit-dialog.react";
 
 function mediumDate(value: string | undefined, locale: string): string {

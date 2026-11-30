@@ -3,8 +3,8 @@
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
-import { DialogService } from "@bitwarden/components";
-import { CipherFormGenerationService } from "@bitwarden/vault";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { CipherFormGenerationService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-generation.service";
 
 import { WebVaultGeneratorDialogComponent } from "../components/web-generator-dialog/web-generator-dialog.component";
 

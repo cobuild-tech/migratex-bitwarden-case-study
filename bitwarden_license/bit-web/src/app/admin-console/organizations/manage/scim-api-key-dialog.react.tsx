@@ -9,7 +9,7 @@ import { Button, Callout, Dialog, useDialogData, useDialogRef } from "@bitwarden
 import { useI18n, useService } from "@bitwarden/react-core";
 import { UserVerificationFormInput } from "@bitwarden/web-vault/react/auth/user-verification-form-input";
 
-import type { ScimApiKeyDialogData, ScimApiKeyDialogResult } from "./scim-api-key-dialog.component";
+import type { ScimApiKeyDialogData, ScimApiKeyDialogResult } from "./scim-api-key-dialog.types";
 
 /** React port of `ScimApiKeyDialogComponent`; verification and API-key requests are unchanged. */
 export function ScimApiKeyDialog() {

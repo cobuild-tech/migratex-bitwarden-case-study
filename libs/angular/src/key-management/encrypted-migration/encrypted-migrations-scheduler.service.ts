@@ -23,7 +23,8 @@ import {
 } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { LogService } from "@bitwarden/logging";
 
 import { EncryptedMigrationsSchedulerService } from "./encrypted-migrations-scheduler.service.abstraction";

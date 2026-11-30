@@ -19,7 +19,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 
-import { GroupApiService, GroupView } from "../../../app/admin-console/organizations/core";
+import { GroupApiService } from "../../../app/admin-console/organizations/core/services/group/group-api.service";
+import { GroupView } from "../../../app/admin-console/organizations/core/views/group.view";
 import {
   AccessItemType,
   AccessItemValue,

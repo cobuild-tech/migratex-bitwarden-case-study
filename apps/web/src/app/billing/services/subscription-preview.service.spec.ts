@@ -1,8 +1,8 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, mockReset } from "jest-mock-extended";
 
 import { SubscriptionPreviewResponse } from "@bitwarden/common/billing/models/response/subscription-preview.response";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { SubscriptionPreviewClient } from "../clients/subscription-preview.client";
 
@@ -32,14 +32,13 @@ describe("SubscriptionPreviewService", () => {
     mockReset(mockClient);
     mockReset(mockLogService);
 
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: SubscriptionPreviewClient, useValue: mockClient },
-        { provide: LogService, useValue: mockLogService },
-      ],
-    });
+    const injector = new TestInjector([
+      SubscriptionPreviewService,
+      { provide: SubscriptionPreviewClient, useValue: mockClient },
+      { provide: LogService, useValue: mockLogService },
+    ]);
 
-    sut = TestBed.inject(SubscriptionPreviewService);
+    sut = injector.get(SubscriptionPreviewService);
   });
 
   describe("getAccountSubscriptionPreview", () => {

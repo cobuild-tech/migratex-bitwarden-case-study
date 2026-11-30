@@ -1,16 +1,14 @@
 import { inject, Injectable } from "@angular/core";
 import * as papa from "papaparse";
 
-import { UserTypePipe } from "@bitwarden/angular/pipes/user-type.pipe";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ExportHelper } from "@bitwarden/vault-export-core";
 
-import { OrganizationUserView } from "../../../core";
-import { UserStatusPipe } from "../../pipes";
-
+import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { MemberExport } from "./member.export";
+import { UserStatusFormatter, UserTypeFormatter } from "./user-label-formatters";
 
 export interface MemberExportResult {
   success: boolean;
@@ -20,8 +18,8 @@ export interface MemberExportResult {
 @Injectable()
 export class MemberExportService {
   private i18nService = inject(I18nService);
-  private userTypePipe = inject(UserTypePipe);
-  private userStatusPipe = inject(UserStatusPipe);
+  private userTypePipe = inject(UserTypeFormatter);
+  private userStatusPipe = inject(UserStatusFormatter);
   private fileDownloadService = inject(FileDownloadService);
   private logService = inject(LogService);
 

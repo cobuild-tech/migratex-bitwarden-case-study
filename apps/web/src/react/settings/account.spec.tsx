@@ -19,7 +19,6 @@ import { ErrorResponse } from "@bitwarden/common/models/response/error.response"
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { DialogScope, DialogService, ToastService } from "@bitwarden/react-components";
@@ -35,9 +34,8 @@ import {
   VerifyEmail,
 } from "./account";
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
-jest.mock("../../app/vault/settings/purge-vault.component", () => ({
-  PurgeVaultComponent: { open: jest.fn(() => ({ closed: of(undefined) })) },
+jest.mock("../web-header", () => ({
+  WebHeader: ({ title }: { title: string }) => createElement("h1", {}, title),
 }));
 
 const t = (key: string, ...args: unknown[]) =>
@@ -70,7 +68,6 @@ function setup(
     setAccountEmail: jest.fn().mockResolvedValue(undefined),
   };
   const dialogs = { open: jest.fn(() => ({ closed: of(undefined) })) };
-  const angularDialogs = {};
   const toast = { showToast: jest.fn() };
   const log = { error: jest.fn() };
   const logout = { logout: jest.fn().mockResolvedValue(undefined) };
@@ -94,7 +91,6 @@ function setup(
     [ApiService, api],
     [AccountService, accounts],
     [DialogService, dialogs],
-    [AngularDialogService, angularDialogs],
     [ToastService, toast],
     [LogService, log],
     [LogoutService, logout],

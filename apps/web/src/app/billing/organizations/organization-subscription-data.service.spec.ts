@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
@@ -16,6 +15,7 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { SubscriptionPreview } from "@bitwarden/subscription";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { SubscriptionPreviewService } from "../services/subscription-preview.service";
 
@@ -44,18 +44,16 @@ describe("OrganizationSubscriptionDataService", () => {
     orgUserApiService = mock<OrganizationUserApiService>();
     previewService = mock<SubscriptionPreviewService>();
 
-    TestBed.configureTestingModule({
-      providers: [
-        OrganizationSubscriptionDataService,
-        { provide: OrganizationService, useValue: orgService },
-        { provide: OrganizationApiServiceAbstraction, useValue: orgApiService },
-        { provide: OrganizationUserApiService, useValue: orgUserApiService },
-        { provide: SubscriptionPreviewService, useValue: previewService },
-        { provide: AccountService, useValue: accountService },
-      ],
-    });
+    const injector = new TestInjector([
+      OrganizationSubscriptionDataService,
+      { provide: OrganizationService, useValue: orgService },
+      { provide: OrganizationApiServiceAbstraction, useValue: orgApiService },
+      { provide: OrganizationUserApiService, useValue: orgUserApiService },
+      { provide: SubscriptionPreviewService, useValue: previewService },
+      { provide: AccountService, useValue: accountService },
+    ]);
 
-    service = TestBed.inject(OrganizationSubscriptionDataService);
+    service = injector.get(OrganizationSubscriptionDataService);
   });
 
   describe("organization$", () => {

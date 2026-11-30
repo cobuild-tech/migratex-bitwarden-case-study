@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EMPTY, catchError, firstValueFrom, of } from "rxjs";
 
-import { LoginDecryptionOptionsService } from "@bitwarden/auth/angular";
+import { LoginDecryptionOptionsService } from "@bitwarden/auth/angular/login-decryption-options/login-decryption-options.service";
 import {
   LogoutService,
   UserDecryptionOptions,
@@ -29,10 +29,11 @@ import { asUuid } from "@bitwarden/common/platform/abstractions/sdk/sdk.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DeviceKey, UserKey } from "@bitwarden/common/types/key";
-import { AnonLayoutWrapperDataService, DialogService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/react-core";
 import { KeyService } from "@bitwarden/key-management";
 import { EncString, LegacyCompatKeyService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
-import { Button, Checkbox, FormControl, Icon } from "@bitwarden/react-components";
+import { Button, Checkbox, DialogService, FormControl, Icon } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
 import {
   PureCrypto,

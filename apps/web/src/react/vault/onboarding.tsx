@@ -1,6 +1,6 @@
 import { Children, isValidElement, ReactElement, ReactNode, useState } from "react";
 
-import { BitwardenIcon } from "@bitwarden/components";
+import { BitwardenIcon } from "@bitwarden/react-components";
 import { Accordion, Badge, Button, cx, Icon } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
 

@@ -43,7 +43,7 @@ import { OrganizationId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { KeyService } from "@bitwarden/key-management";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { Cart, CartSummaryComponent } from "@bitwarden/pricing";
+import { Cart } from "@bitwarden/pricing/types/cart";
 import {
   Badge,
   BaseCard,
@@ -62,13 +62,11 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
 
-import {
-  OrganizationPlanChangePreviewRequest,
-  OrganizationSubscriptionPlan,
-  PreviewInvoiceClient,
-  SubscriberBillingClient,
-} from "../../app/billing/clients";
-import { OrganizationWarningsService } from "../../app/billing/organizations/warnings/services";
+import { OrganizationPlanChangePreviewRequest } from "../../app/billing/clients/invoice-preview.client";
+import { OrganizationSubscriptionPlan } from "../../app/billing/types/organization-subscription";
+import { PreviewInvoiceClient } from "../../app/billing/clients/preview-invoice.client";
+import { SubscriberBillingClient } from "../../app/billing/clients/subscriber-billing.client";
+import { OrganizationWarningsService } from "../../app/billing/organizations/warnings/services/organization-warnings.service";
 import {
   BillingAddress,
   getCardBrandIcon,
@@ -76,9 +74,9 @@ import {
 } from "../../app/billing/payment/types";
 import { BillingNotificationService } from "../../app/billing/services/billing-notification.service";
 import { InvoicePreviewService } from "../../app/billing/services/invoice-preview.service";
-import { AngularComponentHost } from "../angular-component-host";
 
 import { formatBillingDate, formatDollars } from "./billing-format";
+import { CartSummary } from "./cart-summary";
 import {
   buildUpgradeRequest,
   canSelectPlan,
@@ -778,7 +776,7 @@ function PreviewCart({
   }
   return (
     <div className="tw-mt-4">
-      <AngularComponentHost component={CartSummaryComponent} inputs={{ cart: state.cart }} />
+      <CartSummary cart={state.cart} />
       {freeUpgradeTrialDays > 0 ? (
         <Callout type="info" title={null} accessibleName={t("trial")} className="tw-mt-4 tw-block">
           {t("planChangeTrialIncluded", freeUpgradeTrialDays)}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Outlet } from "react-router";
 import { firstValueFrom } from "rxjs";
 
 import {
@@ -32,7 +33,6 @@ import {
   useParams,
   useService,
 } from "@bitwarden/react-core";
-import { AngularRouterOutlet } from "@bitwarden/web-vault/react/angular-router-outlet";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 import { ServiceAccountCounts } from "../models/view/counts.view";
@@ -64,7 +64,7 @@ import { ProjectsList } from "../shared/projects-list.react";
 import { useSmRefresh } from "../shared/use-sm-refresh.react";
 import { AccessService } from "./access/access.service";
 import { AccessTokenCreateData, AccessTokenCreateDialog } from "./access/access.react";
-import { OperationType, ServiceAccountOperation } from "./dialog/service-account-dialog.component";
+import { OperationType, ServiceAccountOperation } from "./dialog/service-account-dialog.types";
 import { ServiceAccountDialog } from "./dialog/service-account-dialog.react";
 import { ServiceAccountService } from "./service-account.service";
 
@@ -201,7 +201,7 @@ export function ServiceAccountShellPage() {
         {vfo1 && createTokenButton}
         <NewMenu onNewServiceAccount={createAccount} />
       </WebHeader>
-      <AngularRouterOutlet />
+      <Outlet />
     </>
   );
 }

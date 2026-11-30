@@ -10,8 +10,7 @@ import {
   tap,
 } from "rxjs";
 
-import { DialogService as AngularDialogService } from "@bitwarden/components";
-import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
+import { NudgesService, NudgeType } from "@bitwarden/angular/vault/services/nudges.service";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
@@ -68,15 +67,12 @@ import {
   isForwarderExtensionId,
 } from "@bitwarden/generator-core";
 import { GeneratorHistoryService } from "@bitwarden/generator-history";
-import {
-  DefaultSendFormConfigService,
-  SendAddEditDialogComponent,
-  SendFormService,
-  SendItemDialogResult,
-  SendItemsService,
-  SendListFiltersService,
-  SendPolicyService,
-} from "@bitwarden/send-ui";
+import { SendItemDialogResult } from "@bitwarden/send-ui/add-edit/send-item-dialog-result";
+import { SendFormService } from "@bitwarden/send-ui/send-form/abstractions/send-form.service";
+import { DefaultSendFormConfigService } from "@bitwarden/send-ui/send-form/services/default-send-form-config.service";
+import { SendItemsService } from "@bitwarden/send-ui/services/send-items.service";
+import { SendListFiltersService } from "@bitwarden/send-ui/services/send-list-filters.service";
+import { SendPolicyService } from "@bitwarden/send-ui/services/send-policy.service";
 
 import { registerUnsavedSendEditsHandler } from "../../app/tools/guards/unsaved-send-edits-handler";
 
@@ -537,7 +533,6 @@ export function SendsPage() {
   const log = useService(LogService);
   const i18n = useService(I18nService);
   const toast = useService(ToastService);
-  const angularDialogs = useService(AngularDialogService);
   const config = useService(DefaultSendFormConfigService);
   const form = useService(SendFormService);
   const filters = useService(SendListFiltersService);
@@ -553,9 +548,6 @@ export function SendsPage() {
     [accounts, api, sendService, decryption, policy, dialogs, toast, i18n],
   );
   const drawerRef = useRef<DialogRef<SendItemDialogResult, SendDrawerData> | undefined>(undefined);
-  const angularDrawerRef = useRef<{ close: () => Promise<{ closed: boolean }> } | undefined>(
-    undefined,
-  );
   const sends = useObservable(items.filteredAndSortedSends$, []);
   const loading = useObservable(items.loading$, true);
   const disabled = useObservable(policy.disableSend$, false);
@@ -634,7 +626,7 @@ export function SendsPage() {
   // `SendComponent.saveUnsavedSendEdits` for `unsavedSendEditsGuard`, and `ngOnDestroy`.
   useEffect(() => {
     const release = registerUnsavedSendEditsHandler(async () => {
-      const drawer = drawerRef.current ?? angularDrawerRef.current;
+      const drawer = drawerRef.current;
       if (drawer) {
         return (await drawer.close()).closed;
       }
@@ -643,9 +635,8 @@ export function SendsPage() {
     return () => {
       release();
       dialogs.closeAll();
-      angularDialogs.closeAll();
     };
-  }, [angularDialogs, dialogs, form]);
+  }, [dialogs, form]);
 
   const openSend = async (
     mode: "add" | "edit",
@@ -658,25 +649,6 @@ export function SendsPage() {
       send?.id as SendId | undefined,
       send?.type ?? type,
     );
-    if (formConfig.sendType === SendType.Item) {
-      // Item Sends render the vault cipher viewer, which has no React port until u29.
-      const ref = await SendAddEditDialogComponent.openDrawer(angularDialogs, {
-        formConfig,
-        closePredicate: form.promptForUnsavedEdits.bind(form),
-      });
-      if (!ref) return;
-      angularDrawerRef.current = ref;
-      setDialogOpen(true);
-      const result = await lastValueFrom(ref.closed);
-      angularDrawerRef.current = undefined;
-      setDialogOpen(false);
-      if (result?.result === SendItemDialogResult.Created && result.send) {
-        await dialogs.openDrawer(SendSuccessDrawer, { data: result.send });
-      } else if (result?.result === SendItemDialogResult.Updated && result.send) {
-        await openSend("edit", result.send);
-      }
-      return;
-    }
     const ref = await dialogs.openDrawer<SendItemDialogResult, SendDrawerData>(SendAddEditDrawer, {
       data: { formConfig, store },
       closePredicate: async (result) => {
@@ -708,7 +680,7 @@ export function SendsPage() {
   const removePassword = async (send: SendView) => {
     if (
       disabled ||
-      !(await angularDialogs.openSimpleDialog({
+      !(await dialogs.openSimpleDialog({
         title: { key: "removePassword" },
         content: { key: "removePasswordConfirmation" },
         type: "warning",
@@ -725,7 +697,7 @@ export function SendsPage() {
   };
   const deleteSend = async (send: SendView) => {
     if (
-      !(await angularDialogs.openSimpleDialog({
+      !(await dialogs.openSimpleDialog({
         title: { key: "deleteSend" },
         content: { key: "deleteSendConfirmation" },
         type: "warning",

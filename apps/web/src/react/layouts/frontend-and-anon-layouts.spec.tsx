@@ -1,4 +1,5 @@
 import { act, render, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
 import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -9,8 +10,9 @@ import { AnonLayoutWrapper } from "./anon-layout-wrapper";
 import { FrontendLayout } from "./frontend-layout";
 import { ReportsLayout } from "./reports-layout";
 
-jest.mock("../angular-router-outlet", () => ({
-  AngularRouterOutlet: () => <div data-testid="outlet" />,
+jest.mock("react-router", () => ({
+  ...jest.requireActual("react-router"),
+  Outlet: () => <div data-testid="outlet" />,
 }));
 jest.mock("../shell-flip/leftover-pages", () => ({
   EnvironmentSelectorPage: () => <div data-testid="environment-selector" />,
@@ -158,6 +160,20 @@ describe("AnonLayoutWrapper", () => {
     expect(anonProps.current?.title).toBe("From service");
     act(() => routeData$.next({ pageTitle: "Route B" }));
     expect(anonProps.current?.title).toBe("Route B");
+  });
+
+  it("receives a push the page makes from its mount effect", () => {
+    function PushingPage() {
+      useEffect(() => service$.next({ pageTitle: "Unable to join" }), []);
+      return null;
+    }
+    renderLayout(
+      <AnonLayoutWrapper>
+        <PushingPage />
+      </AnonLayoutWrapper>,
+      { dataService, routeData$: new BehaviorSubject<Record<string, unknown>>({}) },
+    );
+    expect(anonProps.current?.title).toBe("Unable to join");
   });
 
   it("puts the secondary outlet in the footer when the route asks for it", () => {

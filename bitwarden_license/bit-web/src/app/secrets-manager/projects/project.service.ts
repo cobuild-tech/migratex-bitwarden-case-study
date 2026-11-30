@@ -19,7 +19,7 @@ import {
 
 import { ProjectListView } from "../models/view/project-list.view";
 import { ProjectView } from "../models/view/project.view";
-import { BulkOperationStatus } from "../shared/dialogs/bulk-status-dialog.component";
+import { BulkOperationStatus } from "../shared/dialogs/bulk-status-dialog.types";
 
 import { ProjectRequest } from "./models/requests/project.request";
 import { ProjectListItemResponse } from "./models/responses/project-list-item.response";

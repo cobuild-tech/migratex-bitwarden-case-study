@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { AnonLayoutWrapperData } from "@bitwarden/components";
+import type { AnonLayoutWrapperData } from "@bitwarden/components";
 
 /**
  * Result of `LoginComponentService.handleQueryParamErrors`.

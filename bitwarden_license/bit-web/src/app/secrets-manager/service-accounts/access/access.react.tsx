@@ -1,11 +1,9 @@
-import { formatDate } from "@angular/common";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
 import { NoResults } from "@bitwarden/assets/svg";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import {
   Badge,
   Button,
@@ -33,8 +31,8 @@ import {
   useDialogData,
   useDialogRef,
 } from "@bitwarden/react-components";
-import { useI18n, useParams, useService } from "@bitwarden/react-core";
-import { openUserVerificationPrompt } from "@bitwarden/web-vault/app/auth/shared/components/user-verification";
+import { formatDate, useI18n, useParams, useService } from "@bitwarden/react-core";
+import { openUserVerificationPrompt } from "@bitwarden/web-vault/react/auth/user-verification-dialog";
 
 import { formatMediumDate } from "../../shared/medium-date";
 import { ServiceAccountView } from "../../models/view/service-account.view";
@@ -404,7 +402,6 @@ export function AccessTokensPage() {
   const access = useService(AccessService);
   const accounts = useService(ServiceAccountService);
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const toast = useService(ToastService);
   const refresh = useSmRefresh(
     useMemo(() => [access.accessToken$, accounts.serviceAccount$], [access, accounts]),
@@ -437,7 +434,7 @@ export function AccessTokensPage() {
       toast.showToast({ variant: "error", title: null, message: t("noAccessTokenSelected") });
       return;
     }
-    const verification = openUserVerificationPrompt(angularDialogs, {
+    const verification = openUserVerificationPrompt(dialogs, {
       data: {
         confirmDescription: "revokeAccessTokenDesc",
         confirmButtonText: "revokeAccessToken",

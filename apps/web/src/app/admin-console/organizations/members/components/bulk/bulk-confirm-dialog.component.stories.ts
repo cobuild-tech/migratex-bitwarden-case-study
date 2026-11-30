@@ -19,7 +19,7 @@ import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto
 import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 
 import { BulkConfirmDialogComponent } from "./bulk-confirm-dialog.component";
-import { BulkUserDetails } from "./bulk-status.component";
+import { BulkUserDetails } from "./bulk-status.types";
 
 const mockOrg = {
   id: "org-1" as OrganizationId,

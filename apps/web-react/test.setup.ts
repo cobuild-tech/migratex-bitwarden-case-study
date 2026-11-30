@@ -1,4 +1,3 @@
-import "@bitwarden/ui-common/setup-jest";
 import "@testing-library/jest-dom";
 
 import { TextDecoder, TextEncoder } from "node:util";
@@ -9,9 +8,17 @@ Object.assign(globalThis, { TextDecoder, TextEncoder });
 const { Headers, Request, Response } = require("node-fetch") as typeof import("node-fetch");
 Object.assign(globalThis, { Headers, Request, Response });
 
-// The Angular libraries the React shell still imports read these in jsdom (same as apps/web).
+// Shared UI libraries read these in jsdom.
 Object.defineProperty(window, "CSS", { value: null });
 Object.defineProperty(window, "getComputedStyle", {
   value: () => ({ display: "none", appearance: ["-webkit-appearance"] }),
 });
 Object.defineProperty(document, "doctype", { value: "<!DOCTYPE html>" });
+
+// JSDOM has no ResizeObserver.
+class ResizeObserverStub implements ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub;

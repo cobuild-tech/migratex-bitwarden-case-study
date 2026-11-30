@@ -23,6 +23,9 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { InputPasswordFlow } from "../../common/types/input-password-flow";
+
+export { InputPasswordFlow } from "../../common/types/input-password-flow";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
@@ -52,46 +55,6 @@ import { PasswordCalloutComponent } from "../password-callout/password-callout.c
 import { compareInputs, ValidationGoal } from "../validators/compare-inputs.validator";
 
 import { PasswordInputResult } from "./password-input-result";
-
-/**
- * Determines which form elements will be displayed in the UI
- * and which cryptographic keys will be created and emitted.
- */
-// FIXME: update to use a const object instead of a typescript enum
-// eslint-disable-next-line @bitwarden/platform/no-enums
-export enum InputPasswordFlow {
-  /**
-   * Form Fields: `[newPassword, newPasswordConfirm, newPasswordHint, checkForBreaches]`
-   *
-   * Note: this flow does not receive an active account `userId` as an `@Input`
-   */
-  SetInitialPasswordAccountRegistration,
-  /**
-   * Form Fields: `[newPassword, newPasswordConfirm, newPasswordHint, checkForBreaches]`
-   */
-  SetInitialPasswordAuthedUser,
-  /**
-   * Form Fields: `[currentPassword, newPassword, newPasswordConfirm, newPasswordHint, checkForBreaches]`
-   */
-  ChangePassword,
-  /**
-   * Form Fields: `[currentPassword, newPassword, newPasswordConfirm, newPasswordHint, checkForBreaches, rotateUserKey]`
-   */
-  ChangePasswordWithOptionalUserKeyRotation,
-  /**
-   * This flow is used when a user changes the password for another user's account, such as:
-   * - Emergency Access Takeover
-   * - Account Recovery
-   *
-   * Since both of those processes use a dialog, the `InputPasswordComponent` will not display
-   * buttons for `ChangePasswordDelegation` because the dialog will have its own buttons.
-   *
-   * Form Fields: `[newPassword, newPasswordConfirm]`
-   *
-   * Note: this flow does not receive an active account `userId` or `email` as `@Input`s
-   */
-  ChangePasswordDelegation,
-}
 
 interface InputPasswordForm {
   currentPassword?: FormControl<string>;

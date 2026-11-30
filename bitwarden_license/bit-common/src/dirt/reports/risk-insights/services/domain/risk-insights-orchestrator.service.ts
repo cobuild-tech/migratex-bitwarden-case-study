@@ -38,18 +38,16 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { LogService } from "@bitwarden/logging";
 
-import { LegacyRiskInsightsEncryptionService } from "../../../../access-intelligence/services";
+import { LegacyRiskInsightsEncryptionService } from "../../../../access-intelligence/services/implementations/legacy/legacy-risk-insights-encryption.service";
 import {
   buildPasswordUseMap,
   createNewSummaryData,
   flattenMemberDetails,
   getTrimmedCipherUris,
   getUniqueMembers,
-} from "../../helpers";
-import {
-  ApplicationHealthReportDetailEnriched,
-  PasswordHealthReportApplicationsResponse,
-} from "../../models";
+} from "../../helpers/risk-insights-data-mappers";
+import { ApplicationHealthReportDetailEnriched } from "../../models";
+import { PasswordHealthReportApplicationsResponse } from "../../models/api-models.types";
 import { RiskInsightsMetrics } from "../../models/domain/risk-insights-metrics";
 import { RiskInsightsEnrichedData } from "../../models/report-data-service.types";
 import {

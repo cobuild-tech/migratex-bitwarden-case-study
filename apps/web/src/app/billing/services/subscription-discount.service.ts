@@ -6,7 +6,7 @@ import { SubscriptionDiscount } from "@bitwarden/common/billing/models/response/
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { Discount, DiscountTypes } from "@bitwarden/pricing";
+import { Discount, DiscountTypes } from "@bitwarden/pricing/types/discount";
 
 import { AccountBillingClient } from "../clients/account-billing.client";
 

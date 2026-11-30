@@ -1,5 +1,3 @@
-import { DestroyRef, inject, Injectable } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   concat,
   filter,
@@ -35,15 +33,8 @@ const OPEN_RESPONSE_TIMEOUT_MS = 2000;
  */
 const CHECK_FOR_EXTENSION_TIMEOUT_MS = 25;
 
-@Injectable({
-  providedIn: "root",
-})
 export class WebBrowserInteractionService {
-  destroyRef = inject(DestroyRef);
-
-  private messages$ = fromEvent<MessageEvent>(window, "message").pipe(
-    takeUntilDestroyed(this.destroyRef),
-  );
+  private messages$ = fromEvent<MessageEvent>(window, "message");
 
   /** Emits the installation status of the extension. */
   extensionInstalled$: Observable<boolean> = this.checkForExtension().pipe(

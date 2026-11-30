@@ -1,4 +1,4 @@
-import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence/services";
+import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/drawer-state.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { LogService } from "@bitwarden/logging";
 import { Dialog, Link, Typography, useDialogData } from "@bitwarden/react-components";

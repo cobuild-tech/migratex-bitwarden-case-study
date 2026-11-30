@@ -1,4 +1,3 @@
-import { Router, UrlTree } from "@angular/router";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
@@ -49,12 +48,15 @@ type MenuProps = {
   coachmark?: { stepId: string };
 };
 let lastMenu: MenuProps | undefined;
-jest.mock("@bitwarden/vault-react", () => ({
-  ...jest.requireActual("@bitwarden/vault-react"),
+jest.mock("@bitwarden/vault/react/new-item-menu", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/new-item-menu"),
   NewCipherMenu: (props: MenuProps) => {
     lastMenu = props;
     return <div data-testid="new-cipher-menu" />;
   },
+}));
+jest.mock("@bitwarden/vault/react/vault-coachmark", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/vault-coachmark"),
   useCoachmarkAnchor: (stepId: string) => ({ stepId }),
 }));
 jest.mock("../../../../react/web-header", () => ({
@@ -214,19 +216,22 @@ describe("vault-header-data", () => {
 describe("VaultHeader", () => {
   const collectionAdmin = mock<CollectionAdminService>();
   const dialogs = mock<AngularDialogService>();
-  const router = mock<Router>();
+  const createHref = jest.fn((): string => "#/vault?x=1");
 
   function setup(props: Partial<VaultHeaderProps> = {}) {
     lastMenu = undefined;
-    router.createUrlTree.mockReturnValue({} as UrlTree);
-    router.serializeUrl.mockReturnValue("/vault?x=1");
-    const result = renderWithServices(<VaultHeader filter={{}} {...props} />, [
-      [ConfigService, { getFeatureFlag$: () => of(false) }],
-      [AccountService, mockAccountServiceWith(userId)],
-      [CollectionAdminService, collectionAdmin],
-      [AngularDialogService, dialogs],
-      [Router, router],
-    ]);
+    const result = renderWithServices(
+      <VaultHeader filter={{}} {...props} />,
+      [
+        [ConfigService, { getFeatureFlag$: () => of(false) }],
+        [AccountService, mockAccountServiceWith(userId)],
+        [CollectionAdminService, collectionAdmin],
+        [AngularDialogService, dialogs],
+      ],
+      {},
+      {},
+      { createHref },
+    );
     return result;
   }
 
@@ -260,7 +265,7 @@ describe("VaultHeader", () => {
     const links = Array.from(document.querySelectorAll("nav a"));
     expect(links.map((l) => l.textContent?.trim())).toEqual(["Acme vault", "Parent"]);
     expect(links[0].getAttribute("href")).toBe("#/vault?x=1");
-    expect(router.createUrlTree).toHaveBeenCalledWith([], {
+    expect(createHref).toHaveBeenCalledWith([], {
       queryParams: { organizationId: orgId, vaultId: null, collectionId: All },
       queryParamsHandling: "merge",
     });

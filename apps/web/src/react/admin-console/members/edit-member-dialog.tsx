@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { combineLatest, firstValueFrom, from, of, switchMap } from "rxjs";
 
@@ -52,23 +51,21 @@ import {
   useDialogData,
   useDialogRef,
 } from "@bitwarden/react-components";
-import { useI18n, useService } from "@bitwarden/react-core";
+import { formatDate, useI18n, useService } from "@bitwarden/react-core";
 import { OrganizationUserStatusType, OrganizationUserType } from "@bitwarden/sdk-internal";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
-import {
-  GroupApiService,
-  GroupDetailsView,
-  OrganizationUserAdminView,
-  UserAdminService,
-} from "../../../app/admin-console/organizations/core";
+import { GroupApiService } from "../../../app/admin-console/organizations/core/services/group/group-api.service";
+import { GroupDetailsView } from "../../../app/admin-console/organizations/core/views/group-details.view";
+import { OrganizationUserAdminView } from "../../../app/admin-console/organizations/core/views/organization-user-admin-view";
+import { UserAdminService } from "../../../app/admin-console/organizations/core/services/user-admin.service";
 import {
   AccessItemType,
   AccessItemValue,
   AccessItemView,
   convertToPermission,
   convertToSelectionView,
-} from "../../../app/admin-console/organizations/shared/components/access-selector";
+} from "../../../app/admin-console/organizations/shared/components/access-selector/access-selector.models";
 import { DeleteManagedMemberWarningService } from "../../../app/admin-console/organizations/members/services/delete-managed-member/delete-managed-member-warning.service";
 import { MemberActionsService } from "../../../app/admin-console/organizations/members/services/member-actions/member-actions.service";
 import {
@@ -76,7 +73,7 @@ import {
   MemberDialogResult,
   MemberDialogTab,
 } from "../../../app/admin-console/organizations/members/components/member-dialog/member-dialog.types";
-import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector";
+import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector/access-selector";
 
 export { MemberDialogResult, MemberDialogTab };
 export type { EditMemberDialogParams };

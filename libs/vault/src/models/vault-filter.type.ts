@@ -3,7 +3,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { ITreeNodeObject } from "@bitwarden/common/vault/models/domain/tree-node";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
-import { BitwardenIcon } from "@bitwarden/components";
+import { BitwardenIcon } from "@bitwarden/components/shared/icon";
 
 export type CipherStatus = "all" | "favorites" | "archive" | "trash" | CipherType;
 

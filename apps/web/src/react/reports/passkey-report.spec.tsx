@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { createElement, ReactNode } from "react";
 import { of } from "rxjs";
 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -30,7 +31,21 @@ jest.mock("../vault/web-vault-item-dialog", () => ({
   }),
 }));
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
+jest.mock("../web-header", () => ({
+  WebHeader: ({
+    title,
+    breadcrumbs,
+    children,
+  }: {
+    title?: ReactNode;
+    breadcrumbs?: ReactNode;
+    children?: ReactNode;
+  }) => createElement("bit-header", null, breadcrumbs, title, children),
+}));
+jest.mock("@bitwarden/vault/react/vault-icon", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/vault-icon"),
+  VaultIcon: () => null,
+}));
 
 const userId = "user-id";
 

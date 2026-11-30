@@ -2,12 +2,12 @@ import { useFormContext } from "react-hook-form";
 
 import { FormField, Input, useBitField } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
+import { EnabledSwitch } from "@bitwarden/web-vault/react/admin-console/policies/editors/simple-toggle";
 import {
-  EnabledSwitch,
   patchData,
   PolicyEditorValues,
   ReactPolicyEditor,
-} from "@bitwarden/web-vault/react/admin-console/policies";
+} from "@bitwarden/web-vault/react/admin-console/policies/policy-editor";
 
 type AutomaticAppLoginData = { idpHost: string | null };
 

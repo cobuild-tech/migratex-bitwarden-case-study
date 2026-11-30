@@ -1,11 +1,13 @@
-import { Router } from "@angular/router";
 import { ComponentProps, ReactNode, useEffect, useRef, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
-import { AcceptFlowConfig, AcceptFlowService } from "@bitwarden/angular/auth/accept-flow";
 import {
-  OpenOrgInviteAcceptRenderableErrorKind,
-  OpenOrgInviteErrorButton,
+  AcceptFlowConfig,
+  AcceptFlowService,
+} from "@bitwarden/angular/auth/accept-flow/accept-flow.service";
+import { OpenOrgInviteAcceptRenderableErrorKind } from "@bitwarden/angular/auth/organization-invite/open-org-invite-accept-renderable-error-kind.type";
+import { OpenOrgInviteErrorButton } from "@bitwarden/angular/auth/organization-invite/open-org-invite-error-button.type";
+import {
   OpenOrgInviteErrorUi,
   getOpenOrgInviteAcceptErrorUi,
   getOpenOrgInviteStatusErrorUi,
@@ -28,10 +30,11 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { isId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
-import { Button, Icon, Spinner, Svg, Typography } from "@bitwarden/react-components";
+import { ToastService, Button, Icon, Spinner, Svg, Typography } from "@bitwarden/react-components";
 import {
+  AnonLayoutWrapperDataService,
   RouteParams,
+  useCurrentUrl,
   useI18n,
   useNavigate,
   useParams,
@@ -116,7 +119,7 @@ export function AcceptOrgDirectInvitePage() {
   const query = useQueryParams();
   const navigate = useNavigate();
   const { t } = useI18n();
-  const router = useService(Router);
+  const currentUrl = useCurrentUrl();
   const organizationInvite = useService(OrganizationInviteService);
   const account = useService(AccountService);
   const toast = useService(ToastService);
@@ -129,7 +132,7 @@ export function AcceptOrgDirectInvitePage() {
       const success = await organizationInvite.validateAndAcceptDirectOrgInvite(
         invite,
         activeUserId,
-        router.url,
+        currentUrl,
       );
       if (!success) return;
 
@@ -175,7 +178,7 @@ export function AcceptOrgOpenInvitePage() {
   const [linkParams] = useState<RouteParams>({ ...params, ...query });
   const navigate = useNavigate();
   const { t } = useI18n();
-  const router = useService(Router);
+  const currentUrl = useCurrentUrl();
   const organizationInvite = useService(OrganizationInviteService);
   const layout = useService(AnonLayoutWrapperDataService);
   const account = useService(AccountService);
@@ -240,7 +243,7 @@ export function AcceptOrgOpenInvitePage() {
 
       const invite = OpenOrganizationInvite.fromLinkDataAndStatus(linkData, status);
       const activeUserId = await firstValueFrom(getUserId(account.activeAccount$));
-      const result = await organizationInvite.acceptOpenOrgInvite(invite, activeUserId, router.url);
+      const result = await organizationInvite.acceptOpenOrgInvite(invite, activeUserId, currentUrl);
 
       switch (result.kind) {
         case "accepted":

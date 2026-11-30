@@ -1,8 +1,9 @@
-import { SafeProvider, safeProvider } from "@bitwarden/ui-common";
-import { POLICY_EDIT_REGISTER } from "@bitwarden/web-vault/app/admin-console/organizations/policies";
-import { REACT_POLICY_EDITORS } from "@bitwarden/web-vault/react/admin-console/policies";
+import { SafeProvider, safeProvider } from "@bitwarden/ui-common/di/safe-provider";
+import { POLICY_EDIT_REGISTER } from "@bitwarden/web-vault/react/admin-console/policies/policy-register";
+import { REACT_POLICY_EDITORS } from "@bitwarden/web-vault/react/admin-console/policies/policy-editor";
 
-import { bitPolicyEditRegister, bitReactPolicyEditors } from "./admin-console/policies";
+import { bitPolicyEditRegister } from "./admin-console/policies/policy-edit-register";
+import { bitReactPolicyEditors } from "./admin-console/policies";
 import { providePam } from "./pam/provide-pam";
 
 /**

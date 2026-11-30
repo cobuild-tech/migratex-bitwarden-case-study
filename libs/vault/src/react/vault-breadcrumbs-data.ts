@@ -2,7 +2,8 @@ import { CollectionView } from "@bitwarden/common/admin-console/models/collectio
 import { getNestedCollectionTree } from "@bitwarden/common/admin-console/utils/collection-utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
-import { BitwardenIcon, IconTileOptions } from "@bitwarden/components";
+import { BitwardenIcon } from "@bitwarden/components/shared/icon";
+import { IconTileOptions } from "@bitwarden/components/icon-tile/icon-tile";
 
 import { navIconTile } from "../models/vault-icon-tile";
 import { VaultNavItemViewModel, VaultsNavViewModel } from "../models/vault-nav-view-model";

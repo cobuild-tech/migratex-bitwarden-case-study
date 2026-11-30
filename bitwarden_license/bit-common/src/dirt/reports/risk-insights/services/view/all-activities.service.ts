@@ -1,7 +1,7 @@
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { BehaviorSubject } from "rxjs";
 
-import { ApplicationHealthReportDetailEnriched } from "../../models";
+import { ApplicationHealthReportDetailEnriched } from "../../models/report-data-service.types";
 import { OrganizationReportSummary } from "../../models/report-models";
 
 import { RiskInsightsDataService } from "./risk-insights-data.service";

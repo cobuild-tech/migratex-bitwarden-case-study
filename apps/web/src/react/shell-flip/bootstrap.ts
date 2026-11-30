@@ -20,7 +20,7 @@ import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto
 import { LogService } from "@bitwarden/logging";
 import { ServiceLocator } from "@bitwarden/react-core";
 import { UnlockService } from "@bitwarden/unlock";
-import { runWebInit } from "@bitwarden/web-vault/app/core";
+import { runWebInit } from "@bitwarden/web-vault/app/core/web-init";
 import { VersionService } from "@bitwarden/web-vault/app/platform/version.service";
 
 /** Tokens `bootstrap()` resolves, exported so a test can prove the container can build them. */

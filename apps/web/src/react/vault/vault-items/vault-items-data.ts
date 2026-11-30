@@ -16,7 +16,7 @@ import {
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import type { VaultItem } from "@bitwarden/vault";
 
-import { GroupView } from "../../../app/admin-console/organizations/core";
+import { GroupView } from "../../../app/admin-console/organizations/core/views/group.view";
 import {
   CollectionPermission,
   convertToPermission,

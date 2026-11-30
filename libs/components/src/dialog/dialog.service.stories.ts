@@ -16,7 +16,7 @@ import { I18nMockService, StorybookGlobalStateProvider } from "../utils";
 
 import { DrawerRef } from "./dialog-ref";
 import { DialogModule } from "./dialog.module";
-import { DialogService } from "./dialog.service";
+import { DefaultDialogService, DialogService } from "./dialog.service";
 
 interface Animal {
   animal: string;
@@ -278,12 +278,12 @@ export default {
         RouterTestingModule,
         LayoutComponent,
       ],
-      providers: [DialogService],
+      providers: [{ provide: DialogService, useClass: DefaultDialogService }],
     }),
     applicationConfig({
       providers: [
         provideAnimations(),
-        DialogService,
+        { provide: DialogService, useClass: DefaultDialogService },
         {
           provide: I18nService,
           useFactory: () => {

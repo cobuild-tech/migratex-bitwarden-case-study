@@ -2,10 +2,8 @@ import { Injectable } from "@angular/core";
 
 import { LogService } from "@bitwarden/logging";
 
-import {
-  validateAccessReportSettingsDataArray,
-  validateOrganizationReportApplicationArray,
-} from "../../../../../reports/risk-insights/helpers";
+import { validateAccessReportSettingsDataArray } from "../../../../../reports/risk-insights/helpers";
+import { validateOrganizationReportApplicationArray } from "../../../../../reports/risk-insights/helpers/type-guards/risk-insights-type-guards";
 import { AccessReportSettingsData } from "../../../../models";
 import {
   UnsupportedVersionError,

@@ -6,14 +6,13 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { NavDivider, SideNav, useSideNav } from "@bitwarden/react-components";
 import { useObservable, useService } from "@bitwarden/react-core";
-import { Vfo1TourCalloutService } from "@bitwarden/vault";
+import { Vfo1TourCalloutService } from "@bitwarden/vault/services/vfo1-tour-callout.service";
 import { VaultTourCallout } from "@bitwarden/vault-react";
 
-import { UpgradeCalloutComponent } from "../../app/billing/individual/upgrade/upgrade-nav-button/upgrade-callout/upgrade-callout.component";
-import { AccountMenuComponent } from "../../app/layouts/header/account-menu.component";
 import { ProductSwitcherService } from "../../app/layouts/product-switcher/shared/product-switcher.service";
-import { AngularComponentHost } from "../angular-component-host";
+import { UpgradeCallout } from "../billing/upgrade-nav";
 
+import { AccountMenu } from "./account-menu";
 import { useFeatureFlag } from "./layout-hooks";
 import { ProductSwitcher } from "./product-switcher";
 
@@ -58,17 +57,10 @@ export function WebSideNav({ variant = "primary", logo, children }: WebSideNavPr
         {sideNav.version === "default" && <NavDivider />}
         <ProductSwitcher variant={variant} />
         {/* slot=account: the header account menu is shown instead while VFO1 is off */}
-        {vfo1 && (
-          <AngularComponentHost
-            component={AccountMenuComponent}
-            inputs={{ expanded: sideNav.open }}
-          />
-        )}
+        {vfo1 && <AccountMenu expanded={sideNav.open} />}
         {/* slot=callout */}
         {vfo1 && <VaultTourCallout />}
-        {!(vfo1 && claimsSlot) && showUpgrade && (
-          <AngularComponentHost component={UpgradeCalloutComponent} />
-        )}
+        {!(vfo1 && claimsSlot) && showUpgrade && <UpgradeCallout />}
       </div>
     </SideNav>
   );

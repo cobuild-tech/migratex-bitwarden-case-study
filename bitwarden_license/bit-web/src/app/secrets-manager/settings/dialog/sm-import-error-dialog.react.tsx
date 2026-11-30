@@ -10,7 +10,7 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
 
-import { SecretsManagerImportErrorDialogOperation } from "./sm-import-error-dialog.component";
+import { SecretsManagerImportErrorDialogOperation } from "./sm-import-error-dialog.types";
 
 /** React port of the Secrets Manager import validation-error dialog. */
 export function SecretsManagerImportErrorDialog() {

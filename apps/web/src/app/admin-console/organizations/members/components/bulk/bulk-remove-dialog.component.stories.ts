@@ -8,7 +8,7 @@ import { DIALOG_DATA } from "@bitwarden/components";
 import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 
 import { BulkRemoveDialogComponent } from "./bulk-remove-dialog.component";
-import { BulkUserDetails } from "./bulk-status.component";
+import { BulkUserDetails } from "./bulk-status.types";
 
 const mockUsers: BulkUserDetails[] = [
   {

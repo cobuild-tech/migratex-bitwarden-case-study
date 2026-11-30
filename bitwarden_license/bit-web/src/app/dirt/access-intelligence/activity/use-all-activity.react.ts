@@ -1,11 +1,9 @@
 import { useLayoutEffect, useReducer, useRef } from "react";
 import { Subscription } from "rxjs";
 
-import {
-  AllActivitiesService,
-  ApplicationHealthReportDetail,
-  RiskInsightsDataService,
-} from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import { ApplicationHealthReportDetail } from "@bitwarden/bit-common/dirt/reports/risk-insights/models/report-models";
+import { AllActivitiesService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/all-activities.service";
+import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/risk-insights-data.service";
 
 export type AllActivityState = {
   totalCriticalAppsAtRiskMemberCount: number;

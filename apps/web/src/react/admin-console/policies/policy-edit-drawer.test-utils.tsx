@@ -92,6 +92,7 @@ export function saveDisabled() {
   return saveButton().getAttribute("aria-disabled") === "true";
 }
 
+/** Waits for the policy to load: the dialog renders its form only once the policy response is in. */
 export async function loaded() {
-  await waitFor(() => expect(screen.queryByText("save")?.closest("form")).not.toBeNull());
+  await waitFor(() => expect(document.querySelector("form")).not.toBeNull());
 }

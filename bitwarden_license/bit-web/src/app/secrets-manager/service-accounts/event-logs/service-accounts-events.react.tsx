@@ -1,5 +1,4 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { formatDate } from "@angular/common";
 
 import { EventResponse, EventView } from "@bitwarden/common/dirt/event-logs";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
@@ -14,7 +13,7 @@ import {
   TableRow,
   ToastService,
 } from "@bitwarden/react-components";
-import { useI18n, useParams, useService } from "@bitwarden/react-core";
+import { formatDate, useI18n, useParams, useService } from "@bitwarden/react-core";
 import { EventMessage } from "@bitwarden/web-vault/react/reports/organization-events";
 import {
   EventOptions,

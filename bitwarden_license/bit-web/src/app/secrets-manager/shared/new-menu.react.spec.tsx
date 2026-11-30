@@ -4,12 +4,13 @@ import { BehaviorSubject, of } from "rxjs";
 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 
-import { ProjectDialogComponent } from "../projects/dialog/project-dialog.component";
-import { OperationType, SecretDialogComponent } from "../secrets/dialog/secret-dialog.component";
-import { ServiceAccountDialogComponent } from "../service-accounts/dialog/service-account-dialog.component";
+import { OperationType } from "../secrets/dialog/secret-dialog.types";
+import { ProjectDialog } from "../projects/dialog/project-dialog.react";
+import { SecretDialog } from "../secrets/dialog/secret-dialog.react";
+import { ServiceAccountDialog } from "../service-accounts/dialog/service-account-dialog.react";
 import { NewMenu } from "./new-menu.react";
 
 beforeAll(() => {
@@ -94,7 +95,7 @@ async function select(label: string) {
 }
 
 describe("NewMenu", () => {
-  it("delegates the project action to a React owner without opening the Angular dialog", async () => {
+  it("delegates the project action to its React owner", async () => {
     const { onNewProject, open } = setupWithProjectHandler();
 
     await select("project");
@@ -103,7 +104,7 @@ describe("NewMenu", () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it("delegates the secret action to a React owner without also opening the Angular dialog", async () => {
+  it("delegates the secret action to its React owner", async () => {
     const { onNewSecret, open } = setupWithSecretHandler();
 
     await select("secret");
@@ -112,7 +113,7 @@ describe("NewMenu", () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it("delegates the machine-account action without also opening the Angular dialog", async () => {
+  it("delegates the machine-account action to its React owner", async () => {
     const { onNewServiceAccount, open } = setupWithServiceAccountHandler();
 
     await select("machineAccount");
@@ -122,9 +123,9 @@ describe("NewMenu", () => {
   });
 
   it.each([
-    ["project", ProjectDialogComponent],
-    ["secret", SecretDialogComponent],
-    ["machineAccount", ServiceAccountDialogComponent],
+    ["project", ProjectDialog],
+    ["secret", SecretDialog],
+    ["machineAccount", ServiceAccountDialog],
   ])("opens the %s add dialog with the current disabled organization", async (label, component) => {
     const { open, organizations$ } = setup();
     await waitFor(() => expect(organizations$).toHaveBeenCalledWith("user-1"));

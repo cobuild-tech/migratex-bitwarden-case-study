@@ -4,11 +4,9 @@ import { PlanInterval, PlanType, ProductTierType } from "@bitwarden/common/billi
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
 
-import {
-  OrganizationPlanChangePreviewRequest,
-  OrganizationSubscriptionPlan,
-} from "../../app/billing/clients";
+import { OrganizationPlanChangePreviewRequest } from "../../app/billing/clients/invoice-preview.client";
 import { BillingAddress } from "../../app/billing/payment/types";
+import { OrganizationSubscriptionPlan } from "../../app/billing/types/organization-subscription";
 
 /**
  * Framework-neutral rules of the legacy `ChangePlanDialogComponent`. Each function names the

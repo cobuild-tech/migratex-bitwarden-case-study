@@ -10,8 +10,7 @@ import {
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
-import { Badge, Link, Section, Typography } from "@bitwarden/react-components";
+import { Badge, DialogService, Link, Section, Typography } from "@bitwarden/react-components";
 import {
   useI18n,
   useNavigate,
@@ -22,11 +21,12 @@ import {
 
 import { AccountBillingClient } from "../../app/billing/clients/account-billing.client";
 import {
-  UnifiedUpgradeDialogComponent,
-  UnifiedUpgradeDialogParams,
+  UnifiedUpgradeDialog,
+  UnifiedUpgradeDialogData,
+  UnifiedUpgradeDialogResult,
   UnifiedUpgradeDialogStatus,
   UnifiedUpgradeDialogStep,
-} from "../../app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
+} from "./upgrade-dialogs";
 
 import { cloudPremiumStartup, finalizeOnUpgrade } from "./premium-redirect";
 import { PricingCard } from "./pricing-card";
@@ -56,14 +56,14 @@ const UPGRADED = [
 
 /**
  * React port of `CloudHostedPremiumComponent`, `#/settings/subscription/premium` when not
- * self-hosted. `UnifiedUpgradeDialogComponent` stays Angular.
+ * self-hosted. The upgrade handoff is a React dialog.
  */
 export function CloudHostedPremiumPage() {
   const { t } = useI18n();
   const accountBilling = useService(AccountBillingClient);
   const accounts = useService(AccountService);
   const api = useService(ApiService);
-  const angularDialogs = useService(AngularDialogService);
+  const dialogs = useService(DialogService);
   const sync = useService(SyncService);
   const billingProfile = useService(BillingAccountProfileStateService);
   const pricing = useService(SubscriptionPricingServiceAbstraction);
@@ -98,7 +98,7 @@ export function CloudHostedPremiumPage() {
       if (!account || !isMounted()) {
         return;
       }
-      const data: UnifiedUpgradeDialogParams = {
+      const data: UnifiedUpgradeDialogData = {
         account,
         initialStep: UnifiedUpgradeDialogStep.Payment,
         selectedPlan:
@@ -107,7 +107,10 @@ export function CloudHostedPremiumPage() {
             : PersonalSubscriptionPricingTierIds.Families,
         redirectOnCompletion: true,
       };
-      const dialogRef = UnifiedUpgradeDialogComponent.open(angularDialogs, { data });
+      const dialogRef = dialogs.open<UnifiedUpgradeDialogResult, UnifiedUpgradeDialogData>(
+        UnifiedUpgradeDialog,
+        { data },
+      );
       dialogSubscriptions.current.add(
         finalizeOnUpgrade(dialogRef.closed, UPGRADED, () => {
           void (async () => {
@@ -117,7 +120,7 @@ export function CloudHostedPremiumPage() {
         }),
       );
     },
-    [accounts, angularDialogs, api, sync],
+    [accounts, dialogs, api, sync],
   );
 
   useEffect(() => {

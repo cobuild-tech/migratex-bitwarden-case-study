@@ -22,7 +22,7 @@ import {
   ServiceAccountSecretsDetailsView,
   ServiceAccountView,
 } from "../models/view/service-account.view";
-import { BulkOperationStatus } from "../shared/dialogs/bulk-status-dialog.component";
+import { BulkOperationStatus } from "../shared/dialogs/bulk-status-dialog.types";
 
 import { ServiceAccountRequest } from "./models/requests/service-account.request";
 import {

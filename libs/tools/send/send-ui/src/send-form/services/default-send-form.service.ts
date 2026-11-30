@@ -15,7 +15,8 @@ import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.s
 import { SendDecryptionService } from "@bitwarden/common/tools/send/services/send-decryption.service";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 
 import { SendItemDialogResult } from "../../add-edit/send-add-edit-dialog.component";
 import { SendPolicyService } from "../../services/send-policy.service";

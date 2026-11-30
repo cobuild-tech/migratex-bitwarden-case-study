@@ -12,7 +12,9 @@ import { SendDecryptionService } from "@bitwarden/common/tools/send/services/sen
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { DialogService, ToastService } from "@bitwarden/react-components";
-import { SendFormConfig, SendItemDialogResult, SendPolicyService } from "@bitwarden/send-ui";
+import { SendItemDialogResult } from "@bitwarden/send-ui/add-edit/send-item-dialog-result";
+import { SendFormConfig } from "@bitwarden/send-ui/send-form/abstractions/send-form-config.service";
+import { SendPolicyService } from "@bitwarden/send-ui/services/send-policy.service";
 
 export type SendFormStoreDeps = {
   accounts: AccountService;

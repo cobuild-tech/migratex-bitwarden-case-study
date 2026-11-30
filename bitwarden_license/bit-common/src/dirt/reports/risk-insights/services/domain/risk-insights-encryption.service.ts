@@ -13,20 +13,22 @@ import {
 import { LogService } from "@bitwarden/logging";
 import { PureCrypto } from "@bitwarden/sdk-internal";
 
-import { createNewSummaryData } from "../../helpers";
+import { createNewSummaryData } from "../../helpers/risk-insights-data-mappers";
 import {
   validateApplicationHealthReportDetailArray,
   validateOrganizationReportApplicationArray,
   validateOrganizationReportSummary,
 } from "../../helpers/type-guards/risk-insights-type-guards";
 import {
-  ApplicationHealthReportDetail,
   DecryptedReportData,
   EncryptedDataWithKey,
   EncryptedReportData,
+} from "../../models/report-encryption.types";
+import {
+  ApplicationHealthReportDetail,
   OrganizationReportApplication,
   OrganizationReportSummary,
-} from "../../models";
+} from "../../models/report-models";
 
 export class RiskInsightsEncryptionService {
   constructor(

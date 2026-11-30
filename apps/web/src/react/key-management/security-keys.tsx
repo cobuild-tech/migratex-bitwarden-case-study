@@ -16,7 +16,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { KdfConfigService } from "@bitwarden/key-management";
-import { KeyRotationDialogService } from "@bitwarden/key-management-ui";
+import { KeyRotationDialogService } from "@bitwarden/key-management-ui/key-rotation/key-rotation-dialog.service";
 import { Argon2KdfConfig, KdfConfig, KdfType, PBKDF2KdfConfig } from "@bitwarden/legacy-crypto";
 import { LogService } from "@bitwarden/logging";
 import {

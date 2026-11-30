@@ -30,12 +30,12 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
 
-import { InternalGroupApiService } from "../../../app/admin-console/organizations/core";
+import { InternalGroupApiService } from "../../../app/admin-console/organizations/core/services/group/group-api.service";
 import {
   GroupAddEditDialogResultType,
   GroupAddEditTabType,
 } from "../../../app/admin-console/organizations/manage/group-add-edit/group-add-edit.types";
-import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector";
+import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector/access-selector";
 
 import {
   emptyGroupForm,

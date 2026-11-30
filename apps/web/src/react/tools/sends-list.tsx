@@ -1,6 +1,5 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
-import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { NoSendsIcon } from "@bitwarden/assets/svg";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -28,8 +27,7 @@ import {
   Typography,
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
-
-import { AngularComponentHost } from "../angular-component-host";
+import { PremiumBadge } from "@bitwarden/vault/react/vault-icon";
 
 const SearchTextDebounceInterval = 200;
 
@@ -99,7 +97,7 @@ export function NewSendDropdown({
             >
               <div className="tw-flex tw-items-center tw-gap-2">
                 {t("sendTypeFile")}
-                <AngularComponentHost component={PremiumBadgeComponent} />
+                <PremiumBadge />
               </div>
             </MenuItem>
           </Menu>

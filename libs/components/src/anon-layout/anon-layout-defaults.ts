@@ -2,7 +2,7 @@ import {
   LANDING_CONTENT_VERTICAL_PADDING_DEFAULT,
   LANDING_FOOTER_VERTICAL_PADDING_DEFAULT,
   LANDING_HERO_TEXT_ALIGNMENT_DEFAULT,
-} from "../landing-layout";
+} from "../landing-layout/landing-defaults";
 
 import type { AnonLayoutWrapperData } from "./anon-layout-wrapper.component";
 

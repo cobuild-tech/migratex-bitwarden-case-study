@@ -1,4 +1,3 @@
-import { Type } from "@angular/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
@@ -13,7 +12,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import {
   BitForm,
   Button,
@@ -39,17 +37,9 @@ import {
   Validators,
   forbiddenCharacters,
 } from "@bitwarden/react-components";
-import {
-  ServiceToken,
-  useI18n,
-  useObservable,
-  useOptionalService,
-  useService,
-} from "@bitwarden/react-core";
+import { useI18n, useObservable, useService } from "@bitwarden/react-core";
 
-import { openChangePlanDialog } from "../../../app/billing/organizations/change-plan-dialog.component";
-import { GroupApiService } from "../../../app/admin-console/organizations/core";
-import { COLLECTION_ACCESS_RULE_CALLOUT } from "../../../app/admin-console/organizations/shared/components/collection-dialog/collection-access-rule-callout.token";
+import { GroupApiService } from "../../../app/admin-console/organizations/core/services/group/group-api.service";
 import {
   CollectionDialogAction,
   CollectionDialogParams,
@@ -57,8 +47,8 @@ import {
   CollectionDialogTabType,
 } from "../../../app/admin-console/organizations/shared/components/collection-dialog/collection-dialog.models";
 import { CollectionPermission } from "../../../app/admin-console/organizations/shared/components/access-selector/access-selector.models";
-import { AngularComponentHost } from "../../angular-component-host";
-import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector";
+import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector/access-selector";
+import { openReactChangePlanDialog } from "../../billing/change-plan-dialog";
 
 import {
   buildCollectionView,
@@ -78,11 +68,6 @@ export {
   type CollectionDialogResult,
 };
 
-/** `inject(COLLECTION_ACCESS_RULE_CALLOUT, { optional: true })`; the locator accepts any Angular token. */
-const ACCESS_RULE_CALLOUT = COLLECTION_ACCESS_RULE_CALLOUT as unknown as ServiceToken<
-  Type<unknown>
->;
-
 /** `<input bitInput appAutofocus formControlName="name">`. */
 function NameInput(props: Parameters<typeof Input>[0]) {
   const ref = useRef<HTMLInputElement>(null);
@@ -92,7 +77,7 @@ function NameInput(props: Parameters<typeof Input>[0]) {
 
 /**
  * React port of `CollectionDialogComponent`: add/edit/view a collection (info and access tabs),
- * delete it, and the free-org limit "Upgrade" path that opens the Angular change-plan dialog.
+ * delete it, and the free-org limit "Upgrade" path that opens the React change-plan dialog.
  */
 export function CollectionDialog() {
   const { t } = useI18n();
@@ -100,7 +85,6 @@ export function CollectionDialog() {
   const ref = useDialogRef<CollectionDialogResult>();
   const toast = useService(ToastService);
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const accounts = useService(AccountService);
   const organizations = useService(OrganizationService);
   const collectionAdmin = useService(CollectionAdminService);
@@ -108,7 +92,6 @@ export function CollectionDialog() {
   const organizationUserApi = useService(OrganizationUserApiService);
   const groups = useService(GroupApiService);
   const i18n = useService(I18nService);
-  const accessRuleCallout = useOptionalService(ACCESS_RULE_CALLOUT);
   const vfo1 = useVfo1Enabled();
   const tv = (legacyKey: string, vfo1Key: string) => t(vfo1 ? vfo1Key : legacyKey);
 
@@ -263,12 +246,10 @@ export function CollectionDialog() {
   ): void => void ref.close({ action, collection: result } as CollectionDialogResult);
 
   const changePlan = (org: Organization) => {
-    openChangePlanDialog(angularDialogs, {
-      data: {
-        organizationId: org.id,
-        subscription: undefined,
-        productTierType: org.productTierType,
-      },
+    openReactChangePlanDialog(dialogs, {
+      organizationId: org.id,
+      subscription: undefined,
+      productTierType: org.productTierType,
     });
   };
 
@@ -384,12 +365,6 @@ export function CollectionDialog() {
           </>
         }
       >
-        {editMode && accessRuleCallout && (
-          <AngularComponentHost
-            component={accessRuleCallout}
-            inputs={{ organizationId: selectedOrg, collectionId: params.collectionId }}
-          />
-        )}
         {loading ? (
           <Icon name="bwi-spinner" className="bwi-lg bwi-spin" ariaLabel={t("loading")} />
         ) : (

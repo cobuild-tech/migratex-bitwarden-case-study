@@ -21,13 +21,13 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString } from "@bitwarden/legacy-crypto";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
-import { GroupApiService } from "@bitwarden/web-vault/app/admin-console/organizations/core";
+import { Vfo1TerminologyService } from "@bitwarden/vault/services/vfo1-terminology.service";
+import { GroupApiService } from "@bitwarden/web-vault/app/admin-console/organizations/core/services/group/group-api.service";
 import {
   getPermissionList,
   convertToPermission,
   permissionLabelId,
-} from "@bitwarden/web-vault/app/admin-console/organizations/shared/components/access-selector";
+} from "@bitwarden/web-vault/app/admin-console/organizations/shared/components/access-selector/access-selector.models";
 
 import { MemberAccessResponse } from "../response/member-access-report.response";
 import { MemberAccessExportItem } from "../view/member-access-export.view";

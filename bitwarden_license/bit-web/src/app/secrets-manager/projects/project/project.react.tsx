@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Outlet } from "react-router";
 import { firstValueFrom } from "rxjs";
 
 import { NoResults } from "@bitwarden/assets/svg";
@@ -34,7 +35,6 @@ import {
   useParams,
   useService,
 } from "@bitwarden/react-core";
-import { AngularRouterOutlet } from "@bitwarden/web-vault/react/angular-router-outlet";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 import { ProjectCounts } from "../../models/view/counts.view";
@@ -47,10 +47,10 @@ import {
 import {
   OperationType as SecretOperationType,
   SecretOperation,
-} from "../../secrets/dialog/secret-dialog.component";
+} from "../../secrets/dialog/secret-dialog.types";
 import { SecretDialog } from "../../secrets/dialog/secret-dialog.react";
 import { openSecretVersionHistory } from "../../secrets/dialog/secret-version-dialog.react";
-import { SecretViewDialogParams } from "../../secrets/dialog/secret-view-dialog.component";
+import { SecretViewDialogParams } from "../../secrets/dialog/secret-view-dialog.types";
 import { SecretViewDialog } from "../../secrets/dialog/secret-view-dialog.react";
 import { SecretService } from "../../secrets/secret.service";
 import { AccessPolicySelector } from "../../shared/access-policies/access-policy-selector/access-policy-selector.react";
@@ -70,13 +70,13 @@ import { ApItemEnum } from "../../shared/access-policies/access-policy-selector/
 import { AccessPolicyService } from "../../shared/access-policies/access-policy.service";
 import { CountService } from "../../shared/counts/count.service";
 import { NewMenu } from "../../shared/new-menu.react";
-import { SecretsListComponent } from "../../shared/secrets-list.component";
+import { copySecretName, copySecretUuid, copySecretValue } from "../../shared/secret-copy-actions";
 import { SecretsList } from "../../shared/secrets-list.react";
 import { useSmRefresh } from "../../shared/use-sm-refresh.react";
 import {
   OperationType as ProjectOperationType,
   ProjectOperation,
-} from "../dialog/project-dialog.component";
+} from "../dialog/project-dialog.types";
 import { ProjectDialog } from "../dialog/project-dialog.react";
 import { ProjectService } from "../project.service";
 
@@ -213,7 +213,7 @@ export function ProjectShellPage() {
         {vfo1 && editButton}
         <NewMenu onNewProject={() => openProject(ProjectOperationType.Add)} />
       </WebHeader>
-      <AngularRouterOutlet />
+      <Outlet />
     </>
   );
 }
@@ -330,11 +330,9 @@ export function ProjectSecretsPage() {
             centerPosition: true,
           })
         }
-        onCopySecretName={(name) => SecretsListComponent.copySecretName(name, platform, i18n)}
-        onCopySecretValue={(id) =>
-          void SecretsListComponent.copySecretValue(id, platform, i18n, secretsService, log)
-        }
-        onCopySecretUuid={(id) => SecretsListComponent.copySecretUuid(id, platform, i18n)}
+        onCopySecretName={(name) => copySecretName(name, platform, i18n)}
+        onCopySecretValue={(id) => void copySecretValue(id, platform, i18n, secretsService, log)}
+        onCopySecretUuid={(id) => copySecretUuid(id, platform, i18n)}
         onViewVersionHistory={(id) => void openVersions(id)}
         onRestoreSecrets={() => undefined}
       />

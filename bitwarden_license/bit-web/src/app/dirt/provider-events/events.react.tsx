@@ -1,7 +1,6 @@
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { firstValueFrom, switchMap } from "rxjs";
 
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { ProviderApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/provider/provider-api.service.abstraction";
 import { ProviderService } from "@bitwarden/common/admin-console/abstractions/provider.service";
@@ -13,10 +12,20 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { ToastService } from "@bitwarden/components";
-import { Button, FormField, Input, Table, TableCell, TableRow } from "@bitwarden/react-components";
-import { useI18n, useNavigate, useParams, useService } from "@bitwarden/react-core";
-import { EventOptions, EventService } from "@bitwarden/web-vault/app/dirt/event-logs";
+import {
+  ToastService,
+  Button,
+  FormField,
+  Input,
+  Table,
+  TableCell,
+  TableRow,
+} from "@bitwarden/react-components";
+import { formatUserName, useI18n, useNavigate, useParams, useService } from "@bitwarden/react-core";
+import {
+  EventOptions,
+  EventService,
+} from "@bitwarden/web-vault/app/dirt/event-logs/services/event.service";
 import { EventExportService } from "@bitwarden/web-vault/app/tools/event-export";
 import { EventMessage, formatMedium } from "@bitwarden/web-vault/react/reports/organization-events";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
@@ -168,10 +177,9 @@ function ProviderEvents({ providerId }: { providerId: string }) {
         void navigate(`/providers/${providerId}`);
         return;
       }
-      const pipe = new UserNamePipe();
       const response = await api.getProviderUsers(providerId);
       response.data.forEach((u) => {
-        providerUsers.current.set(u.userId, { name: pipe.transform(u), email: u.email });
+        providerUsers.current.set(u.userId, { name: formatUserName(u), email: u.email });
       });
       // Only needed for client org names in event copy, gated behind VFO1.
       if (await config.getFeatureFlag(FeatureFlag.VFO1Foundation)) {

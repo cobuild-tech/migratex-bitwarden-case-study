@@ -8,8 +8,8 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { DialogRef, DialogService } from "@bitwarden/components";
-import { VaultItemDialogResult } from "@bitwarden/vault";
+import { DialogRef, DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { VaultItemDialogResult } from "@bitwarden/vault/react/vault-item-dialog-data";
 import {
   UnifiedUpgradeDialogComponent,
   UnifiedUpgradeDialogStatus,

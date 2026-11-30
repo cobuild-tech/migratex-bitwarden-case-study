@@ -1,11 +1,13 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Outlet } from "react-router";
+import { map } from "rxjs";
 
 import { DeviceTrustToastService } from "@bitwarden/angular/auth/services/device-trust-toast.service.abstraction";
 import { DocumentLangSetter } from "@bitwarden/angular/platform/i18n";
 import { InternalOrganizationServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { TokenService } from "@bitwarden/common/auth/abstractions/token.service";
 import { EventUploadService } from "@bitwarden/common/dirt/event-logs";
 import { ProcessReloadServiceAbstraction } from "@bitwarden/common/key-management/process-reload";
@@ -18,7 +20,13 @@ import { StateEventRunnerService } from "@bitwarden/common/platform/state";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { InternalFolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { BiometricStateService, KeyService } from "@bitwarden/key-management";
-import { DialogService, ToastContainer, ToastService } from "@bitwarden/react-components";
+import {
+  DialogHost,
+  DialogService,
+  ReactDialogService,
+  ToastContainer,
+  ToastService,
+} from "@bitwarden/react-components";
 import { useNavigate, useObservable, useService } from "@bitwarden/react-core";
 import { LockService } from "@bitwarden/unlock";
 
@@ -47,19 +55,28 @@ export function App({ children }: { children?: ReactNode }) {
   const deviceTrustToastService = useService(DeviceTrustToastService);
   const documentLangSetter = useService(DocumentLangSetter);
   const accountService = useService(AccountService);
+  const authService = useService(AuthService);
+  const dialogService = useService(DialogService);
   const serverNotificationsService = useService(ServerNotificationsService);
+  const unlocked$ = useMemo(
+    () =>
+      authService.activeAccountStatus$.pipe(
+        map((status) => status === AuthenticationStatus.Unlocked),
+      ),
+    [authService],
+  );
 
   const deps = {
     navigate,
     accountService,
     lockService: useService(LockService),
     configService: useService(ConfigService),
-    dialogService: useService(DialogService),
+    dialogService,
     platformUtilsService: useService(PlatformUtilsService),
     toastService: useService(ToastService),
     organizationService: useService(InternalOrganizationServiceAbstraction),
     eventUploadService: useService(EventUploadService),
-    authService: useService(AuthService),
+    authService,
     keyService: useService(KeyService),
     cipherService: useService(CipherService),
     folderService: useService(InternalFolderService),
@@ -120,6 +137,9 @@ export function App({ children }: { children?: ReactNode }) {
   return (
     <>
       {loading ? <AppLoadingState /> : (children ?? <Outlet />)}
+      {dialogService instanceof ReactDialogService && (
+        <DialogHost service={dialogService} unlocked$={unlocked$} />
+      )}
       <ToastContainer />
     </>
   );

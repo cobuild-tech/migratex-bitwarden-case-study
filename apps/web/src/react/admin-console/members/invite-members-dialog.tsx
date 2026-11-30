@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import {
   ChangeEvent,
   forwardRef,
@@ -32,6 +31,7 @@ import { ValidationService } from "@bitwarden/common/platform/abstractions/valid
 import { DefaultServerSettingsService } from "@bitwarden/common/platform/services/default-server-settings.service";
 import { getById } from "@bitwarden/common/platform/misc";
 import { OrganizationId } from "@bitwarden/common/types/guid";
+import { formatDate, useI18n, useObservable, useService } from "@bitwarden/react-core";
 import {
   BitForm,
   Button,
@@ -64,13 +64,13 @@ import {
   useDialogRef,
   useDisclosure,
 } from "@bitwarden/react-components";
-import { useI18n, useObservable, useService } from "@bitwarden/react-core";
 import {
   OrganizationInviteLinkService,
   OrganizationInviteLinkView,
 } from "@bitwarden/organization-invite-link";
 
-import { GroupApiService, GroupDetailsView } from "../../../app/admin-console/organizations/core";
+import { GroupApiService } from "../../../app/admin-console/organizations/core/services/group/group-api.service";
+import { GroupDetailsView } from "../../../app/admin-console/organizations/core/views/group-details.view";
 import { OrganizationUserView } from "../../../app/admin-console/organizations/core/views/organization-user.view";
 import { MemberActionsService } from "../../../app/admin-console/organizations/members/services/member-actions/member-actions.service";
 import {
@@ -78,8 +78,8 @@ import {
   AccessItemValue,
   AccessItemView,
   convertToSelectionView,
-} from "../../../app/admin-console/organizations/shared/components/access-selector";
-import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector";
+} from "../../../app/admin-console/organizations/shared/components/access-selector/access-selector.models";
+import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector/access-selector";
 
 import {
   commaSeparatedEmailsValidator,

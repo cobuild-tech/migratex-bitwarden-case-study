@@ -39,8 +39,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
-import { DialogScope, DialogService } from "@bitwarden/react-components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { DialogScope, DialogService, ToastService } from "@bitwarden/react-components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 
 import { TwoFactorAuthPage, TwoFactorOptionsDialog } from "./two-factor-auth";

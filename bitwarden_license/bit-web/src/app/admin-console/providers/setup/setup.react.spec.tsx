@@ -7,7 +7,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 

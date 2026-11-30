@@ -50,17 +50,15 @@ import {
   useService,
 } from "@bitwarden/react-core";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
-import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
+import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services/organization-warnings.service";
 
 import { OrganizationUserView } from "../../../app/admin-console/organizations/core/views/organization-user.view";
-import {
-  MemberExportService,
-  OrganizationMembersService,
-} from "../../../app/admin-console/organizations/members/services";
 import { MemberActionsService } from "../../../app/admin-console/organizations/members/services/member-actions/member-actions.service";
+import { MemberExportService } from "../../../app/admin-console/organizations/members/services/member-export/member-export.service";
+import { OrganizationMembersService } from "../../../app/admin-console/organizations/members/services/organization-members-service/organization-members.service";
 import { OrganizationFreeTrialWarning } from "../../billing/billing-warnings";
 import { WebHeader } from "../../web-header";
-import { useVfo1Enabled } from "../access-selector";
+import { useVfo1Enabled } from "../access-selector/access-selector";
 
 import { MemberDialogTab } from "./edit-member-dialog";
 import { memberName, resolveAvatarId } from "./member-helpers";

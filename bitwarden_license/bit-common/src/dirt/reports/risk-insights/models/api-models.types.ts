@@ -3,7 +3,7 @@ import { OrganizationId, OrganizationReportId } from "@bitwarden/common/types/gu
 // eslint-disable-next-line no-restricted-imports
 import { EncString } from "@bitwarden/legacy-crypto";
 
-import { createNewSummaryData } from "../helpers";
+import { createNewSummaryData } from "../helpers/risk-insights-data-mappers";
 
 import { RiskInsightsMetricsData } from "./data/risk-insights-metrics.data";
 import { OrganizationReportSummary, PasswordHealthReportApplicationId } from "./report-models";

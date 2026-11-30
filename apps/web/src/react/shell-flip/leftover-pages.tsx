@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Outlet } from "react-router";
 import { firstValueFrom, map } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -20,13 +21,13 @@ import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService, ScrollLayoutService } from "@bitwarden/components";
 import { ImportShellProgress } from "@bitwarden/importer-react";
 import {
   Breadcrumb,
   Breadcrumbs,
   Button,
   Container,
+  DialogService,
   FormField,
   Icon,
   Input,
@@ -49,13 +50,10 @@ import {
   useService,
 } from "@bitwarden/react-core";
 
-import {
-  DeleteOrganizationDialogResult,
-  openDeleteOrganizationDialog,
-} from "../../app/admin-console/organizations/settings/components";
+import { DeleteOrganizationDialog } from "../admin-console/organization-account";
+import { DeleteOrganizationDialogResult } from "../admin-console/organization-account/organization-account-page";
 import { SmLandingApiService } from "../../app/secrets-manager/secrets-manager-landing/sm-landing-api.service";
 import { RequestSMAccessRequest } from "../../app/secrets-manager/models/requests/request-sm-access.request";
-import { AngularRouterOutlet } from "../angular-router-outlet";
 import { OrganizationPlans } from "../billing/organization-plans";
 import { WebHeader } from "../web-header";
 
@@ -336,7 +334,7 @@ export function FamiliesForEnterpriseSetupPage() {
         log.error(`[Sponsorship] Redeem failed with unexpected error: ${error}`);
       }
       if (newlyCreated) {
-        const dialog = openDeleteOrganizationDialog(dialogs, {
+        const dialog = dialogs.open(DeleteOrganizationDialog, {
           data: { organizationId, requestType: "InvalidFamiliesForEnterprise" },
         });
         if ((await firstValueFrom(dialog.closed)) === DeleteOrganizationDialogResult.Deleted) {
@@ -450,15 +448,12 @@ export function ImportShellWebPage() {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   const step = params.importType || /\/tools\/import\/[^/?#]+/.test(hash) ? 2 : 1;
-  // Resolve this service here, as the Angular shell did indirectly, so a missing shell provider
-  // is caught while this route is still QA'd under Angular.
-  useService(ScrollLayoutService);
   return (
     <>
       <WebHeader title={t("importNoun")} />
       <div className="tw-max-w-6xl">
         <ImportShellProgress step={step} />
-        <AngularRouterOutlet />
+        <Outlet />
       </div>
     </>
   );

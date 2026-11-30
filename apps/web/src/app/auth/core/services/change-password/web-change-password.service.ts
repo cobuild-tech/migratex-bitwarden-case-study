@@ -1,9 +1,9 @@
 import {
   ChangePasswordService,
-  DefaultChangePasswordService,
   InvalidCurrentPasswordError,
-} from "@bitwarden/angular/auth/password-management/change-password";
-import { PasswordInputResult } from "@bitwarden/auth/angular";
+} from "@bitwarden/angular/auth/password-management/change-password/change-password.service.abstraction";
+import { DefaultChangePasswordService } from "@bitwarden/angular/auth/password-management/change-password/default-change-password.service";
+import { PasswordInputResult } from "@bitwarden/auth/angular/input-password/password-input-result";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { Account } from "@bitwarden/common/auth/abstractions/account.service";
 import { MasterPasswordApiService } from "@bitwarden/common/auth/abstractions/master-password-api.service.abstraction";
@@ -13,7 +13,7 @@ import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/ma
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { KeyService } from "@bitwarden/key-management";
-import { RouterService } from "@bitwarden/web-vault/app/core";
+import { RouterService } from "@bitwarden/web-vault/app/core/router.service";
 import { UserKeyRotationService } from "@bitwarden/web-vault/app/key-management/key-rotation/user-key-rotation.service";
 
 export class WebChangePasswordService

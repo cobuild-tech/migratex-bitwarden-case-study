@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, mockReset } from "jest-mock-extended";
 import { firstValueFrom, of, toArray } from "rxjs";
 import { take } from "rxjs/operators";
@@ -9,6 +8,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { DiscountTypes } from "@bitwarden/pricing";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { AccountBillingClient } from "../clients/account-billing.client";
 
@@ -33,14 +33,17 @@ describe("SubscriptionDiscountService", () => {
   beforeEach(() => {
     mockReset(mockAccountBillingClient);
     mockReset(mockConfigService);
-    TestBed.configureTestingModule({
-      providers: [
-        SubscriptionDiscountService,
-        { provide: AccountBillingClient, useValue: mockAccountBillingClient },
-        { provide: ConfigService, useValue: mockConfigService },
-      ],
-    });
-    sut = TestBed.inject(SubscriptionDiscountService);
+    const injector = new TestInjector([
+      {
+        provide: SubscriptionDiscountService,
+        useFactory: (...args: ConstructorParameters<typeof SubscriptionDiscountService>) =>
+          new SubscriptionDiscountService(...args),
+        deps: [AccountBillingClient, ConfigService],
+      },
+      { provide: AccountBillingClient, useValue: mockAccountBillingClient },
+      { provide: ConfigService, useValue: mockConfigService },
+    ]);
+    sut = injector.get(SubscriptionDiscountService);
   });
 
   describe("getEligibleDiscounts$", () => {

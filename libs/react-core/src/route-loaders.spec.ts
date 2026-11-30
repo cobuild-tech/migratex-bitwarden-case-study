@@ -79,6 +79,27 @@ describe("createGuardedRouteLoader", () => {
     expect(after).not.toHaveBeenCalled();
   });
 
+  it("marks a guard rejection as handled so it is not reported before React Router awaits it", async () => {
+    const unhandled = jest.fn();
+    process.on("unhandledRejection", unhandled);
+    const loader = createGuardedRouteLoader(
+      "vault",
+      {},
+      ["first"],
+      {},
+      {
+        guards: { first: () => false },
+      },
+    );
+
+    const pending = loader(args()) as Promise<unknown>;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(unhandled).not.toHaveBeenCalled();
+    await expect(pending).rejects.toEqual(new GuardRejectedError("first"));
+    process.off("unhandledRejection", unhandled);
+  });
+
   it("fails closed for an unregistered guard or resolver", async () => {
     const missingGuard = createGuardedRouteLoader(
       "vault",

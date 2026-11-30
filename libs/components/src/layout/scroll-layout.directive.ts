@@ -2,29 +2,16 @@ import { CdkVirtualScrollable, VIRTUAL_SCROLLABLE } from "@angular/cdk/scrolling
 import {
   Directive,
   ElementRef,
-  Injectable,
   OnDestroy,
   OnInit,
   effect,
   inject,
-  signal,
 } from "@angular/core";
-import { toObservable } from "@angular/core/rxjs-interop";
 import { filter, fromEvent, Observable, switchMap } from "rxjs";
 
-/**
- * A service is needed because we can't inject a directive defined in the template of a parent component. The parent's template is initialized after projected content.
- **/
-@Injectable({ providedIn: "root" })
-export class ScrollLayoutService {
-  readonly scrollableRef = signal<ElementRef<HTMLElement> | null>(null);
-  scrollableRef$ = toObservable(this.scrollableRef);
+import { ScrollLayoutService } from "./scroll-layout.service";
 
-  /**
-   * Whether the page is restoring a scroll position, so the collapsing regions start collapsed.
-   */
-  readonly restoredScrolled = signal(false);
-}
+export { ScrollLayoutService };
 
 /**
  * Marks the primary scrollable area of a layout component.

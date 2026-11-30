@@ -20,8 +20,8 @@ import {
   CipherFormConfig,
   CipherFormConfigService,
   CipherFormMode,
-  RoutedVaultFilterService,
-} from "@bitwarden/vault";
+} from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
+import { RoutedVaultFilterService } from "@bitwarden/vault/services/routed-vault-filter.service";
 
 /** Admin Console implementation of the `CipherFormConfigService`. */
 @Injectable()

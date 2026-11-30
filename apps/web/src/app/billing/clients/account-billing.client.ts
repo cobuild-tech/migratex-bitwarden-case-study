@@ -9,8 +9,8 @@ import {
 } from "@bitwarden/common/billing/models/response/subscription-discount.response";
 import { SubscriptionCadence } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
-import { Maybe } from "@bitwarden/pricing";
-import { BitwardenSubscription } from "@bitwarden/subscription";
+import { Maybe } from "@bitwarden/pricing/types/maybe";
+import { BitwardenSubscription } from "@bitwarden/subscription/types/bitwarden-subscription";
 
 import {
   BillingAddress,

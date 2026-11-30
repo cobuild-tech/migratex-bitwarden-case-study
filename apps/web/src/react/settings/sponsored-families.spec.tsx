@@ -22,9 +22,9 @@ import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden
 
 import { FreeFamiliesPolicyService } from "../../app/billing/services/free-families-policy.service";
 
-import { SponsoredFamiliesPage, SponsoringOrgRow, sponsorshipStatus } from "./sponsored-families";
+import { withWebHeaderTestServices } from "../web-header-test-services";
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
+import { SponsoredFamiliesPage, SponsoringOrgRow, sponsorshipStatus } from "./sponsored-families";
 
 const t = (key: string, ...args: unknown[]) =>
   [key, ...args.filter((a) => a != null && a !== "")].join(":");
@@ -68,37 +68,39 @@ function setup(
       of(type === PolicyType.FreeFamiliesSponsorship ? policies : []),
     ),
   };
-  const services = new Map<unknown, unknown>([
-    [I18nService, { t, locale$: of("en-US"), translationLocale: "en-US" }],
-    [ApiService, api],
-    [OrganizationSponsorshipApiServiceAbstraction, sponsorshipApi],
-    [
-      SubscriptionPricingServiceAbstraction,
-      {
-        getPersonalSubscriptionPricingTiers$: () =>
-          of(
-            annualPrice == null
-              ? []
-              : [
-                  {
-                    id: PersonalSubscriptionPricingTierIds.Families,
-                    passwordManager: { annualPrice },
-                  },
-                ],
-          ),
-      },
-    ],
-    [DialogService, dialogs],
-    [ToastService, toast],
-    [LogService, { error: jest.fn() }],
-    [PolicyService, policyService],
-    [AccountService, { activeAccount$: of({ id: "user-1", email: "Me@Example.com" }) }],
-    [OrganizationService, { organizations$: () => orgs$ }],
-    [SyncService, sync],
-    [PlatformUtilsService, { isSelfHost: () => false }],
-    [FreeFamiliesPolicyService, { showFreeFamilies$: of(showFreeFamilies) }],
-    [ConfigService, { getFeatureFlag$: () => of(false) }],
-  ]);
+  const services = withWebHeaderTestServices(
+    new Map<unknown, unknown>([
+      [I18nService, { t, locale$: of("en-US"), translationLocale: "en-US" }],
+      [ApiService, api],
+      [OrganizationSponsorshipApiServiceAbstraction, sponsorshipApi],
+      [
+        SubscriptionPricingServiceAbstraction,
+        {
+          getPersonalSubscriptionPricingTiers$: () =>
+            of(
+              annualPrice == null
+                ? []
+                : [
+                    {
+                      id: PersonalSubscriptionPricingTierIds.Families,
+                      passwordManager: { annualPrice },
+                    },
+                  ],
+            ),
+        },
+      ],
+      [DialogService, dialogs],
+      [ToastService, toast],
+      [LogService, { error: jest.fn() }],
+      [PolicyService, policyService],
+      [AccountService, { activeAccount$: of({ id: "user-1", email: "Me@Example.com" }) }],
+      [OrganizationService, { organizations$: () => orgs$ }],
+      [SyncService, sync],
+      [PlatformUtilsService, { isSelfHost: () => false }],
+      [FreeFamiliesPolicyService, { showFreeFamilies$: of(showFreeFamilies) }],
+      [ConfigService, { getFeatureFlag$: () => of(false) }],
+    ]),
+  );
   const locator: ServiceLocator = {
     get: <T,>(token: abstract new (...args: never[]) => T) => {
       if (!services.has(token)) throw new Error(`Missing test service: ${String(token)}`);

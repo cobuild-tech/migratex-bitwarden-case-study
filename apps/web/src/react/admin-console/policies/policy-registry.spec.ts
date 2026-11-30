@@ -7,7 +7,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 
 import {
   BasePolicyEditDefinition,
-  MultiStepPolicyEditDialogComponent,
   ossPolicyEditRegister,
   PolicyCategory,
   PolicyListService,
@@ -122,21 +121,9 @@ describe("React editors", () => {
     });
   });
 
-  it("keeps a definition Angular when it opens a dialog its React editor doesn't port", () => {
-    const definition = Object.assign(
-      Object.create(Object.getPrototypeOf(ossPolicyEditRegister[0])),
-      {
-        ...ossPolicyEditRegister[0],
-        // A drawer editor (two-step login) registered with a custom dialog.
-        editDialogComponent: MultiStepPolicyEditDialogComponent,
-      },
+  it("fails fast when a registered policy has no React editor (there is no Angular fallback)", () => {
+    expect(() => policyRegistryFromRegister(ossPolicyEditRegister, new Map())).toThrow(
+      "Missing React editor for policy",
     );
-    const [policy] = policyRegistryFromRegister([definition]).policies;
-    expect(policy.editor.kind).toBe("angular");
-  });
-
-  it("keeps a definition Angular when no React editor is registered for its component", () => {
-    const [policy] = policyRegistryFromRegister(ossPolicyEditRegister, new Map()).policies;
-    expect(policy.editor.kind).toBe("angular");
   });
 });

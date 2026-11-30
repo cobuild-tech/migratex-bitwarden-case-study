@@ -18,7 +18,8 @@ import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { All, RoutedVaultFilterModel, VaultItem } from "@bitwarden/vault";
+import { VaultItem } from "@bitwarden/vault/components/vault-item";
+import { All, RoutedVaultFilterModel } from "@bitwarden/vault/models/routed-vault-filter.model";
 
 /**
  * Pure rules copied out of the legacy personal vault `VaultComponent` (`#/vault`, `VFO1Foundation`

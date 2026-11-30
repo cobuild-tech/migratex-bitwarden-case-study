@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { MockProxy, mock } from "jest-mock-extended";
 
@@ -21,6 +20,7 @@ import { ToastService } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 // eslint-disable-next-line no-restricted-imports
 import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 // FIXME: remove `src` and fix import
 // eslint-disable-next-line no-restricted-imports
@@ -31,6 +31,23 @@ import { WebLoginComponentService } from "./web-login-component.service";
 jest.mock("../../../../../utils/flags", () => ({
   flagEnabled: jest.fn(),
 }));
+
+let testInjector: TestInjector;
+
+const WEB_LOGIN_DEPS = [
+  OrganizationInviteService,
+  LogService,
+  InternalPolicyService,
+  RouterService,
+  CryptoFunctionService,
+  EnvironmentService,
+  PasswordGenerationServiceAbstraction,
+  PlatformUtilsService,
+  SsoLoginServiceAbstraction,
+  Router,
+  ToastService,
+  I18nService,
+];
 
 describe("WebLoginComponentService", () => {
   let service: WebLoginComponentService;
@@ -61,25 +78,27 @@ describe("WebLoginComponentService", () => {
     i18nService = mock<I18nService>();
     router = mock<Router>();
 
-    TestBed.configureTestingModule({
-      providers: [
-        WebLoginComponentService,
-        { provide: DefaultLoginComponentService, useClass: WebLoginComponentService },
-        { provide: OrganizationInviteService, useValue: organizationInviteService },
-        { provide: LogService, useValue: logService },
-        { provide: InternalPolicyService, useValue: internalPolicyService },
-        { provide: RouterService, useValue: routerService },
-        { provide: CryptoFunctionService, useValue: cryptoFunctionService },
-        { provide: EnvironmentService, useValue: environmentService },
-        { provide: PasswordGenerationServiceAbstraction, useValue: passwordGenerationService },
-        { provide: PlatformUtilsService, useValue: platformUtilsService },
-        { provide: SsoLoginServiceAbstraction, useValue: ssoLoginService },
-        { provide: ToastService, useValue: toastService },
-        { provide: I18nService, useValue: i18nService },
-        { provide: Router, useValue: router },
-      ],
-    });
-    service = TestBed.inject(WebLoginComponentService);
+    testInjector = new TestInjector([
+      { provide: WebLoginComponentService, deps: WEB_LOGIN_DEPS },
+      {
+        provide: DefaultLoginComponentService,
+        useClass: WebLoginComponentService,
+        deps: WEB_LOGIN_DEPS,
+      },
+      { provide: OrganizationInviteService, useValue: organizationInviteService },
+      { provide: LogService, useValue: logService },
+      { provide: InternalPolicyService, useValue: internalPolicyService },
+      { provide: RouterService, useValue: routerService },
+      { provide: CryptoFunctionService, useValue: cryptoFunctionService },
+      { provide: EnvironmentService, useValue: environmentService },
+      { provide: PasswordGenerationServiceAbstraction, useValue: passwordGenerationService },
+      { provide: PlatformUtilsService, useValue: platformUtilsService },
+      { provide: SsoLoginServiceAbstraction, useValue: ssoLoginService },
+      { provide: ToastService, useValue: toastService },
+      { provide: I18nService, useValue: i18nService },
+      { provide: Router, useValue: router },
+    ]);
+    service = testInjector.get(WebLoginComponentService);
   });
 
   it("creates the service", () => {

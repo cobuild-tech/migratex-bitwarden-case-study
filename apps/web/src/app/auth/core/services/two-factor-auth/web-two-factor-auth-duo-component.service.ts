@@ -1,6 +1,9 @@
 import { fromEvent, map, Observable, share } from "rxjs";
 
-import { TwoFactorAuthDuoComponentService, Duo2faResult } from "@bitwarden/auth/angular";
+import {
+  TwoFactorAuthDuoComponentService,
+  Duo2faResult,
+} from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-duo/two-factor-auth-duo-component.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 
 export class WebTwoFactorAuthDuoComponentService implements TwoFactorAuthDuoComponentService {

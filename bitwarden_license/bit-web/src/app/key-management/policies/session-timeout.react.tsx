@@ -23,12 +23,12 @@ import {
   Validators,
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
+import { EnabledSwitch } from "@bitwarden/web-vault/react/admin-console/policies/editors/simple-toggle";
 import {
-  EnabledSwitch,
   PolicyEditorContext,
   PolicyEditorValues,
   ReactPolicyEditor,
-} from "@bitwarden/web-vault/react/admin-console/policies";
+} from "@bitwarden/web-vault/react/admin-console/policies/policy-editor";
 
 const DEFAULT_HOURS = 8;
 const DEFAULT_MINUTES = 0;

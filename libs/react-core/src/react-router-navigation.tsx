@@ -138,14 +138,19 @@ class ReactRouterNavigation implements Navigation {
     this.routerNavigate(target, {
       replace: options.replaceUrl,
       state:
-        options.focusAfterNav === undefined ? undefined : { focusAfterNav: options.focusAfterNav },
+        options.focusAfterNav === undefined
+          ? options.state
+          : {
+              ...(typeof options.state === "object" ? options.state : {}),
+              focusAfterNav: options.focusAfterNav,
+            },
     });
     return true;
   };
 
   createHref = (
     commands: NavigationCommands,
-    options: Pick<NavigateOptions, "queryParamsHandling"> = {},
+    options: Pick<NavigateOptions, "queryParams" | "queryParamsHandling"> = {},
   ): string => {
     const rawPath = commandPath(commands);
     const pathname = rawPath === "" ? this.location.pathname : absolutePath(rawPath);
@@ -184,8 +189,18 @@ export function ReactRouterNavigationProvider({ children }: { children?: ReactNo
         Object.assign(
           {},
           ...matches.map((match) => {
-            const handle = match.handle as { data?: NavigationRouteData } | undefined;
-            return handle?.data ?? {};
+            const handle = match.handle as
+              | { data?: NavigationRouteData; resolvers?: Readonly<Record<string, string>> }
+              | undefined;
+            // Angular merges resolver results into the route's `data`; the guarded loader returns
+            // them under the resolver keys.
+            const loaderData = (match.data ?? {}) as Record<string, unknown>;
+            const resolved = Object.fromEntries(
+              Object.keys(handle?.resolvers ?? {})
+                .filter((key) => key in loaderData)
+                .map((key) => [key, loaderData[key]]),
+            );
+            return { ...(handle?.data ?? {}), ...resolved };
           }),
         ),
       ),

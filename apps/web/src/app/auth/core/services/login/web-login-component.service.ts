@@ -4,12 +4,12 @@ import { Injectable } from "@angular/core";
 import { Params, Router } from "@angular/router";
 
 import { LockIcon } from "@bitwarden/assets/svg";
+import { DefaultLoginComponentService } from "@bitwarden/auth/angular/login/default-login-component.service";
+import { HandleQueryParamErrorsResult } from "@bitwarden/auth/angular/login/handle-query-param-errors-result.type";
 import {
-  DefaultLoginComponentService,
-  HandleQueryParamErrorsResult,
   LoginComponentService,
   PasswordPolicies,
-} from "@bitwarden/auth/angular";
+} from "@bitwarden/auth/angular/login/login-component.service";
 import { InternalPolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { SsoLoginServiceAbstraction } from "@bitwarden/common/auth/abstractions/sso-login.service.abstraction";
 import {
@@ -20,7 +20,7 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 // eslint-disable-next-line no-restricted-imports
 import { CryptoFunctionService } from "@bitwarden/legacy-crypto";

@@ -225,3 +225,12 @@ Size: S is under 1 day, M is 1–3 days, L is 3 days or more.
 - `.migration/state.json` matches the plugin's state format, and `/angular-to-react:plan` recognizes it as already approved.
 - After u01: `npx nx build web-react` serves an empty page; a sample `.tsx` component renders inside `npm run build:oss:watch`; `npx nx test react-core` passes.
 - After u02: with the flag on, the hello-world hash route renders React and reads `AccountService.activeAccount$`, so it uses the same session as Angular. With the flag off, the Angular page comes back.
+
+## Phase 1 status (u32 package j, 2026-11-26)
+
+- Units u01–u31 are done. u32 packages a–j are done; l (port the 137 still-shipped Angular
+  components) and k (validation, owner QA) remain. Phase 1 closes when k is `done`.
+- The Angular web app, the bridge and the Angular build configurations are gone. The web vault is
+  documented in `docs/web-vault-react.md`; rollback is a revert to `pre-u32-cutover`.
+- Browser and desktop (phase 2) get their own plan run, starting from `.migration/phase2-handoff.md`.
+- The "Rollback" section above describes the pre-u32 flag model and is historical.

@@ -2,7 +2,6 @@ import { inject, Injectable, Injector } from "@angular/core";
 import { toObservable } from "@angular/core/rxjs-interop";
 import { map, switchMap, combineLatest, zip, filter, firstValueFrom } from "rxjs";
 
-import { isReactRouteEnabled, ReactDialogBridge } from "@bitwarden/angular/react-bridge";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -11,25 +10,17 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { DialogService, SideNavService } from "@bitwarden/components";
+import { SideNavService } from "@bitwarden/components/navigation/side-nav.service";
 import { LogService } from "@bitwarden/logging";
-import {
-  CoachmarkService,
-  NewExperienceDialogService,
-  VaultItemsTransferService,
-} from "@bitwarden/vault";
+import { DialogService } from "@bitwarden/react-components";
+import { CoachmarkService } from "@bitwarden/vault/components/coachmark/coachmark.service";
+import { NewExperienceDialogService } from "@bitwarden/vault/services/new-experience-dialog.service";
+import { VaultItemsTransferService } from "@bitwarden/vault/abstractions/vault-items-transfer.service";
 
-import {
-  autoConfirmPolicyEditor,
-  PolicyEditDrawer,
-  PolicyEditDrawerData,
-} from "../../../react/admin-console/policies";
-import {
-  AutoConfirmPolicy,
-  MultiStepPolicyEditModalComponent,
-  PolicyEditDialogResult,
-} from "../../admin-console/organizations/policies";
 import { UnifiedUpgradePromptService } from "../../billing/individual/upgrade/services";
+import { autoConfirmPolicyEditor } from "../../../react/admin-console/policies/editors/auto-confirm";
+import { PolicyEditDrawer } from "../../../react/admin-console/policies/policy-edit-drawer";
+import { autoConfirmPolicyDefinition } from "../../../react/admin-console/policies/policy-register";
 
 import { WebVaultExtensionPromptService } from "./web-vault-extension-prompt.service";
 import { WelcomeDialogService } from "./welcome-dialog.service";
@@ -58,7 +49,6 @@ export class WebVaultPromptService {
   private sideNavService = inject(SideNavService);
   private coachmarkService = inject(CoachmarkService);
   private injector = inject(Injector);
-  private reactDialogBridge = inject(ReactDialogBridge);
 
   private userId$ = this.accountService.activeAccount$.pipe(getUserId);
 
@@ -130,22 +120,12 @@ export class WebVaultPromptService {
     // Opened as a modal (not a drawer) - this is a proactive onboarding prompt shown on the
     // vault page, not a policy being edited from the Admin Console policies page, so it should
     // remain an attention-grabbing modal rather than a side drawer.
-    if (isReactRouteEnabled("organization-policies")) {
-      // The React port of the modal follows the policies page's rollback flag.
-      this.reactDialogBridge.open<PolicyEditDialogResult, PolicyEditDrawerData>(PolicyEditDrawer, {
-        data: {
-          policy: new AutoConfirmPolicy(true),
-          organization,
-          editor: autoConfirmPolicyEditor,
-          modal: true,
-        },
-      });
-      return;
-    }
-    MultiStepPolicyEditModalComponent.open(this.dialogService, {
+    this.dialogService.open(PolicyEditDrawer, {
       data: {
-        policy: new AutoConfirmPolicy(true),
+        policy: { ...autoConfirmPolicyDefinition, firstTimeDialog: true },
         organization: organization,
+        editor: autoConfirmPolicyEditor,
+        modal: true,
       },
     });
   }

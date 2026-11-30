@@ -1,4 +1,4 @@
-import { IconTileOptions } from "../../icon-tile";
+import { IconTileOptions } from "../../icon-tile/icon-tile";
 import { BitwardenIcon } from "../../shared/icon";
 
 export type SelectItemView = {

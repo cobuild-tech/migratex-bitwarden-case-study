@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { ComponentType } from "react";
+import { ComponentType, createElement, ReactNode } from "react";
 import { of } from "rxjs";
 
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
@@ -8,7 +8,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/react-components";
 import { LogService } from "@bitwarden/logging";
 import { CipherFormConfigService, PasswordRepromptService } from "@bitwarden/vault";
 
@@ -31,7 +31,21 @@ jest.mock("../vault/web-vault-item-dialog", () => ({
   }),
 }));
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
+jest.mock("../web-header", () => ({
+  WebHeader: ({
+    title,
+    breadcrumbs,
+    children,
+  }: {
+    title?: ReactNode;
+    breadcrumbs?: ReactNode;
+    children?: ReactNode;
+  }) => createElement("bit-header", null, breadcrumbs, title, children),
+}));
+jest.mock("@bitwarden/vault/react/vault-icon", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/vault-icon"),
+  VaultIcon: () => null,
+}));
 
 const ID_TWO = "Can Be Edited id ending 2";
 const ID_THREE = "Can Be Edited id ending 3";

@@ -1,58 +1,73 @@
-import { Type } from "@angular/core";
 import { ReactNode, useCallback, useMemo, useState } from "react";
-import { firstValueFrom } from "rxjs";
+import { firstValueFrom, Observable, of } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { AlgorithmInfo } from "@bitwarden/generator-core";
+import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import {
   Button,
   Dialog,
   DialogConfig,
   DialogService,
+  Input,
   useDialogData,
   useDialogRef,
 } from "@bitwarden/react-components";
+import { ServiceToken, useI18n, useNavigate, useService } from "@bitwarden/react-core";
+import { useObservable } from "@bitwarden/react-core";
+import { ShareItemService } from "@bitwarden/tools-share/services/share-item.service";
+import { ShareLinkService } from "@bitwarden/tools-share/services/share-link.service";
+import { CipherFormGenerationService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-generation.service";
+import { CipherFormGeneratorRenderProps } from "@bitwarden/vault-react";
+import { useVaultDialogs } from "@bitwarden/vault/react/use-vault-dialogs";
 import {
-  ServiceToken,
-  useI18n,
-  useNavigate,
-  useOptionalService,
-  useService,
-} from "@bitwarden/react-core";
-import {
-  CipherFormGenerationService,
-  CipherFormGeneratorComponent,
-  SHARE_ITEM_ENTRY_POINT,
-} from "@bitwarden/vault";
-import {
-  CipherFormGeneratorRenderProps,
-  useVaultDialogs,
   useVaultItemDialog,
   VaultItemDialogHostOptions,
-} from "@bitwarden/vault-react";
+} from "@bitwarden/vault/react/vault-item-dialog";
 
 import {
   WebVaultGeneratorDialogAction,
   WebVaultGeneratorDialogParams,
   WebVaultGeneratorDialogResult,
 } from "../../app/vault/components/web-generator-dialog/web-generator-dialog.component";
-import { AngularComponentHost } from "../angular-component-host";
 
 /**
- * The generator inside the cipher form and the generator dialog. The React generator (u13) has no
- * embeddable username generator yet, so this hosts the Angular `vault-cipher-form-generator`.
+ * Framework-free generator surface used by the cipher form and generator dialog.
  */
 export function renderCipherFormGenerator(props: CipherFormGeneratorRenderProps): ReactNode {
+  return <CipherGenerator {...props} />;
+}
+
+function CipherGenerator(props: CipherFormGeneratorRenderProps) {
+  const { t } = useI18n();
+  const generator = useService(PasswordGenerationServiceAbstraction);
+  const [value, setValue] = useState("");
+  const generate = async () => {
+    const next =
+      props.type === "password"
+        ? await generator.generatePassword((await generator.getOptions())[0])
+        : `${props.uri ? new URL(props.uri.includes("://") ? props.uri : `https://${props.uri}`).hostname.split(".")[0] : "user"}${Math.floor(Math.random() * 10000)}`;
+    props.onAlgorithm(undefined as unknown as AlgorithmInfo);
+    setValue(next);
+    props.onGenerated(next);
+  };
   return (
-    <AngularComponentHost
-      component={CipherFormGeneratorComponent}
-      inputs={{ type: props.type, uri: props.uri, disableMargin: props.disableMargin }}
-      outputs={{
-        valueGenerated: (value: string) => props.onGenerated(value),
-        algorithmSelected: (algorithm: AlgorithmInfo) => props.onAlgorithm(algorithm),
-      }}
-    />
+    <div className={props.disableMargin ? undefined : "tw-mb-4"}>
+      <Input
+        readOnly
+        value={value}
+        aria-label={t(props.type === "password" ? "password" : "username")}
+      />
+      <Button
+        type="button"
+        buttonType="secondary"
+        onClick={(): void => {
+          void generate();
+        }}
+      >
+        {t(props.type === "password" ? "generatePassword" : "generateUsername")}
+      </Button>
+    </div>
   );
 }
 
@@ -68,10 +83,14 @@ export function WebVaultGeneratorDialog() {
   const onAlgorithm = useCallback(
     (selected?: AlgorithmInfo) => {
       // Default to the email label when no algorithm is reported.
-      setButtonLabel(selected ? selected.useGeneratedValue : i18n.t("useThisEmail"));
+      setButtonLabel(
+        selected
+          ? selected.useGeneratedValue
+          : i18n.t(params.type === "password" ? "useThisPassword" : "useThisUsername"),
+      );
       setGeneratedValue(undefined);
     },
-    [i18n],
+    [i18n, params.type],
   );
 
   return (
@@ -134,6 +153,35 @@ export function createWebCipherFormGenerationService(
   } as CipherFormGenerationService;
 }
 
+const NEVER_SHAREABLE = of(false);
+
+function ShareItemButton({
+  cipher,
+}: {
+  cipher: import("@bitwarden/common/vault/models/view/cipher.view").CipherView;
+}) {
+  const { t } = useI18n();
+  const links = useService(ShareLinkService);
+  const sharing = useService(ShareItemService);
+  const canShare$ = useMemo<Observable<boolean>>(
+    () => links.cipherCanBeShared$(cipher) ?? NEVER_SHAREABLE,
+    [cipher, links],
+  );
+  const canShare = useObservable(canShare$, false);
+  if (!canShare) return null;
+  return (
+    <Button
+      type="button"
+      buttonType="secondary"
+      onClick={(): void => {
+        void sharing.share(cipher, { alreadyVerified: true });
+      }}
+    >
+      {t("shareViaLink")}
+    </Button>
+  );
+}
+
 /**
  * The web's item-dialog host: share button (`SHARE_ITEM_ENTRY_POINT`), generator dialog and
  * generator.
@@ -141,20 +189,10 @@ export function createWebCipherFormGenerationService(
 export function useWebVaultItemDialogHost(): VaultItemDialogHostOptions {
   const dialogs = useService(DialogService);
   const navigate = useNavigate();
-  const shareEntryPoint = useOptionalService(
-    SHARE_ITEM_ENTRY_POINT as unknown as ServiceToken<Type<unknown>>,
-  );
   const host = useMemo<VaultItemDialogHostOptions>(
     () => ({
       navigate,
-      renderShareButton: shareEntryPoint
-        ? (cipher: CipherView) => (
-            <AngularComponentHost
-              component={shareEntryPoint}
-              inputs={{ cipher, skipPasswordPrompt: true }}
-            />
-          )
-        : undefined,
+      renderShareButton: (cipher) => <ShareItemButton cipher={cipher} />,
       serviceOverrides: [
         [
           CipherFormGenerationService as unknown as ServiceToken<unknown>,
@@ -163,7 +201,7 @@ export function useWebVaultItemDialogHost(): VaultItemDialogHostOptions {
       ],
       renderGenerator: renderCipherFormGenerator,
     }),
-    [dialogs, navigate, shareEntryPoint],
+    [dialogs, navigate],
   );
   return host;
 }

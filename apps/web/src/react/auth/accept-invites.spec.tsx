@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ReactElement } from "react";
 import { NEVER, of } from "rxjs";
@@ -13,8 +12,13 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
-import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
+import {
+  AnonLayoutWrapperDataService,
+  NavigationProvider,
+  ServiceLocator,
+  ServicesProvider,
+} from "@bitwarden/react-core";
+import { ToastService } from "@bitwarden/react-components";
 import { EmergencyAccessService } from "@bitwarden/web-vault/app/auth/emergency-access/services/emergency-access.service";
 
 import {
@@ -80,7 +84,6 @@ function renderPage(
 ) {
   const services = new Map<unknown, unknown>([
     [I18nService, i18n],
-    [Router, { url: "/current-url", navigate: angularNavigate }],
     [AcceptFlowService, acceptFlow],
     [AccountService, { activeAccount$: of({ id: USER_ID, email: "person@company.example" }) }],
     [AuthService, { activeAccountStatus$: of(authenticationStatus) }],
@@ -104,6 +107,7 @@ function renderPage(
       <NavigationProvider
         navigation={{
           navigate,
+          createHref: () => "#/current-url",
           params$: of(options.params ?? {}),
           queryParams$: of(options.query ?? {}),
         }}

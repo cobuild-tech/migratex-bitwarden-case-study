@@ -12,7 +12,7 @@ import {
 } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { SessionTimeoutSettingsComponentService } from "@bitwarden/key-management-ui";
+import { SessionTimeoutSettingsComponentService } from "@bitwarden/key-management-ui/session-timeout/services/session-timeout-settings-component.service";
 import { LogService } from "@bitwarden/logging";
 import {
   DialogService,

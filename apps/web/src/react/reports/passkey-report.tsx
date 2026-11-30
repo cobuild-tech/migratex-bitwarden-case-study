@@ -1,7 +1,6 @@
 import { MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { firstValueFrom, lastValueFrom, switchMap } from "rxjs";
 
-import { IconComponent as VaultIconComponent } from "@bitwarden/angular/vault/components/icon.component";
 import {
   getOrganizationById,
   OrganizationService,
@@ -43,11 +42,11 @@ import {
   useParams,
   useService,
 } from "@bitwarden/react-core";
-import { CipherFormConfigService } from "@bitwarden/vault";
-import { VaultItemDialogResult } from "@bitwarden/vault-react";
+import { CipherFormConfigService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
+import { VaultIcon } from "@bitwarden/vault/react/vault-icon";
+import { VaultItemDialogResult } from "@bitwarden/vault/react/vault-item-dialog-data";
 
 import { AdminConsoleCipherFormConfigService } from "../../app/vault/org-vault/services/admin-console-cipher-form-config.service";
-import { AngularComponentHost } from "../angular-component-host";
 import { useWebVaultDialogs } from "../vault/web-vault-item-dialog";
 import { WebHeader } from "../web-header";
 
@@ -367,10 +366,7 @@ function PasskeyReportView({
                     <>
                       <TableCell>
                         <div className="tw-flex tw-items-center tw-gap-4">
-                          <AngularComponentHost
-                            component={VaultIconComponent}
-                            inputs={{ cipher: row.cipher }}
-                          />
+                          <VaultIcon cipher={row.cipher} />
                           <span className="tw-truncate tw-min-w-0">
                             {canManage(row.cipher) ? (
                               <Link

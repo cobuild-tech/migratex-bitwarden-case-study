@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
@@ -7,7 +6,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
+import { DialogService as AngularDialogService } from "@bitwarden/components/dialog/dialog.contract";
 import {
   Breadcrumb,
   Breadcrumbs,
@@ -17,12 +16,14 @@ import {
   MenuItem,
   MenuTrigger,
 } from "@bitwarden/react-components";
-import { useI18n, useNavigate, useService } from "@bitwarden/react-core";
-import { RoutedVaultFilterModel } from "@bitwarden/vault";
-import { NewCipherMenu, useCoachmarkAnchor, useVfo1Enabled } from "@bitwarden/vault-react";
+import { useI18n, useNavigate, useRouteHref, useService } from "@bitwarden/react-core";
+import { RoutedVaultFilterModel } from "@bitwarden/vault/models/routed-vault-filter.model";
+import { NewCipherMenu } from "@bitwarden/vault/react/new-item-menu";
+import { useCoachmarkAnchor } from "@bitwarden/vault/react/vault-coachmark";
+import { useVfo1Enabled } from "@bitwarden/vault/react/cipher-view-sections";
 
 import { WebHeader } from "../../../../react/web-header";
-import { CollectionDialogTabType } from "../../../admin-console/organizations/shared/components/collection-dialog";
+import { CollectionDialogTabType } from "../../../admin-console/organizations/shared/components/collection-dialog/collection-dialog.models";
 
 import {
   activeOrganization,
@@ -81,7 +82,7 @@ export function VaultHeader({
   const angularDialogs = useService(AngularDialogService);
   const accountService = useService(AccountService);
   const collectionAdminService = useService(CollectionAdminService);
-  const router = useService(Router);
+  const routeHref = useRouteHref();
 
   const orgId = activeOrganizationId(filter, collection);
   const org = activeOrganization(organizations, filter, collection);
@@ -109,8 +110,7 @@ export function VaultHeader({
 
   // `<bit-breadcrumb [route]="[]" [queryParams] queryParamsHandling="merge">` is a routerLink.
   const crumbHref = (queryParams: Record<string, string | null>): string =>
-    "#" +
-    router.serializeUrl(router.createUrlTree([], { queryParams, queryParamsHandling: "merge" }));
+    routeHref([], "merge", queryParams) ?? "#/";
 
   const breadcrumbs = showBreadcrumbs(filter) ? (
     <Breadcrumbs showTrailingArrow>

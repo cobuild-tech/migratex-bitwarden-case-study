@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { DevicesIcon } from "@bitwarden/assets/svg";
@@ -23,7 +22,7 @@ import {
   TableRow,
   ToastService,
 } from "@bitwarden/react-components";
-import { useI18n, useParams, useService } from "@bitwarden/react-core";
+import { formatDate, useI18n, useParams, useService } from "@bitwarden/react-core";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 /** React port of the organization device-approval request page. */

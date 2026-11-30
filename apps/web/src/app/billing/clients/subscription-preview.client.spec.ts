@@ -1,7 +1,7 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, mockReset } from "jest-mock-extended";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { SubscriptionPreviewClient } from "./subscription-preview.client";
 
@@ -28,11 +28,12 @@ describe("SubscriptionPreviewClient", () => {
     mockReset(mockApiService);
     mockApiService.send.mockResolvedValue(subscriptionPreviewJson);
 
-    TestBed.configureTestingModule({
-      providers: [{ provide: ApiService, useValue: mockApiService }],
-    });
+    const injector = new TestInjector([
+      SubscriptionPreviewClient,
+      { provide: ApiService, useValue: mockApiService },
+    ]);
 
-    sut = TestBed.inject(SubscriptionPreviewClient);
+    sut = injector.get(SubscriptionPreviewClient);
   });
 
   describe("route constants", () => {

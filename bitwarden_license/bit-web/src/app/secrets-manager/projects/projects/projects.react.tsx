@@ -7,10 +7,9 @@ import {
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogService, Search, ToastService } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useParams, useQueryParams, useService } from "@bitwarden/react-core";
-import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
+import { openEntityEventsDialog } from "@bitwarden/web-vault/react/reports/entity-events-dialog";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 import { ProjectListView } from "../../models/view/project-list.view";
@@ -18,7 +17,7 @@ import {
   ProjectDeleteDialog,
   ProjectDeleteDialogData,
 } from "../dialog/project-delete-dialog.react";
-import { OperationType, ProjectOperation } from "../dialog/project-dialog.component";
+import { OperationType, ProjectOperation } from "../dialog/project-dialog.types";
 import { ProjectDialog } from "../dialog/project-dialog.react";
 import { ProjectService } from "../project.service";
 import {
@@ -40,7 +39,6 @@ export function ProjectsPage() {
   const organizations = useService(OrganizationService);
   const accounts = useService(AccountService);
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const toast = useService(ToastService);
   const sources = useMemo(() => [projectService.project$], [projectService]);
   const refresh = useSmRefresh(sources);
@@ -53,10 +51,10 @@ export function ProjectsPage() {
 
   const openEventsById = useCallback(
     (name: string, id: string) =>
-      openEntityEventsDialog(angularDialogs, {
+      openEntityEventsDialog(dialogs, {
         data: { name, organizationId, entityId: id, entity: "project" },
       }),
-    [angularDialogs, organizationId],
+    [dialogs, organizationId],
   );
 
   useEffect(() => {

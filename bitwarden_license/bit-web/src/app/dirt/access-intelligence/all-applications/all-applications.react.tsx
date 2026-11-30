@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
-import { createNewSummaryData } from "@bitwarden/bit-common/dirt/reports/risk-insights/helpers";
+import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/risk-insights-data.service";
+import { createNewSummaryData } from "@bitwarden/bit-common/dirt/reports/risk-insights/helpers/risk-insights-data-mappers";
 import {
   OrganizationReportSummary,
   ReportStatus,

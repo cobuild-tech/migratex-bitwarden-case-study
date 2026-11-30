@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 
-import { DefaultSsoComponentService, SsoComponentService } from "@bitwarden/auth/angular";
+import { DefaultSsoComponentService } from "@bitwarden/auth/angular/sso/default-sso-component.service";
+import { SsoComponentService } from "@bitwarden/auth/angular/sso/sso-component.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
 /**

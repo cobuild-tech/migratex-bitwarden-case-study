@@ -1,16 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AuthRoute } from "@bitwarden/angular/auth/constants";
-import { getOpenOrgInviteStatusErrorUi } from "@bitwarden/angular/auth/organization-invite";
+import { getOpenOrgInviteStatusErrorUi } from "@bitwarden/angular/auth/organization-invite/get-open-org-invite-status-error-ui.func";
 import { PremiumInterestStateService } from "@bitwarden/angular/billing/services/premium-interest/premium-interest-state.service.abstraction";
 import { ExpiredIcon } from "@bitwarden/assets/svg";
+import { PasswordInputResult } from "@bitwarden/auth/angular/input-password/password-input-result";
+import { RegistrationFinishService } from "@bitwarden/auth/angular/registration/registration-finish/registration-finish.service";
 import {
-  InputPasswordComponent,
   InputPasswordFlow,
-  PasswordInputResult,
-  RegistrationFinishService,
-} from "@bitwarden/auth/angular";
-import {
   LoginStrategyServiceAbstraction,
   LoginSuccessHandlerService,
   PasswordLoginCredentials,
@@ -28,9 +25,9 @@ import { HttpStatusCode } from "@bitwarden/common/enums";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
-import { Button, Icon } from "@bitwarden/react-components";
+import { ToastService, Button, Icon } from "@bitwarden/react-components";
 import {
+  AnonLayoutWrapperDataService,
   RouteParams,
   useI18n,
   useNavigate,
@@ -38,7 +35,7 @@ import {
   useService,
 } from "@bitwarden/react-core";
 
-import { AngularComponentHost } from "../angular-component-host";
+import { InputPassword } from "./input-password";
 
 /** The query-param inputs of the finish page, read once on first render. */
 type FinishParams = {
@@ -94,7 +91,7 @@ const PRIMARY_BUTTON_TEXT = { key: "createAccount" };
 
 /**
  * `finish-signup`: web-only React port of `RegistrationFinishComponent`. Unseals an open-invite
- * handoff, applies invite or default titles, then hosts the Angular `InputPasswordComponent` and
+ * handoff, applies invite or default titles, then renders the React `InputPassword` component and
  * finishes registration, auto-login and the post-login redirect.
  */
 export function RegistrationFinishPage() {
@@ -395,12 +392,6 @@ export function RegistrationFinishPage() {
       );
     }
     case "password-form":
-      return (
-        <AngularComponentHost
-          component={InputPasswordComponent}
-          inputs={inputs}
-          outputs={outputs}
-        />
-      );
+      return <InputPassword {...inputs} {...outputs} />;
   }
 }

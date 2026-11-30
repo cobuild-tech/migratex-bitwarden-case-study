@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { ProviderApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/provider/provider-api.service.abstraction";
 import { ProviderVerifyRecoverDeleteRequest } from "@bitwarden/common/admin-console/models/request/provider/provider-verify-recover-delete.request";
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
 import { Button, Callout } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useQueryParams, useService } from "@bitwarden/react-core";
 

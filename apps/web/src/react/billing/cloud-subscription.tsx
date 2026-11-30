@@ -12,39 +12,38 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
-import { Maybe } from "@bitwarden/pricing";
+import { Maybe } from "@bitwarden/pricing/types/maybe";
 import { DialogService, ToastService, Typography } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
 import {
   AdditionalOptionsCardAction,
   AdditionalOptionsCardActions,
-  BitwardenSubscription,
-  MAX_STORAGE_GB,
   StorageCardAction,
   StorageCardActions,
   SubscriptionCardAction,
   SubscriptionCardActions,
-  SubscriptionPreview,
+} from "@bitwarden/subscription/types/card-actions";
+import {
+  BitwardenSubscription,
   SubscriptionStatuses,
-} from "@bitwarden/subscription";
+} from "@bitwarden/subscription/types/bitwarden-subscription";
+import { MAX_STORAGE_GB } from "@bitwarden/subscription/types/storage";
+import { SubscriptionPreview } from "@bitwarden/subscription/types/subscription-preview";
 
 import { AccountBillingClient } from "../../app/billing/clients/account-billing.client";
-import { AdjustAccountSubscriptionStorageDialogParams } from "../../app/billing/individual/subscription/adjust-account-subscription-storage-dialog.component";
+import { AdjustAccountSubscriptionStorageDialogParams } from "../../app/billing/individual/subscription/adjust-account-subscription-storage-dialog.types";
 import {
-  PremiumOrgUpgradeDialogComponent,
-  PremiumOrgUpgradeDialogParams,
-} from "../../app/billing/individual/upgrade/premium-org-upgrade-dialog/premium-org-upgrade-dialog.component";
-import {
-  UnifiedUpgradeDialogComponent,
+  PremiumOrgUpgradeDialog,
+  PremiumOrgUpgradeDialogData,
+  UnifiedUpgradeDialog,
   UnifiedUpgradeDialogStatus,
   UnifiedUpgradeDialogStep,
-} from "../../app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
+} from "./upgrade-dialogs";
 import { SubscriptionPreviewService } from "../../app/billing/services/subscription-preview.service";
 import {
   OffboardingSurveyDialogResultType,
   openOffboardingSurvey,
-} from "../../app/billing/shared/offboarding-survey.component";
+} from "./offboarding-survey-dialog";
 
 import { AdjustStorageDialog, AdjustStorageDialogResult } from "./adjust-storage-dialog";
 import { Spinner } from "./self-hosted-subscription";
@@ -128,7 +127,7 @@ type Loaded =
 /**
  * React port of `CloudHostedAccountSubscriptionComponent`,
  * `#/settings/subscription/user-subscription` when not self-hosted. The upgrade, resubscribe and
- * offboarding dialogs stay Angular; the storage dialog and the three cards are React.
+ * upgrade, offboarding, storage dialogs, and the three cards are React.
  */
 export function CloudHostedAccountSubscriptionPage() {
   const { t } = useI18n();
@@ -137,7 +136,6 @@ export function CloudHostedAccountSubscriptionPage() {
   const billingProfile = useService(BillingAccountProfileStateService);
   const config = useService(ConfigService);
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const fileDownload = useService(FileDownloadService);
   const preview = useService(SubscriptionPreviewService);
   const pricing = useService(SubscriptionPricingServiceAbstraction);
@@ -267,7 +265,7 @@ export function CloudHostedAccountSubscriptionPage() {
         if (!account) {
           return;
         }
-        const dialogRef = UnifiedUpgradeDialogComponent.open(angularDialogs, {
+        const dialogRef = dialogs.open(UnifiedUpgradeDialog, {
           data: {
             account,
             initialStep: UnifiedUpgradeDialogStep.Payment,
@@ -284,8 +282,8 @@ export function CloudHostedAccountSubscriptionPage() {
         if (!account) {
           return;
         }
-        const data: PremiumOrgUpgradeDialogParams = { account, redirectOnCompletion: true };
-        const dialogRef = PremiumOrgUpgradeDialogComponent.open(angularDialogs, { data });
+        const data: PremiumOrgUpgradeDialogData = { account, redirectOnCompletion: true };
+        const dialogRef = dialogs.open(PremiumOrgUpgradeDialog, { data });
         await firstValueFrom(dialogRef.closed, { defaultValue: undefined });
         break;
       }
@@ -321,7 +319,7 @@ export function CloudHostedAccountSubscriptionPage() {
         break;
       }
       case AdditionalOptionsCardActions.CancelSubscription: {
-        const dialogRef = openOffboardingSurvey(angularDialogs, { data: { type: "User" } });
+        const dialogRef = openOffboardingSurvey(dialogs, { type: "User" });
         const result = await lastValueFrom(dialogRef.closed, { defaultValue: undefined });
         if (result === OffboardingSurveyDialogResultType.Closed) {
           return;

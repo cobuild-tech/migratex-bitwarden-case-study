@@ -1,13 +1,9 @@
 {
   "extends": "../../tsconfig.base",
-  "angularCompilerOptions": {
-    "strictTemplates": true
+  "compilerOptions": {
+    // The container builds every service with explicit deps; no Angular DI reads this metadata.
+    "emitDecoratorMetadata": false
   },
-  "files": [
-    "../web/src/polyfills.ts",
-    "../web/src/theme.ts",
-    "src/main.tsx",
-    "../web/src/app/app.module.ts"
-  ],
+  "files": ["../web/src/polyfills.ts", "../web/src/theme.ts", "src/main.tsx"],
   "include": ["../web/src/connectors/*.ts", "../web/src/connectors/platform/*.ts"]
 }

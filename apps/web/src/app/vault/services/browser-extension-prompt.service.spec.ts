@@ -1,9 +1,10 @@
-import { TestBed } from "@angular/core/testing";
+import { DestroyRef } from "@angular/core";
 import { firstValueFrom, Observable } from "rxjs";
 
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { VaultMessages } from "@bitwarden/common/vault/enums/vault-messages.enum";
 import { AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import {
   BrowserExtensionPromptService,
@@ -12,6 +13,11 @@ import {
 import { WebBrowserInteractionService } from "./web-browser-interaction.service";
 
 describe("BrowserExtensionPromptService", () => {
+  let testInjector: TestInjector;
+
+  afterEach(() => {
+    testInjector?.destroy();
+  });
   let service: BrowserExtensionPromptService;
   const setAnonLayoutWrapperData = jest.fn();
   const openExtensionMock = jest.fn().mockResolvedValue(undefined);
@@ -23,15 +29,18 @@ describe("BrowserExtensionPromptService", () => {
     postMessage.mockClear();
     openExtensionMock.mockClear();
 
-    TestBed.configureTestingModule({
-      providers: [
-        BrowserExtensionPromptService,
-        { provide: AnonLayoutWrapperDataService, useValue: { setAnonLayoutWrapperData } },
-        { provide: WebBrowserInteractionService, useValue: { openExtension: openExtensionMock } },
-      ],
-    });
+    testInjector = new TestInjector([
+      {
+        provide: BrowserExtensionPromptService,
+        deps: [AnonLayoutWrapperDataService, DestroyRef, WebBrowserInteractionService],
+        useFactory: (...args: ConstructorParameters<typeof BrowserExtensionPromptService>) =>
+          new BrowserExtensionPromptService(...args),
+      },
+      { provide: AnonLayoutWrapperDataService, useValue: { setAnonLayoutWrapperData } },
+      { provide: WebBrowserInteractionService, useValue: { openExtension: openExtensionMock } },
+    ]);
     jest.useFakeTimers();
-    service = TestBed.inject(BrowserExtensionPromptService);
+    service = testInjector.get(BrowserExtensionPromptService);
   });
 
   afterEach(() => {

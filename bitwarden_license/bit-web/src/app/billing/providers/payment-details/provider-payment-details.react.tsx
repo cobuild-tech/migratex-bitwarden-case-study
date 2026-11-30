@@ -9,19 +9,18 @@ import { CommandDefinition, MessageListener } from "@bitwarden/messaging";
 import { Container } from "@bitwarden/react-components";
 import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";
 import { UserId } from "@bitwarden/user-core";
-import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
-import {
-  DisplayAccountCreditComponent,
-  DisplayBillingAddressComponent,
-  DisplayPaymentMethodComponent,
-} from "@bitwarden/web-vault/app/billing/payment/components";
+import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients/subscriber-billing.client";
 import {
   BillingAddress,
   MaskedPaymentMethod,
 } from "@bitwarden/web-vault/app/billing/payment/types";
 import { BitwardenSubscriber } from "@bitwarden/web-vault/app/billing/types";
 import { TaxIdWarningType } from "@bitwarden/web-vault/app/billing/warnings/types";
-import { AngularComponentHost } from "@bitwarden/web-vault/react/angular-component-host";
+import {
+  DisplayAccountCredit,
+  DisplayBillingAddress,
+  DisplayPaymentMethod,
+} from "@bitwarden/web-vault/react/billing/payment-display";
 import { Spinner } from "@bitwarden/web-vault/react/billing/self-hosted-subscription";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
@@ -200,24 +199,18 @@ export function ProviderPaymentDetailsPage() {
           <Spinner />
         ) : (
           <>
-            <AngularComponentHost
-              component={DisplayPaymentMethodComponent}
-              inputs={{ subscriber: view.provider, paymentMethod: view.paymentMethod }}
-              outputs={{ updated: (value) => void setPaymentMethod(value) }}
+            <DisplayPaymentMethod
+              subscriber={view.provider}
+              paymentMethod={view.paymentMethod}
+              onUpdated={(value) => void setPaymentMethod(value)}
             />
-            <AngularComponentHost
-              component={DisplayBillingAddressComponent}
-              inputs={{
-                subscriber: view.provider,
-                billingAddress: view.billingAddress,
-                taxIdWarning: view.taxIdWarning,
-              }}
-              outputs={{ updated: setBillingAddress }}
+            <DisplayBillingAddress
+              subscriber={view.provider}
+              billingAddress={view.billingAddress}
+              taxIdWarning={view.taxIdWarning}
+              onUpdated={setBillingAddress}
             />
-            <AngularComponentHost
-              component={DisplayAccountCreditComponent}
-              inputs={{ subscriber: view.provider, credit: view.credit }}
-            />
+            <DisplayAccountCredit subscriber={view.provider} credit={view.credit} />
           </>
         )}
       </Container>

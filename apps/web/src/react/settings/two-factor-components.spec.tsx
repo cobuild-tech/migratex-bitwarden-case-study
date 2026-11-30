@@ -23,8 +23,6 @@ import {
   TwoFactorYubiKeyDialog,
 } from "./two-factor";
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
-
 const t = (key: string, ...args: unknown[]) => [key, ...args].join(":");
 
 function setup(ui: ReactElement, policy = true) {

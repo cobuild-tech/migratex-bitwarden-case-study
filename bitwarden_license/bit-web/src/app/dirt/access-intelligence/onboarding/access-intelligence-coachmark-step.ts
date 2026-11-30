@@ -1,4 +1,4 @@
-import { PositionIdentifier } from "@bitwarden/components";
+import { PositionIdentifier } from "@bitwarden/components/popover/default-positions";
 
 export const AccessIntelligenceCoachmarkStepId = Object.freeze({
   MonitorActivity: "monitorActivity",

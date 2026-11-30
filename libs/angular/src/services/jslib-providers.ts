@@ -16,20 +16,18 @@ import {
 } from "@bitwarden/admin-console/common";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
-import {
-  DefaultLoginComponentService,
-  DefaultLoginDecryptionOptionsService,
-  DefaultNewDeviceVerificationComponentService,
-  DefaultRegistrationFinishService,
-  DefaultTwoFactorAuthComponentService,
-  DefaultTwoFactorAuthWebAuthnComponentService,
-  LoginComponentService,
-  LoginDecryptionOptionsService,
-  NewDeviceVerificationComponentService,
-  RegistrationFinishService as RegistrationFinishServiceAbstraction,
-  TwoFactorAuthComponentService,
-  TwoFactorAuthWebAuthnComponentService,
-} from "@bitwarden/auth/angular";
+import { DefaultLoginComponentService } from "@bitwarden/auth/angular/login/default-login-component.service";
+import { DefaultLoginDecryptionOptionsService } from "@bitwarden/auth/angular/login-decryption-options/default-login-decryption-options.service";
+import { DefaultNewDeviceVerificationComponentService } from "@bitwarden/auth/angular/new-device-verification/default-new-device-verification-component.service";
+import { DefaultRegistrationFinishService } from "@bitwarden/auth/angular/registration/registration-finish/default-registration-finish.service";
+import { DefaultTwoFactorAuthComponentService } from "@bitwarden/auth/angular/two-factor-auth/default-two-factor-auth-component.service";
+import { DefaultTwoFactorAuthWebAuthnComponentService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-webauthn/default-two-factor-auth-webauthn-component.service";
+import { LoginComponentService } from "@bitwarden/auth/angular/login/login-component.service";
+import { LoginDecryptionOptionsService } from "@bitwarden/auth/angular/login-decryption-options/login-decryption-options.service";
+import { NewDeviceVerificationComponentService } from "@bitwarden/auth/angular/new-device-verification/new-device-verification-component.service";
+import { RegistrationFinishService as RegistrationFinishServiceAbstraction } from "@bitwarden/auth/angular/registration/registration-finish/registration-finish.service";
+import { TwoFactorAuthComponentService } from "@bitwarden/auth/angular/two-factor-auth/two-factor-auth-component.service";
+import { TwoFactorAuthWebAuthnComponentService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-webauthn/two-factor-auth-webauthn-component.service";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -360,12 +358,10 @@ import { SearchService } from "@bitwarden/common/vault/services/search.service";
 import { TotpService } from "@bitwarden/common/vault/services/totp.service";
 import { VaultSettingsService } from "@bitwarden/common/vault/services/vault-settings/vault-settings.service";
 import { DefaultTaskService, TaskService } from "@bitwarden/common/vault/tasks";
-import {
-  AnonLayoutWrapperDataService,
-  DefaultAnonLayoutWrapperDataService,
-  DialogService,
-  ToastService,
-} from "@bitwarden/components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/components/anon-layout/anon-layout-wrapper-data.service";
+import { DefaultAnonLayoutWrapperDataService } from "@bitwarden/components/anon-layout/default-anon-layout-wrapper-data.service";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 import {
   GeneratorHistoryService,
   LocalGeneratorHistoryService,
@@ -434,7 +430,7 @@ import {
   DefaultStateProvider,
   DefaultStateService,
 } from "@bitwarden/state-internal";
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 import {
   AutoUnlockService,
   DefaultAutoUnlockService,
@@ -450,7 +446,7 @@ import {
 } from "@bitwarden/user-crypto-management";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
-import { PasswordRepromptService } from "@bitwarden/vault";
+import { PasswordRepromptService } from "@bitwarden/vault/services/password-reprompt.service";
 import {
   DefaultVaultExportApiService,
   IndividualVaultExportService,
@@ -465,10 +461,8 @@ import {
 import { AccountDeletionService } from "../auth/account-deletion/account-deletion.service";
 import { DefaultDeviceManagementComponentService } from "../auth/device-management/default-device-management-component.service";
 import { DeviceManagementComponentServiceAbstraction } from "../auth/device-management/device-management-component.service.abstraction";
-import {
-  ChangePasswordService,
-  DefaultChangePasswordService,
-} from "../auth/password-management/change-password";
+import { ChangePasswordService } from "../auth/password-management/change-password/change-password.service.abstraction";
+import { DefaultChangePasswordService } from "../auth/password-management/change-password/default-change-password.service";
 import { DefaultSetInitialPasswordService } from "../auth/password-management/set-initial-password/default-set-initial-password.service.implementation";
 import { SetInitialPasswordService } from "../auth/password-management/set-initial-password/set-initial-password.service.abstraction";
 import { DeviceTrustToastService as DeviceTrustToastServiceAbstraction } from "../auth/services/device-trust-toast.service.abstraction";
@@ -481,7 +475,6 @@ import { FormValidationErrorsService } from "../platform/services/form-validatio
 import { AngularThemingService } from "../platform/services/theming/angular-theming.service";
 import { AbstractThemingService } from "../platform/services/theming/theming.service.abstraction";
 import { safeProvider, SafeProvider } from "../platform/utils/safe-provider";
-import { LazyServiceResolver } from "./lazy-service-resolver";
 import { ViewCacheService } from "../platform/view-cache";
 // eslint-disable-next-line no-restricted-imports -- Needed for DI
 import { NoopViewCacheService } from "../platform/view-cache/internal";
@@ -505,6 +498,7 @@ import {
   SYSTEM_THEME_OBSERVABLE,
   WINDOW,
 } from "./injection-tokens";
+import { LazyServiceResolver } from "./lazy-service-resolver";
 
 /**
  * Framework-neutral provider list shared by the Angular `JslibServicesModule` and the React web
@@ -516,7 +510,11 @@ import {
  * If you need help please ask for it, do NOT change the type of this array.
  */
 export const jslibSafeProviders: SafeProvider[] = [
-  safeProvider(PasswordRepromptService),
+  safeProvider({
+    provide: PasswordRepromptService,
+    useClass: PasswordRepromptService,
+    deps: [DialogService, UserVerificationServiceAbstraction],
+  }),
   safeProvider({ provide: WINDOW, useValue: window }),
   safeProvider({ provide: DOCUMENT, useValue: document }),
   safeProvider({
@@ -1222,11 +1220,6 @@ export const jslibSafeProviders: SafeProvider[] = [
     deps: [],
   }),
   safeProvider({
-    provide: ActionsService,
-    useClass: UnsupportedActionsService,
-    deps: [],
-  }),
-  safeProvider({
     provide: SystemNotificationsService,
     useClass: UnsupportedSystemNotificationsService,
     deps: [],
@@ -1922,6 +1915,11 @@ export const jslibSafeProviders: SafeProvider[] = [
     provide: TwoFactorApiService,
     useClass: DefaultTwoFactorApiService,
     deps: [ApiServiceAbstraction],
+  }),
+  safeProvider({
+    provide: NoopViewCacheService,
+    useClass: NoopViewCacheService,
+    deps: [],
   }),
   safeProvider({
     provide: ViewCacheService,

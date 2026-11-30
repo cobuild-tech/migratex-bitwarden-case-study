@@ -1,11 +1,11 @@
 import { BehaviorSubject, combineLatest, from, Observable } from "rxjs";
 import { map, shareReplay, switchMap, tap } from "rxjs/operators";
 
-import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence/services";
+import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/access-intelligence-data.service";
 import {
   SecurityTasksApiService,
   TaskMetrics,
-} from "@bitwarden/bit-common/dirt/reports/risk-insights/services";
+} from "@bitwarden/bit-common/dirt/reports/risk-insights/services/api/security-tasks-api.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { SecurityTask, SecurityTaskStatus, SecurityTaskType } from "@bitwarden/common/vault/tasks";
 

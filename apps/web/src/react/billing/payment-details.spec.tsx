@@ -4,13 +4,11 @@ import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/react-components";
 import { MessageListener } from "@bitwarden/messaging";
 
 import { SubscriberBillingClient } from "../../app/billing/clients";
 import { OrganizationWarningsService } from "../../app/billing/organizations/warnings/services";
-import { ChangePaymentMethodDialogComponent } from "../../app/billing/payment/components";
-
 import { renderWithServices } from "./billing-test-utils";
 import { AccountPaymentDetailsPage, OrganizationPaymentDetailsPage } from "./payment-details";
 
@@ -24,10 +22,30 @@ type HostProps = {
   outputs?: Record<string, (value: unknown) => void>;
 };
 const hosted: HostProps[] = [];
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: (props: HostProps) => {
-    hosted.push(props);
-    return createElement("div", { "data-testid": props.component.name });
+jest.mock("./payment-display", () => ({
+  DisplayPaymentMethod: (props: Record<string, unknown>) => {
+    hosted.push({
+      component: { name: "DisplayPaymentMethodComponent" },
+      inputs: { subscriber: props.subscriber, paymentMethod: props.paymentMethod },
+      outputs: { updated: props.onUpdated as (value: never) => void },
+    });
+    return createElement("div", { "data-testid": "DisplayPaymentMethodComponent" });
+  },
+  DisplayBillingAddress: (props: Record<string, unknown>) => {
+    hosted.push({
+      component: { name: "DisplayBillingAddressComponent" },
+      inputs: {
+        subscriber: props.subscriber,
+        billingAddress: props.billingAddress,
+        taxIdWarning: props.taxIdWarning,
+      },
+      outputs: { updated: props.onUpdated as (value: never) => void },
+    });
+    return createElement("div", { "data-testid": "DisplayBillingAddressComponent" });
+  },
+  DisplayAccountCredit: (props: Record<string, unknown>) => {
+    hosted.push({ component: { name: "DisplayAccountCreditComponent" }, inputs: props });
+    return createElement("div", { "data-testid": "DisplayAccountCreditComponent" });
   },
 }));
 
@@ -116,7 +134,7 @@ describe("AccountPaymentDetailsPage", () => {
   });
 });
 
-function setupOrganization() {
+function setupOrganization(dialogResult?: unknown) {
   hosted.length = 0;
   const taxWarning$ = new Subject<unknown>();
   const bankVerified$ = new Subject<{ organizationId: string }>();
@@ -135,6 +153,9 @@ function setupOrganization() {
     refreshTaxIdWarning: jest.fn(),
     refreshFreeTrialWarning: jest.fn(),
   };
+  const dialogs = {
+    open: jest.fn(() => ({ closed: of(dialogResult) })),
+  };
   renderWithServices(
     createElement(OrganizationPaymentDetailsPage),
     [
@@ -143,12 +164,12 @@ function setupOrganization() {
       [SubscriberBillingClient, billingClient],
       [OrganizationWarningsService, warnings],
       [MessageListener, { messages$: () => bankVerified$ }],
-      [DialogService, {}],
+      [DialogService, dialogs],
     ],
     {},
     { organizationId: "org-1" },
   );
-  return { bankVerified$, billingClient, organization, taxWarning$, warnings };
+  return { bankVerified$, billingClient, dialogs, organization, taxWarning$, warnings };
 }
 
 describe("OrganizationPaymentDetailsPage", () => {
@@ -189,15 +210,15 @@ describe("OrganizationPaymentDetailsPage", () => {
   });
 
   it("opens the payment dialog from the trial warning and applies success", async () => {
-    const open = jest.spyOn(ChangePaymentMethodDialogComponent, "open").mockReturnValue({
-      closed: of({ type: "success", paymentMethod: { type: "paypal" } }),
-    } as never);
-    const { organization } = setupOrganization();
+    const { dialogs, organization } = setupOrganization({
+      type: "success",
+      paymentMethod: { type: "paypal" },
+    });
     await waitFor(() => expect(screen.getByTestId("DisplayPaymentMethodComponent")).toBeTruthy());
     await act(async () =>
       screen.getByText("clickHereToAddPaymentMethod").closest("button")!.click(),
     );
-    expect(open).toHaveBeenCalledWith(expect.anything(), {
+    expect(dialogs.open).toHaveBeenCalledWith(expect.anything(), {
       data: { subscriber: { type: "organization", data: organization } },
     });
     expect(last("DisplayPaymentMethodComponent").inputs.paymentMethod).toEqual({ type: "paypal" });

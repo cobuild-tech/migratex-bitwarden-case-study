@@ -1,5 +1,5 @@
 /**
- * Regenerates the lazy page registries from the route-tree dumps:
+ * Regenerates the lazy page registries from the route inventories (web-routes.{oss,bit}.ts):
  *   node apps/web-react/scripts/generate-page-registry.js
  * OSS pages go to apps/web-react/src/router/web-page-registry.ts. Pages that live under
  * bitwarden_license go to bitwarden_license/bit-web/src/app/react-shell/bit-page-registry.ts, so the
@@ -10,20 +10,33 @@ const path = require("path");
 const cp = require("child_process");
 
 const root = path.resolve(__dirname, "../../..");
+const ts = require("typescript");
+
 const trees = [
-  "apps/web/src/app/web-route-tree.oss.json",
-  "bitwarden_license/bit-web/src/app/web-route-tree.bit.json",
+  ["apps/web/src/react/routes/web-routes.oss.ts", "WEB_ROUTES_OSS"],
+  ["bitwarden_license/bit-web/src/app/react-shell/web-routes.bit.ts", "WEB_ROUTES_BIT"],
 ];
 
+/** Evaluates a route inventory file (a single exported literal with type-only imports). */
+function loadTree(file, name) {
+  const source = fs.readFileSync(path.join(root, file), "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  });
+  const module = { exports: {} };
+  new Function("module", "exports", "require", outputText)(module, module.exports, require);
+  return module.exports[name];
+}
+
 const names = new Set();
-for (const tree of trees) {
+for (const [tree, name] of trees) {
   (function walk(nodes) {
     for (const node of nodes) {
       if (node.wraps) names.add(node.wraps.page);
       else if (node.page) names.add(node.page);
       if (node.children) walk(node.children);
     }
-  })(JSON.parse(fs.readFileSync(path.join(root, tree), "utf8")));
+  })(loadTree(tree, name));
 }
 
 function moduleSpecifier(file) {

@@ -8,27 +8,30 @@ import { FileDownloadService } from "@bitwarden/common/platform/abstractions/fil
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherEncryptionService } from "@bitwarden/common/vault/abstractions/cipher-encryption.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
-// The recovery steps take the Angular dialog service; they stay framework-neutral TypeScript.
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { KeyService, UserAsymmetricKeysRegenerationService } from "@bitwarden/key-management";
 
 import { EncryptService } from "@bitwarden/legacy-crypto";
 import { buildFlightRecorderCsvExport, LogService } from "@bitwarden/logging";
 import { FlightRecorderService } from "@bitwarden/logging-angular";
-import { Breadcrumb, Breadcrumbs, Button, Link, Typography } from "@bitwarden/react-components";
+import {
+  Breadcrumb,
+  Breadcrumbs,
+  Button,
+  DialogService,
+  Link,
+  Typography,
+} from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
 
 import { LogRecorder } from "../../app/key-management/data-recovery/log-recorder";
+import { AttachmentStep } from "../../app/key-management/data-recovery/steps/attachment-step";
+import { CipherStep, FolderStep, PrivateKeyStep } from "../../app/key-management/data-recovery/steps";
+import { SyncStep } from "../../app/key-management/data-recovery/steps/sync-step";
+import { UserInfoStep } from "../../app/key-management/data-recovery/steps/user-info-step";
 import {
-  AttachmentStep,
-  CipherStep,
-  FolderStep,
-  PrivateKeyStep,
   RecoveryStep,
   RecoveryWorkingData,
-  SyncStep,
-  UserInfoStep,
-} from "../../app/key-management/data-recovery/steps";
+} from "../../app/key-management/data-recovery/steps/recovery-step";
 import { WebHeader } from "../web-header";
 
 export const StepStatus = Object.freeze({
@@ -115,7 +118,7 @@ export function DataRecoveryPage() {
   const keys = useService(KeyService);
   const folderApi = useService(FolderApiServiceAbstraction);
   const cipherEncryption = useService(CipherEncryptionService);
-  const dialogs = useService(AngularDialogService);
+  const dialogs = useService(DialogService);
   const keyRegeneration = useService(UserAsymmetricKeysRegenerationService);
   const encrypt = useService(EncryptService);
   const log = useService(LogService);
@@ -131,9 +134,9 @@ export function DataRecoveryPage() {
   const [recoverySteps] = useState<RecoveryStep[]>(() => [
     new UserInfoStep(accounts, keys),
     new SyncStep(api),
-    new PrivateKeyStep(keyRegeneration, dialogs),
-    new FolderStep(folderApi, dialogs),
-    new CipherStep(api, cipherEncryption, dialogs, encrypt),
+    new PrivateKeyStep(keyRegeneration, dialogs as never),
+    new FolderStep(folderApi, dialogs as never),
+    new CipherStep(api, cipherEncryption, dialogs as never, encrypt),
     new AttachmentStep(i18n),
   ]);
   const workingData = useRef<RecoveryWorkingData | null>(null);

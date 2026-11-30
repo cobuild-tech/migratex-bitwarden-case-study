@@ -10,7 +10,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 // eslint-disable-next-line no-restricted-imports
 import { EncString } from "@bitwarden/legacy-crypto";
 
-import { LegacyRiskInsightsEncryptionService } from "../../../../access-intelligence/services";
+import { LegacyRiskInsightsEncryptionService } from "../../../../access-intelligence/services/implementations/legacy/legacy-risk-insights-encryption.service";
 import { getUniqueMembers } from "../../helpers/risk-insights-data-mappers";
 import {
   isSaveRiskInsightsReportResponse,

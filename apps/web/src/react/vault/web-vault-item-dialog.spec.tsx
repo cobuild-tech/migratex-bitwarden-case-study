@@ -1,8 +1,8 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { of, Subject } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { AlgorithmInfo } from "@bitwarden/generator-core";
+import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { DialogRef, DialogScope } from "@bitwarden/react-components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 
@@ -11,22 +11,18 @@ import {
   WebVaultGeneratorDialog,
 } from "./web-vault-item-dialog";
 
-type HostProps = {
-  inputs: Record<string, unknown>;
-  outputs: Record<string, (value: never) => void>;
-};
-let host: HostProps | null = null;
-
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: (props: HostProps) => {
-    host = props;
-    return <div data-testid="generator" />;
-  },
-}));
-
 function renderDialog(data: unknown) {
   const close = jest.fn().mockResolvedValue({ closed: true });
-  const services = new Map<unknown, unknown>([[I18nService, { t: (key: string) => key }]]);
+  const services = new Map<unknown, unknown>([
+    [I18nService, { t: (key: string) => key }],
+    [
+      PasswordGenerationServiceAbstraction,
+      {
+        getOptions: jest.fn().mockResolvedValue([{}, {}]),
+        generatePassword: jest.fn().mockResolvedValue("generated"),
+      },
+    ],
+  ]);
   const locator: ServiceLocator = {
     get: <T,>(token: abstract new (...args: never[]) => T) => services.get(token) as T,
     getOptional: <T,>(token: abstract new (...args: never[]) => T) =>
@@ -52,68 +48,20 @@ const isDisabled = (b: HTMLButtonElement) =>
   b.disabled || b.getAttribute("aria-disabled") === "true";
 
 describe("WebVaultGeneratorDialog", () => {
-  beforeEach(() => {
-    host = null;
-  });
-
-  it("passes type, uri and disableMargin to the hosted generator", () => {
-    renderDialog({ type: "username", uri: "https://x.test" });
-    expect(host?.inputs).toEqual({ type: "username", uri: "https://x.test", disableMargin: true });
-    expect(screen.getByText("usernameGenerator")).toBeTruthy();
-  });
-
-  it("preserves an omitted URI for the hosted generator", () => {
-    renderDialog({ type: "password" });
-    expect(host?.inputs).toEqual({ type: "password", uri: undefined, disableMargin: true });
-  });
-
-  it("enables the button when value and algorithm are selected", () => {
-    renderDialog({ type: "password" });
-    expect(screen.getByText("passwordGenerator")).toBeTruthy();
-    expect(isDisabled(selectButton())).toBe(true);
-    act(() => {
-      host!.outputs.algorithmSelected({ useGeneratedValue: "Use this password" } as never);
-      host!.outputs.valueGenerated("value" as never);
-    });
-    expect(isDisabled(selectButton())).toBe(false);
-    expect(selectButton().textContent).toBe("Use this password");
-  });
-
-  it("disables the button if no value has been generated", () => {
-    renderDialog({ type: "password" });
-    act(() => host!.outputs.algorithmSelected({ useGeneratedValue: "Use" } as never));
-    expect(isDisabled(selectButton())).toBe(true);
-  });
-
-  it("disables the button if no algorithm is selected", () => {
-    renderDialog({ type: "password" });
-    act(() => host!.outputs.valueGenerated("value" as never));
-    expect(isDisabled(selectButton())).toBe(true);
-  });
-
-  it("defaults the label to useThisEmail when no algorithm is reported", () => {
-    renderDialog({ type: "username" });
-    act(() => host!.outputs.algorithmSelected(undefined as unknown as never));
-    expect(selectButton().textContent).toBe("useThisEmail");
-  });
-
-  it("clears the generated value when the algorithm changes", () => {
-    renderDialog({ type: "password" });
-    act(() => {
-      host!.outputs.valueGenerated("value" as never);
-      host!.outputs.algorithmSelected({ useGeneratedValue: "Use" } as AlgorithmInfo as never);
-    });
-    expect(isDisabled(selectButton())).toBe(true);
-  });
-
-  it("closes with the selected value", () => {
+  it("generates and selects a password without an Angular host", async () => {
     const { close } = renderDialog({ type: "password" });
-    act(() => {
-      host!.outputs.algorithmSelected({ useGeneratedValue: "Use" } as never);
-      host!.outputs.valueGenerated("generated" as never);
-    });
+    expect(isDisabled(selectButton())).toBe(true);
+    fireEvent.click(screen.getByText("generatePassword"));
+    await waitFor(() => expect(isDisabled(selectButton())).toBe(false));
+    expect(selectButton().textContent).toBe("useThisPassword");
     fireEvent.click(selectButton());
     expect(close).toHaveBeenCalledWith({ action: "selected", generatedValue: "generated" });
+  });
+
+  it("renders the username generator", () => {
+    renderDialog({ type: "username", uri: "https://x.test" });
+    expect(screen.getByText("usernameGenerator")).toBeTruthy();
+    expect(screen.getByText("generateUsername")).toBeTruthy();
   });
 });
 

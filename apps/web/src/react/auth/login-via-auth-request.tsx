@@ -9,7 +9,7 @@ import {
   LoginStrategyServiceAbstraction,
   LoginSuccessHandlerService,
 } from "@bitwarden/auth/common";
-import { LoginViaAuthRequestCacheService } from "@bitwarden/auth/angular";
+import { LoginViaAuthRequestCacheService } from "@bitwarden/auth/common/services/auth-request/default-login-via-auth-request-cache.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AnonymousHubService } from "@bitwarden/common/auth/abstractions/anonymous-hub.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
@@ -29,7 +29,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
 import { Button, Icon, Link, Typography } from "@bitwarden/react-components";

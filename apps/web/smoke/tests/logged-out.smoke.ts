@@ -12,9 +12,8 @@ import {
 import { ROUTES } from "../support/route-manifest";
 
 /**
- * The logged-out baseline: every route lands where the Angular vault sends it, saves the same
- * deep link, renders the same heading and title, and logs no errors beyond the ones Angular
- * already logs.
+ * The logged-out baseline: every route lands where the manifest says, saves the expected deep
+ * link, renders the expected heading and title, and logs no errors beyond its known ones.
  */
 test.describe("logged out", () => {
   test.skip(REAL_SERVER, "The logged-out baseline was recorded against the stubbed server.");

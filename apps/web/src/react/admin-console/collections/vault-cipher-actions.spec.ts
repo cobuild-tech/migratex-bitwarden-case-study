@@ -14,8 +14,7 @@ import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
-import { DialogService, ToastService } from "@bitwarden/react-components";
+import { DialogRef, DialogService, ToastService } from "@bitwarden/react-components";
 import { CipherFormConfig, CipherFormConfigService, VaultFilter } from "@bitwarden/vault";
 import {
   AttachmentDialogResult,
@@ -26,7 +25,7 @@ import {
 } from "@bitwarden/vault-react";
 
 import { ACRoutedVaultFilterModel } from "../../../app/admin-console/organizations/collections/models/ac-routed-vault-filter.model";
-import * as EntityEventsModule from "../../../app/dirt/event-logs/components/entity-events/entity-events.component";
+import * as EntityEventsModule from "../../reports/entity-events-dialog";
 
 jest.mock("../../vault/web-vault-item-dialog", () => ({ useWebVaultDialogs: jest.fn() }));
 
@@ -36,7 +35,7 @@ const USER_ID = "user-1" as UserId;
 const ORG_ID = "org-1" as OrganizationId;
 
 function makeDialogRef<T>(result: T) {
-  return { closed: of(result) };
+  return { closed: of(result) } as unknown as DialogRef<T>;
 }
 
 function buildOrg(overrides: Partial<Organization> = {}): Organization {
@@ -82,7 +81,6 @@ describe("createVaultCipherActions", () => {
   let totpService: MockProxy<TotpService>;
   let eventCollectionService: MockProxy<EventCollectionService>;
   let dialogService: MockProxy<DialogService>;
-  let angularDialogService: MockProxy<AngularDialogService>;
   let toastService: MockProxy<ToastService>;
   let logService: MockProxy<LogService>;
   let messagingService: MockProxy<MessagingService>;
@@ -105,7 +103,6 @@ describe("createVaultCipherActions", () => {
       totp: totpService,
       events: eventCollectionService,
       dialogs: dialogService,
-      angularDialogs: angularDialogService,
       toast: toastService,
       log: logService,
       messaging: messagingService,
@@ -140,7 +137,6 @@ describe("createVaultCipherActions", () => {
     totpService = mock<TotpService>();
     eventCollectionService = mock<EventCollectionService>();
     dialogService = mock<DialogService>();
-    angularDialogService = mock<AngularDialogService>();
     toastService = mock<ToastService>();
     logService = mock<LogService>();
     messagingService = mock<MessagingService>();
@@ -825,12 +821,12 @@ describe("createVaultCipherActions", () => {
       const cipher = buildCipher({ name: "My Cipher" });
       const openSpy = jest
         .spyOn(EntityEventsModule, "openEntityEventsDialog")
-        .mockImplementation(() => {});
+        .mockReturnValue(mock<ReturnType<typeof EntityEventsModule.openEntityEventsDialog>>());
 
       await service.viewEvents(cipher);
 
       expect(openSpy).toHaveBeenCalledWith(
-        angularDialogService,
+        dialogService,
         expect.objectContaining({
           data: expect.objectContaining({
             entityId: cipher.id,

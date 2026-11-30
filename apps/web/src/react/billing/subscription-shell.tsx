@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Outlet } from "react-router";
 import { catchError, from, map, of, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -16,7 +17,6 @@ import {
 } from "@bitwarden/react-core";
 
 import { AccountBillingClient } from "../../app/billing/clients/account-billing.client";
-import { AngularRouterOutlet } from "../angular-router-outlet";
 import { WebHeader } from "../web-header";
 
 const SUBSCRIPTION_PATH = "/settings/subscription";
@@ -90,7 +90,7 @@ export function SubscriptionShellPage() {
         breadcrumbs={breadcrumbs}
         tabs={selfHosted ? undefined : <TabNavBar links={tabs} />}
       />
-      <AngularRouterOutlet />
+      <Outlet />
     </>
   );
 }

@@ -6,18 +6,16 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { DialogService } from "@bitwarden/components";
-import { ToastService } from "@bitwarden/react-components";
+import { DialogService, ToastService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
-import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
+import { openEntityEventsDialog } from "@bitwarden/web-vault/react/reports/entity-events-dialog";
 
 import { SecretListView } from "../models/view/secret-list.view";
 import { SecretsList, SecretsListProps } from "./secrets-list.react";
 
-jest.mock(
-  "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component",
-  () => ({ openEntityEventsDialog: jest.fn() }),
-);
+jest.mock("@bitwarden/web-vault/react/reports/entity-events-dialog", () => ({
+  openEntityEventsDialog: jest.fn(),
+}));
 
 beforeAll(() => {
   jest.spyOn(window, "getComputedStyle").mockImplementation(

@@ -11,8 +11,8 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
-import { SimpleDialogOptions } from "@bitwarden/components";
-import { All, RoutedVaultFilterModel } from "@bitwarden/vault";
+import { SimpleDialogOptions } from "@bitwarden/components/dialog/simple-dialog/types";
+import { All, RoutedVaultFilterModel } from "@bitwarden/vault/models/routed-vault-filter.model";
 
 /**
  * Framework-free rules of the personal vault `VaultHeaderComponent` (`app-vault-header`).

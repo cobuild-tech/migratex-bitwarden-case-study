@@ -7,7 +7,7 @@ import {
   BulkEditCollectionAccessDialogRef,
   BulkEditCollectionAccessParams,
   BulkEditCollectionAccessResult,
-} from "@bitwarden/vault";
+} from "@bitwarden/vault/tokens/bulk-edit-collection-access-dialog.token";
 
 import {
   BulkCollectionsDialog,

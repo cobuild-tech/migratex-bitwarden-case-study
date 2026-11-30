@@ -13,7 +13,7 @@ import { DeviceType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { BitwardenIcon } from "@bitwarden/components";
+import { BitwardenIcon } from "@bitwarden/components/shared/icon";
 
 export const SEND_EVENTS_HREF_PREFIX = "#send-events:";
 export const MEMBER_EVENTS_HREF_PREFIX = "#member-events:";

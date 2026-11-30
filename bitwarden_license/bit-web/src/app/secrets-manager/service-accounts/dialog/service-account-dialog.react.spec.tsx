@@ -5,7 +5,7 @@ import { DialogRef, DialogScope, ToastService } from "@bitwarden/react-component
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 
 import { ServiceAccountService } from "../service-account.service";
-import { OperationType, ServiceAccountOperation } from "./service-account-dialog.component";
+import { OperationType, ServiceAccountOperation } from "./service-account-dialog.types";
 import { ServiceAccountDialog } from "./service-account-dialog.react";
 
 beforeAll(() => {

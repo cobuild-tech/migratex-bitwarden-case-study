@@ -13,13 +13,13 @@ import {
 import { LogService } from "@bitwarden/logging";
 import { PureCrypto } from "@bitwarden/sdk-internal";
 
+import { createNewSummaryData } from "../../../../reports/risk-insights/helpers/risk-insights-data-mappers";
 import {
-  createNewSummaryData,
   validateAccessReportPayload,
   validateApplicationHealthReportDetailArray,
   validateOrganizationReportApplicationArray,
   validateOrganizationReportSummary,
-} from "../../../../reports/risk-insights/helpers";
+} from "../../../../reports/risk-insights/helpers/type-guards/risk-insights-type-guards";
 import {
   ApplicationHealthReportDetail,
   DecryptedReportData,

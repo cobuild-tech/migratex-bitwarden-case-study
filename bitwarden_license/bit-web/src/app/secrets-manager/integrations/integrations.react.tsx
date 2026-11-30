@@ -1,7 +1,6 @@
 import { IntegrationStateService } from "@bitwarden/bit-common/dirt/organization-integrations/shared/integration-state.service";
 import { TabNavBar } from "@bitwarden/react-components";
 import { useI18n, useIsActive, useParams, useService } from "@bitwarden/react-core";
-import { AngularRouterOutlet } from "@bitwarden/web-vault/react/angular-router-outlet";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 import { NewMenu } from "../shared/new-menu.react";
@@ -37,7 +36,8 @@ export function SecretsManagerIntegrationsPage() {
       <WebHeader title={t("integrations")} tabs={<TabNavBar links={tabs} />}>
         <NewMenu />
       </WebHeader>
-      <AngularRouterOutlet />
+      <Outlet />
     </>
   );
 }
+import { Outlet } from "react-router";

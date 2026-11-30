@@ -7,9 +7,9 @@ import {
   OrganizationUserType,
 } from "@bitwarden/common/admin-console/enums";
 import { CollectionAccessSelectionView } from "@bitwarden/common/admin-console/models/collections";
-import { SelectItemView } from "@bitwarden/components";
+import { SelectItemView } from "@bitwarden/components/multi-select/models/select-item-view";
 
-import { GroupView } from "../../../core";
+import { GroupView } from "../../../core/views/group.view";
 
 /**
  * Permission options that replace/correspond with manage, readOnly, and hidePassword server fields.

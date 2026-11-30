@@ -9,7 +9,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { formatArgsForCodeSnippet } from "@bitwarden/storybook";
 
 import { ButtonModule } from "../button";
-import { DialogModule, DialogService } from "../dialog";
+import { DefaultDialogService, DialogModule, DialogService } from "../dialog";
 import { InputModule } from "../input/input.module";
 import { I18nMockService } from "../utils/i18n-mock.service";
 
@@ -172,7 +172,7 @@ export const WithDialogOpen: Story = {
   decorators: [
     moduleMetadata({
       imports: [DialogSearchStoryComponent, NoopAnimationsModule, RouterTestingModule],
-      providers: [DialogService],
+      providers: [{ provide: DialogService, useClass: DefaultDialogService }],
     }),
   ],
   render: () => ({ template: `<bw-dialog-search-story></bw-dialog-search-story>` }),

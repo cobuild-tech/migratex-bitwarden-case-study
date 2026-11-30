@@ -1,6 +1,6 @@
 import { Observable } from "rxjs";
 
-import { TaskMetrics } from "@bitwarden/bit-common/dirt/reports/risk-insights/services";
+import { TaskMetrics } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/api/security-tasks-api.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { SecurityTask } from "@bitwarden/common/vault/tasks";
 

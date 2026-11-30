@@ -1,7 +1,6 @@
 import { MouseEvent, useEffect, useMemo, useRef, useState } from "react";
-import { map } from "rxjs";
+import { firstValueFrom, map } from "rxjs";
 
-import { SelfHostedEnvConfigDialogComponent } from "@bitwarden/angular/auth/self-hosted-env-config-dialog";
 import { RegistrationCheckEmailIcon } from "@bitwarden/assets/svg";
 import { LoginEmailServiceAbstraction } from "@bitwarden/auth/common";
 import { AccountApiService } from "@bitwarden/common/auth/abstractions/account-api.service";
@@ -17,17 +16,14 @@ import {
 } from "@bitwarden/common/platform/abstractions/environment.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import {
-  ANON_LAYOUT_DEFAULTS,
-  AnonLayoutWrapperDataService,
-  DialogService,
-  ToastService,
-} from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
+import { ANON_LAYOUT_DEFAULTS, AnonLayoutWrapperDataService } from "@bitwarden/react-core";
 import {
   BitForm,
   Button,
   Checkbox,
   ControlState,
+  DialogService,
   ErrorSummary,
   FormControl,
   FormField,
@@ -46,6 +42,7 @@ import {
   useQueryParams,
   useService,
 } from "@bitwarden/react-core";
+import { SelfHostedEnvironmentDialog } from "./self-hosted-env-dialog";
 
 export type SelectedRegion = RegionConfig | typeof Region.SelfHosted;
 
@@ -159,7 +156,9 @@ export function RegistrationEnvSelector({
 
   const onSelectClosed = async () => {
     if (selectedRegion === Region.SelfHosted) {
-      const result = await SelfHostedEnvConfigDialogComponent.open(dialogService);
+      const result = await firstValueFrom(
+        dialogService.open<boolean>(SelfHostedEnvironmentDialog).closed,
+      );
       handleSelfHostedEnvConfigDialogResult(result, selectedRegion);
     }
   };

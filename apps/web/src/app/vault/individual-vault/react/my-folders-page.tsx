@@ -1,5 +1,6 @@
 import { useI18n } from "@bitwarden/react-core";
-import { MyFolders, VaultOrganizationUserNotifications } from "@bitwarden/vault-react";
+import { MyFolders } from "@bitwarden/vault-react";
+import { VaultOrganizationUserNotifications } from "@bitwarden/vault/react/my-folders";
 
 import { WebHeader } from "../../../../react/web-header";
 

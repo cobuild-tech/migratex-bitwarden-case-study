@@ -1,12 +1,12 @@
 const fs = require("fs");
 const path = require("path");
 
-const { AngularWebpackPlugin } = require("@ngtools/webpack");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const HtmlWebpackInjector = require("html-webpack-injector");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const TerserPlugin = require("terser-webpack-plugin");
+const { TsconfigPathsPlugin } = require("tsconfig-paths-webpack-plugin");
 const webpack = require("webpack");
 
 const config = require(path.resolve(__dirname, "config.js"));
@@ -32,7 +32,6 @@ const DEFAULT_PARAMS = {
  *  configName: string;
  *  app: {
  *      entry: string;
- *      entryModule: string;
  *  };
  *  tsConfig: string;
  *  outputPath?: string;
@@ -50,9 +49,9 @@ const DEFAULT_PARAMS = {
  *  };
  * }} params
  *
- * `app.entryModule` is optional: the React build (apps/web-react) has no Angular root module.
- * `react` switches the main index.html template, the PostCSS config and module replacements.
- * Everything else (connectors, WASM, env config, locales, CSP, assets) is shared unchanged.
+ * The web vault is React only (u32): TypeScript goes through `ts-loader` (type-checked, as the
+ * Angular compiler did) and there is no Angular compiler. `react` switches the main index.html
+ * template, the PostCSS config and module replacements.
  */
 module.exports.buildConfig = function buildConfig(params) {
   params = { ...DEFAULT_PARAMS, ...params };
@@ -118,8 +117,11 @@ module.exports.buildConfig = function buildConfig(params) {
       ],
     },
     {
-      test: /\.[jt]sx?$/,
-      loader: "@ngtools/webpack",
+      test: /\.tsx?$/,
+      loader: "ts-loader",
+      options: {
+        configFile: params.tsConfig,
+      },
     },
   ];
 
@@ -221,13 +223,6 @@ module.exports.buildConfig = function buildConfig(params) {
       FLAGS: envConfig["flags"] ?? {},
       DEV_FLAGS: NODE_ENV === "development" ? envConfig["devFlags"] : {},
       ADDITIONAL_REGIONS: envConfig["additionalRegions"] ?? [],
-    }),
-    // Kept in the React build: Angular libs and the Angular component islands still compile and
-    // run (headless Angular host) until u32 removes Angular. No entryModule is needed for React.
-    new AngularWebpackPlugin({
-      tsconfig: params.tsConfig,
-      ...(params.app.entryModule ? { entryModule: params.app.entryModule } : {}),
-      sourceMap: true,
     }),
     ...(params.react?.replaceModules ?? []).map(
       ([pattern, replacement]) => new webpack.NormalModuleReplacementPlugin(pattern, replacement),
@@ -446,7 +441,8 @@ module.exports.buildConfig = function buildConfig(params) {
         new TerserPlugin({
           terserOptions: {
             safari10: true,
-            // Replicate Angular CLI behaviour
+            // Strip Angular dev-mode checks from the shared Angular libs that the React build still
+            // reaches through barrels until the u32 gate is empty.
             compress: {
               global_defs: {
                 ngDevMode: false,
@@ -474,6 +470,7 @@ module.exports.buildConfig = function buildConfig(params) {
         path: require.resolve("path-browserify"),
       },
       alias: params.importAliases,
+      plugins: [new TsconfigPathsPlugin({ configFile: params.tsConfig })],
     },
     output: {
       filename: "[name].[contenthash].js",

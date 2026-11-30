@@ -3,7 +3,7 @@ import { Button, StatusLockup, Svg } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
 
 import { CollectionDialogTabType } from "../../../app/admin-console/organizations/shared/components/collection-dialog/collection-dialog.models";
-import { useVfo1Enabled } from "../access-selector";
+import { useVfo1Enabled } from "../access-selector/access-selector";
 
 export type ViewCollectionRequest = {
   readonly: boolean;

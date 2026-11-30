@@ -8,6 +8,7 @@ import { DocumentLangSetter } from "@bitwarden/angular/platform/i18n";
 import { InternalOrganizationServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { TokenService } from "@bitwarden/common/auth/abstractions/token.service";
 import { EventUploadService } from "@bitwarden/common/dirt/event-logs";
 import { ProcessReloadServiceAbstraction } from "@bitwarden/common/key-management/process-reload";
@@ -53,6 +54,9 @@ function setup() {
   Object.assign(accountService, { activeAccount$: of({ id: "user-1" }) });
   const dialogService = mock<DialogService>();
   const toastService = new ReactToastService();
+  const authService = mock<AuthService>();
+  Object.assign(authService, { activeAccountStatus$: of(AuthenticationStatus.Unlocked) });
+  authService.authStatusFor$.mockReturnValue(of(AuthenticationStatus.LoggedOut));
 
   const services = new Map<unknown, unknown>([
     [BroadcasterService, broadcaster],
@@ -68,7 +72,7 @@ function setup() {
     [ToastService, toastService],
     [InternalOrganizationServiceAbstraction, mock<InternalOrganizationServiceAbstraction>()],
     [EventUploadService, mock<EventUploadService>()],
-    [AuthService, mock<AuthService>()],
+    [AuthService, authService],
     [KeyService, mock<KeyService>()],
     [CipherService, mock<CipherService>()],
     [InternalFolderService, mock<InternalFolderService>()],

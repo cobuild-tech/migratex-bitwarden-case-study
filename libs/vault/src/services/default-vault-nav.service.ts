@@ -11,9 +11,9 @@ import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.servic
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { getAvatarDefaultColor } from "@bitwarden/components";
+import { getAvatarDefaultColor } from "@bitwarden/components/avatar/avatar-color";
 
-import { getOrgIconForTier } from "../components/org-icon.directive";
+import { getOrgIconForTier } from "../components/org-icon";
 import {
   VaultNavColor,
   VaultNavItemType,

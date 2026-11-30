@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
@@ -6,6 +5,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DESTINATION_UNREACHABLE_ERROR, IpcService } from "@bitwarden/common/platform/ipc";
 import { OutgoingMessage } from "@bitwarden/sdk-internal";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { WebBrowserInteractionService } from "../../vault/services/web-browser-interaction.service";
 
@@ -34,6 +34,8 @@ const TO_EXTENSION = {
   topic: undefined,
 } as unknown as OutgoingMessage;
 
+let testInjector: TestInjector;
+
 describe("WebIpcService", () => {
   let extensionInstalled$: BehaviorSubject<boolean>;
   let postMessage: jest.SpyInstance;
@@ -47,19 +49,20 @@ describe("WebIpcService", () => {
 
     extensionInstalled$ = new BehaviorSubject<boolean>(false);
 
-    TestBed.configureTestingModule({
-      providers: [
-        WebIpcService,
-        { provide: LogService, useValue: mock<LogService>() },
-        { provide: PlatformUtilsService, useValue: platformUtilsService },
-        {
-          provide: WebBrowserInteractionService,
-          useValue: { extensionInstalled$ },
-        },
-      ],
-    });
+    testInjector = new TestInjector([
+      {
+        provide: WebIpcService,
+        deps: [LogService, PlatformUtilsService, WebBrowserInteractionService],
+      },
+      { provide: LogService, useValue: mock<LogService>() },
+      { provide: PlatformUtilsService, useValue: platformUtilsService },
+      {
+        provide: WebBrowserInteractionService,
+        useValue: { extensionInstalled$ },
+      },
+    ]);
 
-    await TestBed.inject(WebIpcService).init();
+    await testInjector.get(WebIpcService).init();
   });
 
   afterEach(() => {

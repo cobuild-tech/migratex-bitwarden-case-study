@@ -1,7 +1,7 @@
 import { ChangeEvent, ClipboardEvent, useEffect, useRef, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
-import { NewDeviceVerificationComponentService } from "@bitwarden/auth/angular";
+import { NewDeviceVerificationComponentService } from "@bitwarden/auth/angular/new-device-verification/new-device-verification-component.service";
 import {
   LoginStrategyServiceAbstraction,
   LoginStrategySessionTimeoutService,

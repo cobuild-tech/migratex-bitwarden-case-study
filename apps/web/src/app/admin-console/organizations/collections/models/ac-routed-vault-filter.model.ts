@@ -1,6 +1,10 @@
 import { Unassigned } from "@bitwarden/common/admin-console/models/collections";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
-import { All, RoutedVaultFilterItemType, RoutedVaultFilterModel } from "@bitwarden/vault";
+import {
+  All,
+  RoutedVaultFilterItemType,
+  RoutedVaultFilterModel,
+} from "@bitwarden/vault/models/routed-vault-filter.model";
 
 /**
  * A vault filter model scoped to the Admin Console, where `organizationId` is always

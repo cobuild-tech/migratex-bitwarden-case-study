@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
@@ -64,19 +63,14 @@ describe("ProviderWarningsService", () => {
       }
     });
 
-    TestBed.configureTestingModule({
-      providers: [
-        ProviderWarningsService,
-        { provide: ActivatedRoute, useValue: activatedRoute },
-        { provide: ApiService, useValue: apiService },
-        { provide: DialogService, useValue: dialogService },
-        { provide: I18nService, useValue: i18nService },
-        { provide: Router, useValue: router },
-        { provide: SyncService, useValue: syncService },
-      ],
-    });
-
-    service = TestBed.inject(ProviderWarningsService);
+    service = new ProviderWarningsService(
+      activatedRoute,
+      apiService,
+      dialogService,
+      i18nService,
+      router,
+      syncService,
+    );
   });
 
   describe("getTaxIdWarning$", () => {

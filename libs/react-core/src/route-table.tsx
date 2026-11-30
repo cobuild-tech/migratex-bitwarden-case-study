@@ -1,15 +1,17 @@
 import { ComponentType, createElement, lazy, LazyExoticComponent, Suspense, useMemo } from "react";
 import {
   createHashRouter,
+  DataStrategyFunction,
+  DataStrategyResult,
   LazyRouteFunction,
   LoaderFunctionArgs,
   NonIndexRouteObject,
-  redirect,
+  replace,
   RouteObject,
   useMatches,
 } from "react-router-dom";
 
-import { createGuardedRouteLoader, useCanDeactivate } from "./route-loaders";
+import { createGuardedRouteLoader, useCanDeactivate, withHandledRejection } from "./route-loaders";
 import { useServiceLocator } from "./services";
 import type { WebRouteRuntime } from "./route-loaders";
 
@@ -78,6 +80,10 @@ export type WebRouteHandle = {
   guardChain: readonly string[];
   resolvers: Readonly<Record<string, string>>;
   deactivators: readonly string[];
+  /** Angular `redirectTo`, applied by `webRouteDataStrategy` before any guard runs. */
+  redirectTo?: string;
+  /** A prefix redirect keeps the segments past its path; a `**` wildcard consumes them. */
+  redirectKeepsRest?: boolean;
   slots?: {
     environmentSelector: readonly EnvironmentSelectorSlot[];
   };
@@ -120,15 +126,67 @@ function primaryPath(route: WebRouteSource): { path?: string; index?: boolean } 
   return route.path == null ? {} : { path: route.path };
 }
 
-function redirectLoader(target: string) {
-  return ({ params }: { params: Record<string, string | undefined> }) => {
-    const interpolated = target.replace(/:([A-Za-z0-9_]+)/g, (segment, name: string) => {
-      const value = params[name];
-      return value == null ? segment : encodeURIComponent(value);
-    });
-    return redirect(interpolated === "" ? "/" : interpolated);
-  };
+/**
+ * Resolves an Angular `redirectTo` the way Angular does: an absolute target replaces the URL; a
+ * relative one replaces this route's segments under the parent's URL. A prefix redirect keeps the
+ * segments it consumed past its own path.
+ */
+export function resolveRedirectTarget(
+  target: string,
+  params: Record<string, string | undefined>,
+  parentPathname = "/",
+  keepRest = false,
+): string {
+  const interpolated = target.replace(/:([A-Za-z0-9_]+)/g, (segment, name: string) => {
+    const value = params[name];
+    return value == null ? segment : encodeURIComponent(value);
+  });
+  const rest = keepRest ? (params["*"] ?? "") : "";
+  const base = interpolated.startsWith("/")
+    ? interpolated
+    : `${parentPathname.replace(/\/+$/, "")}/${interpolated}`;
+  const joined = rest === "" ? base : `${base.replace(/\/+$/, "")}/${rest}`;
+  const normalized = joined.replace(/\/{2,}/g, "/").replace(/(.)\/+$/, "$1");
+  return normalized === "" ? "/" : normalized;
 }
+
+function redirectLoader(target: string) {
+  return ({ params }: { params: Record<string, string | undefined> }) =>
+    replace(resolveRedirectTarget(target, params));
+}
+
+/**
+ * Angular applies every redirect before it runs any guard, then guards see the final URL. React
+ * Router would run the parents' guard loaders alongside the redirect, so the guards (and the deep
+ * link they save) would see the pre-redirect URL. When a matched route is a redirect, only that
+ * redirect runs, resolved against its parent's URL.
+ */
+export const webRouteDataStrategy: DataStrategyFunction = async ({ matches }) => {
+  const index = matches.findIndex(
+    (match) => (match.route.handle as WebRouteHandle | undefined)?.redirectTo != null,
+  );
+  if (index >= 0) {
+    const match = matches[index];
+    const target = (match.route.handle as WebRouteHandle).redirectTo!;
+    const parentPathname = index === 0 ? "/" : matches[index - 1].pathnameBase;
+    const result: DataStrategyResult = {
+      type: "data",
+      // Angular's `redirectTo` rewrites the URL without a history entry of its own.
+      result: replace(
+        resolveRedirectTarget(
+          target,
+          match.params,
+          parentPathname,
+          (match.route.handle as WebRouteHandle).redirectKeepsRest,
+        ),
+      ),
+    };
+    return { [match.route.id]: result };
+  }
+  const loading = matches.filter((match) => match.shouldLoad);
+  const results = await Promise.all(loading.map((match) => match.resolve()));
+  return Object.fromEntries(loading.map((match, i) => [match.route.id, results[i]]));
+};
 
 function environmentSlots(children: readonly WebRouteSource[]): EnvironmentSelectorSlot[] {
   return children
@@ -218,7 +276,7 @@ function convertMatchGroup(
     variants: Object.freeze(variants),
   });
 
-  const loader = async (args: LoaderFunctionArgs) => {
+  const loader = withHandledRejection(async (args: LoaderFunctionArgs) => {
     for (const [index, variant] of variants.entries()) {
       let matched = true;
       for (const matcherName of variant.matchers) {
@@ -250,7 +308,7 @@ function convertMatchGroup(
       return { [MATCH_VARIANT_KEY]: index, value: result };
     }
     throw new Response("Not Found", { status: 404 });
-  };
+  });
 
   return {
     id: route.id,
@@ -345,13 +403,21 @@ function convertRoute(
     guardChain,
     resolvers: route.resolvers ?? EMPTY_RESOLVERS,
     deactivators: route.deactivators ?? EMPTY_DEACTIVATORS,
+    ...(route.redirectTo == null
+      ? {}
+      : {
+          redirectTo: route.redirectTo,
+          redirectKeepsRest: primaryPath(route).path?.endsWith("/*") === true,
+        }),
     ...(slots.length > 0 ? { slots: { environmentSelector: Object.freeze(slots) } } : {}),
     ...(Object.keys(outlets).length > 0 ? { outlets: Object.freeze(outlets) } : {}),
   });
 
   const redirectHandler = route.redirectTo == null ? undefined : redirectLoader(route.redirectTo);
+  // A redirect runs no guards: Angular applies it before guards (see `webRouteDataStrategy`).
   const guardedLoader =
     runtime == null ||
+    redirectHandler != null ||
     (guardChain.length === 0 && Object.keys(route.resolvers ?? EMPTY_RESOLVERS).length === 0)
       ? redirectHandler
       : createGuardedRouteLoader(
@@ -397,5 +463,7 @@ export function createWebRouteTable(
 
 /** Creates the hash router only at bootstrap, keeping route-table tests DOM independent. */
 export function createWebHashRouter(routes: readonly WebRouteSource[], runtime?: WebRouteRuntime) {
-  return createHashRouter(createWebRouteTable(routes, runtime));
+  return createHashRouter(createWebRouteTable(routes, runtime), {
+    dataStrategy: webRouteDataStrategy,
+  });
 }

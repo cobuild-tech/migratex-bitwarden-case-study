@@ -31,21 +31,21 @@ import { renderWithServices } from "../../billing/billing-test-utils";
 
 import { VaultItems, VaultItemsHandle, VaultItemsProps } from "./vault-items";
 
-let hostedBadge: { component: unknown; inputs: Record<string, unknown> } | undefined;
-jest.mock("../../angular-component-host", () => ({
-  AngularComponentHost: (props: { component: unknown; inputs: Record<string, unknown> }) => {
-    hostedBadge = props;
-    return <span data-testid="lease-badge" />;
-  },
-}));
-jest.mock("@bitwarden/vault-react", () => ({
-  ...jest.requireActual("@bitwarden/vault-react"),
+let hostedBadgeCipher: CipherViewLike | undefined;
+jest.mock("@bitwarden/vault/react/vault-icon", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/vault-icon"),
   VaultIcon: () => <span data-testid="icon" />,
-  VaultItemCopyActions: () => <span data-testid="copy-actions" />,
   PremiumBadge: () => null,
 }));
+jest.mock("@bitwarden/vault/react/item-copy-actions", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/item-copy-actions"),
+  VaultItemCopyActions: () => <span data-testid="copy-actions" />,
+}));
 
-class TestLeaseBadge {}
+function TestLeaseBadge({ cipher }: { cipher: CipherViewLike }) {
+  hostedBadgeCipher = cipher;
+  return <span data-testid="lease-badge" />;
+}
 
 const pamOrg = { id: "org-1", usePam: true, permissions: {} } as unknown as Organization;
 const normalOrg = { id: "org-2", usePam: false, permissions: {} } as unknown as Organization;
@@ -73,7 +73,7 @@ type Setup = {
 };
 
 function setup({ props = {}, pam = false, badge = false, host: Table = VaultItems }: Setup = {}) {
-  hostedBadge = undefined;
+  hostedBadgeCipher = undefined;
   const selection =
     props.selection ??
     new SelectionModel<VaultItem<CipherViewLike>>(true, [], true, compareVaultItems);
@@ -156,8 +156,7 @@ describe("VaultItems (React)", () => {
         props: { allOrganizations: [normalOrg, pamOrg], ciphers: [cipher] },
       });
       expect(headers(container)).toContain("controlledAccess");
-      expect(hostedBadge?.component).toBe(TestLeaseBadge);
-      expect(hostedBadge?.inputs.cipher).toBe(cipher);
+      expect(hostedBadgeCipher).toBe(cipher);
     });
   });
 

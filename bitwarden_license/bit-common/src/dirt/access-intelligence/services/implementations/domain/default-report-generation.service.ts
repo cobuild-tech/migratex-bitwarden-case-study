@@ -6,7 +6,7 @@ import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { LogService } from "@bitwarden/logging";
 
-import { getTrimmedCipherUris } from "../../../../reports/risk-insights/helpers";
+import { getTrimmedCipherUris } from "../../../../reports/risk-insights/helpers/risk-insights-data-mappers";
 import {
   AccessReportSettingsView,
   ApplicationHealthView,

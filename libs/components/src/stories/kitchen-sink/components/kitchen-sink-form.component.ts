@@ -3,7 +3,7 @@ import { FormBuilder, Validators } from "@angular/forms";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
-import { DialogService } from "../../../dialog";
+import { DefaultDialogService, DialogService } from "../../../dialog";
 import { I18nMockService } from "../../../utils/i18n-mock.service";
 import { KitchenSinkSharedModule } from "../kitchen-sink-shared.module";
 
@@ -12,7 +12,7 @@ import { KitchenSinkSharedModule } from "../kitchen-sink-shared.module";
   selector: "bit-kitchen-sink-form",
   imports: [KitchenSinkSharedModule],
   providers: [
-    DialogService,
+    { provide: DialogService, useClass: DefaultDialogService },
     {
       provide: I18nService,
       useFactory: () => {

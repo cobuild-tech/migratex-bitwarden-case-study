@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
@@ -7,9 +6,9 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import {
   Breadcrumb,
+  DialogService,
   Breadcrumbs,
   IconButton,
   Menu,
@@ -17,13 +16,13 @@ import {
   MenuTrigger,
   Search,
 } from "@bitwarden/react-components";
-import { useI18n, useNavigate, useService } from "@bitwarden/react-core";
-import { RoutedVaultFilterModel } from "@bitwarden/vault";
-import { NewCipherMenu } from "@bitwarden/vault-react";
+import { useI18n, useNavigate, useRouteHref, useService } from "@bitwarden/react-core";
+import { RoutedVaultFilterModel } from "@bitwarden/vault/models/routed-vault-filter.model";
+import { NewCipherMenu } from "@bitwarden/vault/react/new-item-menu";
 
 import { CollectionDialogTabType } from "../../../app/admin-console/organizations/shared/components/collection-dialog";
 import { WebHeader } from "../../web-header";
-import { useVfo1Enabled } from "../access-selector";
+import { useVfo1Enabled } from "../access-selector/access-selector";
 
 import {
   breadcrumbCollections,
@@ -80,10 +79,10 @@ export function VaultHeader({
   const { t } = useI18n();
   const vfo1 = useVfo1Enabled();
   const navigate = useNavigate();
-  const angularDialogs = useService(AngularDialogService);
+  const dialogs = useService(DialogService);
   const accountService = useService(AccountService);
   const collectionAdminService = useService(CollectionAdminService);
-  const router = useService(Router);
+  const routeHref = useRouteHref();
 
   const canEdit = canEditCollection(collection, organization);
   const canDelete = canDeleteCollection(collection, organization);
@@ -92,9 +91,7 @@ export function VaultHeader({
 
   const handleAddCollection = async () => {
     if (await reachedFreeOrgCollectionLimit(organization, accountService, collectionAdminService)) {
-      const ref = angularDialogs.openSimpleDialogRef(
-        freeOrgUpgradeDialogOptions(t, vfo1, organization),
-      );
+      const ref = dialogs.openSimpleDialogRef(freeOrgUpgradeDialogOptions(t, vfo1, organization));
       const result = await firstValueFrom(ref.closed);
       if (result && organization.canEditSubscription) {
         await navigate(["/organizations", organization.id, "billing", "subscription"], {
@@ -112,8 +109,7 @@ export function VaultHeader({
   // `<bit-breadcrumb [route]="[]" [queryParams] queryParamsHandling="merge">` renders a routerLink
   // `<a href>`: a link (new tab, link role), not a button. Same merged URL as the routerLink.
   const crumbHref = (queryParams: Record<string, string | null>): string =>
-    "#" +
-    router.serializeUrl(router.createUrlTree([], { queryParams, queryParamsHandling: "merge" }));
+    routeHref([], "merge", queryParams) ?? "#/";
 
   const breadcrumbs = showBreadcrumbs(filter) ? (
     <Breadcrumbs showTrailingArrow>

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { EMPTY, catchError, switchMap } from "rxjs";
 
-import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence";
+import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/access-intelligence-data.service";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CipherId } from "@bitwarden/common/types/guid";
@@ -26,7 +26,7 @@ import {
   DialogView,
   NewApplicationsDialogResultType,
   NewApplicationsDialogV2Data,
-} from "./new-applications-dialog-v2.component";
+} from "./new-applications-dialog-v2.types";
 import { ReviewApplicationsViewV2 } from "./review-applications-view-v2/review-applications-view-v2.react";
 
 /** React port of `NewApplicationsDialogV2Component`. */

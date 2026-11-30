@@ -1,14 +1,15 @@
-import { TestBed } from "@angular/core/testing";
 import { of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { StateProvider } from "@bitwarden/state";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { OnboardingService } from "./onboarding.service";
 
 const mockAccount = { id: "test-user-id-123" };
 
 describe("OnboardingService", () => {
+  let testInjector: TestInjector;
   let service: OnboardingService;
   let mockStateProvider: { getUserState$: jest.Mock; setUserState: jest.Mock };
 
@@ -18,15 +19,13 @@ describe("OnboardingService", () => {
       setUserState: jest.fn().mockResolvedValue(undefined),
     };
 
-    await TestBed.configureTestingModule({
-      providers: [
-        OnboardingService,
-        { provide: AccountService, useValue: { activeAccount$: of(mockAccount) } },
-        { provide: StateProvider, useValue: mockStateProvider },
-      ],
-    });
+    testInjector = new TestInjector([
+      OnboardingService,
+      { provide: AccountService, useValue: { activeAccount$: of(mockAccount) } },
+      { provide: StateProvider, useValue: mockStateProvider },
+    ]);
 
-    service = TestBed.inject(OnboardingService);
+    service = testInjector.get(OnboardingService);
   });
 
   describe("isNewAdminWelcomeDialogAcknowledged", () => {
@@ -49,15 +48,13 @@ describe("OnboardingService", () => {
     });
 
     it("returns false when there is no active account", async () => {
-      TestBed.resetTestingModule();
-      await TestBed.configureTestingModule({
-        providers: [
-          OnboardingService,
-          { provide: AccountService, useValue: { activeAccount$: of(null) } },
-          { provide: StateProvider, useValue: mockStateProvider },
-        ],
-      });
-      const service = TestBed.inject(OnboardingService);
+      testInjector.destroy();
+      testInjector = new TestInjector([
+        OnboardingService,
+        { provide: AccountService, useValue: { activeAccount$: of(null) } },
+        { provide: StateProvider, useValue: mockStateProvider },
+      ]);
+      const service = testInjector.get(OnboardingService);
       const result = await service.isNewAdminWelcomeDialogAcknowledged();
       expect(result).toBe(false);
     });
@@ -83,15 +80,13 @@ describe("OnboardingService", () => {
     });
 
     it("does not call setUserState when there is no active account", async () => {
-      TestBed.resetTestingModule();
-      await TestBed.configureTestingModule({
-        providers: [
-          OnboardingService,
-          { provide: AccountService, useValue: { activeAccount$: of(null) } },
-          { provide: StateProvider, useValue: mockStateProvider },
-        ],
-      });
-      const onboardingSvc = TestBed.inject(OnboardingService);
+      testInjector.destroy();
+      testInjector = new TestInjector([
+        OnboardingService,
+        { provide: AccountService, useValue: { activeAccount$: of(null) } },
+        { provide: StateProvider, useValue: mockStateProvider },
+      ]);
+      const onboardingSvc = testInjector.get(OnboardingService);
       await onboardingSvc.setNewAdminWelcomeDialogAcknowledged();
       expect(mockStateProvider.setUserState).not.toHaveBeenCalled();
     });
@@ -117,15 +112,13 @@ describe("OnboardingService", () => {
     });
 
     it("returns false when there is no active account", async () => {
-      TestBed.resetTestingModule();
-      await TestBed.configureTestingModule({
-        providers: [
-          OnboardingService,
-          { provide: AccountService, useValue: { activeAccount$: of(null) } },
-          { provide: StateProvider, useValue: mockStateProvider },
-        ],
-      });
-      const svc = TestBed.inject(OnboardingService);
+      testInjector.destroy();
+      testInjector = new TestInjector([
+        OnboardingService,
+        { provide: AccountService, useValue: { activeAccount$: of(null) } },
+        { provide: StateProvider, useValue: mockStateProvider },
+      ]);
+      const svc = testInjector.get(OnboardingService);
       const result = await svc.isAICoachmarkTourCompleted();
       expect(result).toBe(false);
     });
@@ -151,15 +144,13 @@ describe("OnboardingService", () => {
     });
 
     it("does not call setUserState when there is no active account", async () => {
-      TestBed.resetTestingModule();
-      await TestBed.configureTestingModule({
-        providers: [
-          OnboardingService,
-          { provide: AccountService, useValue: { activeAccount$: of(null) } },
-          { provide: StateProvider, useValue: mockStateProvider },
-        ],
-      });
-      const svc = TestBed.inject(OnboardingService);
+      testInjector.destroy();
+      testInjector = new TestInjector([
+        OnboardingService,
+        { provide: AccountService, useValue: { activeAccount$: of(null) } },
+        { provide: StateProvider, useValue: mockStateProvider },
+      ]);
+      const svc = testInjector.get(OnboardingService);
       await svc.setAICoachmarkTourCompleted();
       expect(mockStateProvider.setUserState).not.toHaveBeenCalled();
     });

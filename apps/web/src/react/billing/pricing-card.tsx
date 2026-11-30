@@ -10,7 +10,7 @@ import {
   Icon,
   Typography,
 } from "@bitwarden/react-components";
-import type { BitwardenIcon } from "@bitwarden/components";
+import type { BitwardenIcon } from "@bitwarden/react-components";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { useI18n, useObservable, useService } from "@bitwarden/react-core";
 

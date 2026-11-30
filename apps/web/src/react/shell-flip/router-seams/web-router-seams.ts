@@ -1,6 +1,6 @@
 import { SafeProvider, safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
 import { ENV_ADDITIONAL_REGIONS, WINDOW } from "@bitwarden/angular/services/injection-tokens";
-import { LoginComponentService } from "@bitwarden/auth/angular";
+import { LoginComponentService } from "@bitwarden/auth/angular/login/login-component.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import {
   InternalPolicyService,
@@ -22,11 +22,12 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync/sync.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 // eslint-disable-next-line no-restricted-imports
 import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
-import { WebLoginComponentService } from "@bitwarden/web-vault/app/auth";
+import { WebLoginComponentService } from "@bitwarden/web-vault/app/auth/core/services/login/web-login-component.service";
 import { WebVaultPremiumUpgradePromptService } from "@bitwarden/web-vault/app/billing/services/web-premium-upgrade-prompt.service";
 // eslint-disable-next-line no-restricted-imports
 import { ENV_URLS } from "@bitwarden/web-vault/app/core/injection-tokens";

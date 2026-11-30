@@ -1,7 +1,9 @@
 import { inject, Injectable } from "@angular/core";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { adaptInvoicePreviewToCart, Cart, InvoicePreviewFlowContext } from "@bitwarden/pricing";
+import { InvoicePreviewFlowContext } from "@bitwarden/pricing/components/cart-summary/invoice-preview-flow-context";
+import { adaptInvoicePreviewToCart } from "@bitwarden/pricing/components/cart-summary/invoice-preview.adapter";
+import { Cart } from "@bitwarden/pricing/types/cart";
 
 import {
   InvoicePreviewClient,

@@ -11,7 +11,7 @@ import {
   AddItemDialogCloseResult,
   AddItemDialogData,
   AddItemDialogResult,
-} from "@bitwarden/vault-react";
+} from "@bitwarden/vault/react/new-item-menu-data";
 
 import {
   CollectionDialogAction,

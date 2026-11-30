@@ -10,10 +10,9 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { EventType } from "@bitwarden/common/dirt/event-logs";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { DialogService, ToastService } from "@bitwarden/components";
-import { DialogService as ReactDialogService } from "@bitwarden/react-components";
+import { DialogService, ToastService } from "@bitwarden/react-components";
 
-import { openEntityEventsDialog } from "../../app/dirt/event-logs/components/entity-events/entity-events.component";
+import { openEntityEventsDialog } from "./entity-events-dialog";
 import {
   EventService,
   MEMBER_EVENTS_HREF_PREFIX,
@@ -24,8 +23,10 @@ import { EventExportService } from "../../app/tools/event-export";
 import { OrganizationEventsPage } from "./organization-events";
 import { renderReport } from "./report-test-utils";
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
-jest.mock("../../app/dirt/event-logs/components/entity-events/entity-events.component", () => ({
+jest.mock("../web-header", () => ({
+  WebHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
+}));
+jest.mock("./entity-events-dialog", () => ({
   openEntityEventsDialog: jest.fn(),
 }));
 jest.mock("../billing/change-plan-dialog", () => ({
@@ -127,7 +128,6 @@ describe("OrganizationEventsPage interactive id clicks open a dialog in place", 
       [FileDownloadService, {}],
       [ToastService, { showToast: jest.fn() }],
       [DialogService, {}],
-      [ReactDialogService, {}],
       [LogService, { error: jest.fn(), warning: jest.fn() }],
     ]);
     const view = renderReport(<OrganizationEventsPage />, services, {

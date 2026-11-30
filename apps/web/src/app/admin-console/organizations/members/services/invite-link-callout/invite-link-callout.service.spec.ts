@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { firstValueFrom, of } from "rxjs";
@@ -21,6 +20,7 @@ import {
   OrganizationInviteLinkService,
   OrganizationInviteLinkView,
 } from "@bitwarden/organization-invite-link";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { MemberDialogResult } from "../../components/member-dialog/member-dialog.types";
 import { MemberDialogManagerService } from "../member-dialog-manager/member-dialog-manager.service";
@@ -30,6 +30,8 @@ import {
   INVITE_LINK_CALLOUT_DISMISSED_KEY,
   InviteLinkCalloutService,
 } from "./invite-link-callout.service";
+
+let testInjector: TestInjector;
 
 describe("InviteLinkCalloutService", () => {
   const userId = Utils.newGuid() as UserId;
@@ -80,22 +82,20 @@ describe("InviteLinkCalloutService", () => {
     router.navigateByUrl.mockResolvedValue(true);
     (router as { url: string }).url = "/organizations/org-1/vault";
 
-    TestBed.configureTestingModule({
-      providers: [
-        InviteLinkCalloutService,
-        { provide: AccountService, useValue: accountService },
-        { provide: StateProvider, useValue: stateProvider },
-        { provide: ConfigService, useValue: configService },
-        { provide: MemberDialogManagerService, useValue: memberDialogManager },
-        { provide: OrganizationMembersService, useValue: organizationMembersService },
-        { provide: OrganizationMetadataServiceAbstraction, useValue: organizationMetadataService },
-        { provide: OrganizationInviteLinkService, useValue: organizationInviteLinkService },
-        { provide: DialogService, useValue: dialogService },
-        { provide: Router, useValue: router },
-      ],
-    });
+    testInjector = new TestInjector([
+      InviteLinkCalloutService,
+      { provide: AccountService, useValue: accountService },
+      { provide: StateProvider, useValue: stateProvider },
+      { provide: ConfigService, useValue: configService },
+      { provide: MemberDialogManagerService, useValue: memberDialogManager },
+      { provide: OrganizationMembersService, useValue: organizationMembersService },
+      { provide: OrganizationMetadataServiceAbstraction, useValue: organizationMetadataService },
+      { provide: OrganizationInviteLinkService, useValue: organizationInviteLinkService },
+      { provide: DialogService, useValue: dialogService },
+      { provide: Router, useValue: router },
+    ]);
 
-    service = TestBed.inject(InviteLinkCalloutService);
+    service = testInjector.get(InviteLinkCalloutService);
   });
 
   it("isDismissed$ returns false for an org with no dismissal state", async () => {

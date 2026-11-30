@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createElement } from "react";
+import { createElement, ReactNode } from "react";
 import { of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -17,7 +17,6 @@ import { SendDecryptionService } from "@bitwarden/common/tools/send/services/sen
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendFilterType } from "@bitwarden/common/tools/send/types/send-filter-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogService, ToastService } from "@bitwarden/react-components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 import {
@@ -30,8 +29,15 @@ import {
 
 import { SendsPage } from "./tools-pages";
 
-// The premium badge is Angular's `app-premium-badge`, hosted through AngularComponentHost.
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
+// Stub the header and the React premium badge; neither is under test here.
+jest.mock("../web-header", () => ({
+  WebHeader: ({ title, children }: { title?: ReactNode; children?: ReactNode }) =>
+    createElement("bit-header", null, title, children),
+}));
+jest.mock("@bitwarden/vault/react/vault-icon", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/vault-icon"),
+  PremiumBadge: (): null => null,
+}));
 
 const sendWithPassword = {
   id: "send-1",
@@ -40,9 +46,9 @@ const sendWithPassword = {
   urlB64Key: "key-1",
   password: "hash",
   type: SendType.Text,
-  deletionDate: null,
+  deletionDate: null as Date | null,
 };
-const plainSend = { ...sendWithPassword, id: "send-2", name: "Open Send", password: null };
+const plainSend = { ...sendWithPassword, id: "send-2", name: "Open Send", password: null as string | null };
 
 function renderSends({
   disabled = false,
@@ -66,6 +72,7 @@ function renderSends({
   const angularDialogs = {
     openSimpleDialog: jest.fn().mockResolvedValue(confirm),
     closeAll: jest.fn(),
+    openDrawer: jest.fn(),
   };
   const api = {
     delete: jest.fn(() => (deleteError ? Promise.reject(deleteError) : Promise.resolve())),
@@ -104,11 +111,10 @@ function renderSends({
     [LogService, log],
     [I18nService, i18n],
     [ToastService, toast],
-    [AngularDialogService, angularDialogs],
     [DefaultSendFormConfigService, config],
     [SendFormService, { sendFormHasEdits: jest.fn(() => false), promptForUnsavedEdits: jest.fn() }],
     [SendListFiltersService, filters],
-    [DialogService, { closeAll: jest.fn(), openDrawer: jest.fn() }],
+    [DialogService, angularDialogs],
     [SendService, {}],
     [SendDecryptionService, {}],
   ]);

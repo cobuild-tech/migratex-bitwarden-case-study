@@ -1,6 +1,8 @@
-import { ParamMap } from "@angular/router";
-
 import { CipherId, isId } from "@bitwarden/common/types/guid";
+
+export interface ParamMapLike {
+  get(name: string): string | null;
+}
 
 /** The `?action=` values the vault's item deep link accepts. */
 export const ItemDeepLinkAction = Object.freeze({
@@ -30,7 +32,7 @@ export type ItemDeepLink = {
  * `itemId`. An absent or unrecognized action reads as `view`. A non-guid value reads as no deep
  * link.
  */
-export function itemDeepLinkFrom(params: ParamMap | undefined): ItemDeepLink | undefined {
+export function itemDeepLinkFrom(params: ParamMapLike | undefined): ItemDeepLink | undefined {
   const cipherId = params?.get("itemId") ?? params?.get("cipherId");
   if (!isId<CipherId>(cipherId)) {
     return undefined;

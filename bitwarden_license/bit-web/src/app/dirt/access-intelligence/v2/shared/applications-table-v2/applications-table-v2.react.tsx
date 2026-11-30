@@ -17,7 +17,7 @@ import {
   VirtualTable,
 } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
-import { VaultIcon } from "@bitwarden/vault-react";
+import { VaultIcon } from "@bitwarden/vault/react/vault-icon";
 
 import {
   ClickableCell,

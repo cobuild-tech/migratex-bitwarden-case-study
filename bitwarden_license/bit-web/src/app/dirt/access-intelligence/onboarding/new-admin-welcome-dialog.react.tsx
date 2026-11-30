@@ -12,9 +12,13 @@ import {
   useDialogRef,
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate } from "@bitwarden/react-core";
-import { VaultCarousel, VaultCarouselHandle, VaultCarouselSlide } from "@bitwarden/vault-react";
+import {
+  VaultCarousel,
+  VaultCarouselHandle,
+  VaultCarouselSlide,
+} from "@bitwarden/vault/react/carousel";
 
-import type { NewAdminWelcomeCarouselDialogData } from "./new-admin-welcome-dialog.component";
+import type { NewAdminWelcomeCarouselDialogData } from "./new-admin-welcome-dialog.types";
 import { OnboardingService } from "./services/onboarding.service";
 
 const TOTAL_SLIDES = 4;

@@ -65,7 +65,7 @@ import {
 import {
   defaultKeeperImportMethod,
   KeeperImportMethod,
-} from "../components/keeper/import-keeper.component";
+} from "../components/keeper/keeper-import-method";
 import {
   KEEPER_SSO_TAB_MONITOR,
   KeeperSsoTabMonitor,

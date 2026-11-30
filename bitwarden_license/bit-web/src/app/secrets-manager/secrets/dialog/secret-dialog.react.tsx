@@ -47,7 +47,7 @@ import {
 import { ApItemEnum } from "../../shared/access-policies/access-policy-selector/models/enums/ap-item.enum";
 import { AccessPolicyService } from "../../shared/access-policies/access-policy.service";
 import { SecretService } from "../secret.service";
-import { OperationType, SecretOperation } from "./secret-dialog.component";
+import { OperationType, SecretOperation } from "./secret-dialog.types";
 import { SecretDeleteDialog, SecretDeleteDialogData } from "./secret-delete.react";
 
 type FormState = {

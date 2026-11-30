@@ -2,14 +2,15 @@ import { Component, ChangeDetectionStrategy, output, input } from "@angular/core
 
 import { ButtonModule, CardComponent, TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
+import {
+  type AdditionalOptionsCardAction,
+  AdditionalOptionsCardActions,
+} from "../../types/card-actions";
 
-export const AdditionalOptionsCardActions = {
-  DownloadLicense: "download-license",
-  CancelSubscription: "cancel-subscription",
-} as const;
-
-export type AdditionalOptionsCardAction =
-  (typeof AdditionalOptionsCardActions)[keyof typeof AdditionalOptionsCardActions];
+export {
+  type AdditionalOptionsCardAction,
+  AdditionalOptionsCardActions,
+} from "../../types/card-actions";
 
 @Component({
   selector: "billing-additional-options-card",

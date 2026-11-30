@@ -13,7 +13,7 @@ import { useI18n, useNavigate, useService } from "@bitwarden/react-core";
 import { AutofocusInput } from "../../shared/autofocus-input.react";
 import { ServiceAccountView } from "../../models/view/service-account.view";
 import { ServiceAccountService } from "../service-account.service";
-import { OperationType, ServiceAccountOperation } from "./service-account-dialog.component";
+import { OperationType, ServiceAccountOperation } from "./service-account-dialog.types";
 
 /** React add/edit machine-account dialog. */
 export function ServiceAccountDialog() {

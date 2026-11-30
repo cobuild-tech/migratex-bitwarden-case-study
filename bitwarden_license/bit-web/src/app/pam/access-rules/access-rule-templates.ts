@@ -1,4 +1,4 @@
-import { BitwardenIcon } from "@bitwarden/components";
+import { BitwardenIcon } from "@bitwarden/components/shared/icon";
 
 export type AccessRuleTemplateKey = "just-in-time" | "approval-required" | "ip-restricted";
 

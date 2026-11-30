@@ -3,6 +3,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { isGuid } from "@bitwarden/guid";
+import { VaultsNavViewModel } from "@bitwarden/vault/models/vault-nav-view-model";
 import {
   ALL_ITEMS_SCOPE,
   cipherInScope,
@@ -17,8 +18,7 @@ import {
   sharedFolderNameForScope,
   VaultScope,
   VaultScopeType,
-  VaultsNavViewModel,
-} from "@bitwarden/vault";
+} from "@bitwarden/vault/models/vault-scope";
 import type { AddItemDialogData } from "@bitwarden/vault-react";
 
 import { ItemDeepLink } from "../../utils/item-deep-link";

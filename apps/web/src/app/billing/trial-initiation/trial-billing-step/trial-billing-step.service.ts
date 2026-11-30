@@ -10,7 +10,7 @@ import {
   SubscriptionInformation,
 } from "@bitwarden/common/billing/abstractions";
 import { InitiationPath, PaymentMethodType, PlanType } from "@bitwarden/common/billing/enums";
-import { PreviewInvoiceClient } from "@bitwarden/web-vault/app/billing/clients";
+import { PreviewInvoiceClient } from "@bitwarden/web-vault/app/billing/clients/preview-invoice.client";
 import {
   BillingAddressControls,
   getBillingAddressFromControls,

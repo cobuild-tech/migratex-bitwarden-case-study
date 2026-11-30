@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, mockReset } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -11,6 +10,7 @@ import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.res
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { PreviewInvoiceClient } from "@bitwarden/web-vault/app/billing/clients";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { TrialBillingStepService } from "./trial-billing-step.service";
 
@@ -48,20 +48,28 @@ describe("TrialBillingStepService", () => {
     mockApiService.getPlans.mockResolvedValue({ data: [mockFamiliesPlan] } as any);
     mockAccountService.activeAccount$ = of(mockAccount as any);
 
-    TestBed.configureTestingModule({
-      providers: [
-        TrialBillingStepService,
-        { provide: ApiService, useValue: mockApiService },
-        {
-          provide: OrganizationBillingServiceAbstraction,
-          useValue: mockOrganizationBillingService,
-        },
-        { provide: PreviewInvoiceClient, useValue: mockPreviewInvoiceClient },
-        { provide: AccountService, useValue: mockAccountService },
-      ],
-    });
+    const injector = new TestInjector([
+      {
+        provide: TrialBillingStepService,
+        useFactory: (...args: ConstructorParameters<typeof TrialBillingStepService>) =>
+          new TrialBillingStepService(...args),
+        deps: [
+          AccountService,
+          ApiService,
+          OrganizationBillingServiceAbstraction,
+          PreviewInvoiceClient,
+        ],
+      },
+      { provide: ApiService, useValue: mockApiService },
+      {
+        provide: OrganizationBillingServiceAbstraction,
+        useValue: mockOrganizationBillingService,
+      },
+      { provide: PreviewInvoiceClient, useValue: mockPreviewInvoiceClient },
+      { provide: AccountService, useValue: mockAccountService },
+    ]);
 
-    sut = TestBed.inject(TrialBillingStepService);
+    sut = injector.get(TrialBillingStepService);
   });
 
   describe("getCosts", () => {

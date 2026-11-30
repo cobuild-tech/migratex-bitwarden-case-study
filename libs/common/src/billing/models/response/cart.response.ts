@@ -1,4 +1,5 @@
-import { Cart, CartItem, Discount } from "@bitwarden/pricing";
+import { Cart, CartItem } from "@bitwarden/pricing/types/cart";
+import { Discount } from "@bitwarden/pricing/types/discount";
 
 import { BaseResponse } from "../../../models/response/base.response";
 import { SubscriptionCadence, SubscriptionCadenceIds } from "../../types/subscription-pricing-tier";

@@ -9,7 +9,7 @@ import {
   UserLockIcon,
 } from "@bitwarden/assets/svg";
 
-import { ReportEntry } from "./shared";
+import { ReportEntry } from "./shared/models/report-entry";
 
 // FIXME: update to use a const object instead of a typescript enum
 // eslint-disable-next-line @bitwarden/platform/no-enums

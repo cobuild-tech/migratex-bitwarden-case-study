@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=1010" />
     <meta name="theme-color" content="#175DDC" />
 
-    <title page-title>Bitwarden Web vault</title>
+    <title>Bitwarden Web vault</title>
 
     <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32x32.png" />
@@ -14,8 +14,12 @@
     <link rel="manifest" href="manifest.json" />
   </head>
   <body class="layout_frontend">
-    <app-root>
-      <!-- Note: any changes to this html need to be made in the app.component.html as well -->
+    <!--
+      React mount point. The loading shell below is replaced when React renders; it mirrors
+      AppLoadingState (apps/web/src/react/shell-flip/app-shell/app-loading-state.tsx) so the swap is
+      invisible. Keep the two in sync. The body class layout_frontend is added here and managed by the app shell.
+    -->
+    <div id="root">
       <div class="tw-flex tw-flex-col tw-min-h-[100vh]">
         <div class="tw-pt-5 tw-px-5 tw-fixed">
           <img class="new-logo-themed !tw-w-[200px]" alt="Bitwarden" />
@@ -212,6 +216,6 @@
           </div>
         </div>
       </div>
-    </app-root>
+    </div>
   </body>
 </html>

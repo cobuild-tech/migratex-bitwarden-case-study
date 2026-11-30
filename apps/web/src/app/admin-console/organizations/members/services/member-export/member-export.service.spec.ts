@@ -1,7 +1,5 @@
-import { TestBed } from "@angular/core/testing";
 import { MockProxy, mock } from "jest-mock-extended";
 
-import { UserTypePipe } from "@bitwarden/angular/pipes/user-type.pipe";
 import {
   OrganizationUserStatusType,
   OrganizationUserType,
@@ -9,11 +7,14 @@ import {
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/logging";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { OrganizationUserView } from "../../../core";
-import { UserStatusPipe } from "../../pipes";
 
 import { MemberExportService } from "./member-export.service";
+import { UserStatusFormatter, UserTypeFormatter } from "./user-label-formatters";
+
+let testInjector: TestInjector;
 
 describe("MemberExportService", () => {
   let service: MemberExportService;
@@ -60,18 +61,16 @@ describe("MemberExportService", () => {
       return translations[key] || key;
     });
 
-    TestBed.configureTestingModule({
-      providers: [
-        MemberExportService,
-        { provide: FileDownloadService, useValue: fileDownloadService },
-        { provide: LogService, useValue: logService },
-        { provide: I18nService, useValue: i18nService },
-        UserTypePipe,
-        UserStatusPipe,
-      ],
-    });
+    testInjector = new TestInjector([
+      MemberExportService,
+      { provide: FileDownloadService, useValue: fileDownloadService },
+      { provide: LogService, useValue: logService },
+      { provide: I18nService, useValue: i18nService },
+      { provide: UserTypeFormatter, useFactory: () => new UserTypeFormatter(i18nService) },
+      { provide: UserStatusFormatter, useFactory: () => new UserStatusFormatter(i18nService) },
+    ]);
 
-    service = TestBed.inject(MemberExportService);
+    service = testInjector.get(MemberExportService);
   });
 
   describe("getMemberExport", () => {

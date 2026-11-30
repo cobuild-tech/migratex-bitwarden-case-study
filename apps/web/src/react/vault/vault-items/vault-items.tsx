@@ -1,4 +1,3 @@
-import { SelectionModel } from "@angular/cdk/collections";
 import { Ref, useEffect, useImperativeHandle, useMemo, useState } from "react";
 import { map } from "rxjs";
 
@@ -27,7 +26,8 @@ import {
   useOptionalService,
   useService,
 } from "@bitwarden/react-core";
-import { VaultCopyButtonsService, VaultItem } from "@bitwarden/vault";
+import { VaultItem } from "@bitwarden/vault/components/vault-item";
+import { VaultCopyButtonsService } from "@bitwarden/vault/services/vault-copy-buttons.service";
 
 import type { GroupView } from "../../../app/admin-console/organizations/core";
 import type { VaultItemEvent } from "../../../app/vault/components/vault-items/vault-item-event";
@@ -35,7 +35,7 @@ import {
   VAULT_ROW_LEASE_BADGE,
   VaultRowLeaseBadge,
 } from "../../../app/vault/components/vault-items/vault-row-lease-badge.token";
-import { useVfo1Enabled } from "../../admin-console/access-selector";
+import { useVfo1Enabled } from "../../admin-console/access-selector/access-selector";
 
 import { VaultCipherRow } from "./vault-cipher-row";
 import { VaultCollectionRow } from "./vault-collection-row";
@@ -60,6 +60,15 @@ import {
 } from "./vault-items-data";
 
 export type VaultItemsHandle = { clearSelection: () => void };
+
+type SelectionModel<T> = {
+  readonly changed: import("rxjs").Observable<unknown>;
+  clear(): void;
+  hasValue(): boolean;
+  isSelected(value: T): boolean;
+  select(...values: T[]): void;
+  toggle(value: T): void;
+};
 
 export type VaultItemsProps<C extends CipherViewLike> = {
   ciphers?: C[];

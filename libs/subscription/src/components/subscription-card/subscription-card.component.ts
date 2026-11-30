@@ -17,18 +17,9 @@ import { CartSummaryComponent, Maybe } from "@bitwarden/pricing";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { BitwardenSubscription, SubscriptionPreview, SubscriptionStatuses } from "../..";
+import { SubscriptionCardAction, SubscriptionCardActions } from "../../types/card-actions";
 
-export const SubscriptionCardActions = {
-  ContactSupport: "contact-support",
-  ManageInvoices: "manage-invoices",
-  ReinstateSubscription: "reinstate-subscription",
-  Resubscribe: "resubscribe",
-  UpdatePayment: "update-payment",
-  UpgradePlan: "upgrade-plan",
-} as const;
-
-export type SubscriptionCardAction =
-  (typeof SubscriptionCardActions)[keyof typeof SubscriptionCardActions];
+export { type SubscriptionCardAction, SubscriptionCardActions } from "../../types/card-actions";
 
 type Badge = { text: string; variant: BadgeVariant };
 

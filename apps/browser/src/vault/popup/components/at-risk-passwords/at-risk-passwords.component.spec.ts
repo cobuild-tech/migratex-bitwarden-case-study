@@ -23,7 +23,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { EndUserNotificationService } from "@bitwarden/common/vault/notifications";
 import { NotificationView } from "@bitwarden/common/vault/notifications/models";
 import { SecurityTask, SecurityTaskType, TaskService } from "@bitwarden/common/vault/tasks";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DefaultDialogService, DialogService, ToastService } from "@bitwarden/components";
 import { PasswordRepromptService, AtRiskPasswordCalloutService } from "@bitwarden/vault";
 
 import { PopupHeaderComponent } from "../../../../platform/popup/layout/popup-header.component";
@@ -186,7 +186,7 @@ describe("AtRiskPasswordsComponent", () => {
       .overrideComponent(AtRiskPasswordsComponent, {
         remove: {
           imports: [PopupHeaderComponent, PopupPageComponent],
-          providers: [AtRiskPasswordPageService, DialogService],
+          providers: [AtRiskPasswordPageService, DefaultDialogService],
         },
         add: {
           imports: [MockPopupHeaderComponent, MockPopupPageComponent],

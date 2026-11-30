@@ -1,7 +1,7 @@
 import { InputSignal, Type } from "@angular/core";
 
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
 export type CipherViewBanner = Type<{ cipher: InputSignal<CipherView> }>;
 

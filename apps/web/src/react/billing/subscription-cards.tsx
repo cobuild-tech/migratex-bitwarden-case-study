@@ -2,8 +2,8 @@ import { ReactNode, useMemo } from "react";
 import { of } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import type { BitwardenIcon } from "@bitwarden/components";
-import { Maybe } from "@bitwarden/pricing";
+import type { BitwardenIcon } from "@bitwarden/react-components";
+import { Maybe } from "@bitwarden/pricing/types/maybe";
 import {
   Badge,
   BadgeVariant,
@@ -19,20 +19,20 @@ import { useI18n, useObservable, useService } from "@bitwarden/react-core";
 import {
   AdditionalOptionsCardAction,
   AdditionalOptionsCardActions,
-  BitwardenSubscription,
-  Storage,
   StorageCardAction,
   StorageCardActions,
   SubscriptionCardAction,
   SubscriptionCardActions,
-  SubscriptionPreview,
+} from "@bitwarden/subscription/types/card-actions";
+import {
+  BitwardenSubscription,
   SubscriptionStatuses,
-} from "@bitwarden/subscription";
+} from "@bitwarden/subscription/types/bitwarden-subscription";
+import { Storage } from "@bitwarden/subscription/types/storage";
+import { SubscriptionPreview } from "@bitwarden/subscription/types/subscription-preview";
 
-import { AngularComponentHost } from "../angular-component-host";
-
-import { formatBillingDate } from "./billing-format";
-import { SubscriptionCartSummaryComponent } from "./subscription-cart-summary.component";
+import { formatBillingDate, formatDollars } from "./billing-format";
+import { CartSummary } from "./cart-summary";
 
 type T = (key: string, ...args: (string | number | undefined)[]) => string;
 type AnySubscription = BitwardenSubscription | SubscriptionPreview;
@@ -210,7 +210,7 @@ export function useLocale(): string {
 
 /**
  * React port of `billing-subscription-card`. The cart summary (and its status header) stays
- * Angular, hosted through `SubscriptionCartSummaryComponent`, because org billing shares it.
+ * Shared with the organization billing flows through the React `CartSummary` component.
  */
 export function SubscriptionCard({
   title,
@@ -229,6 +229,76 @@ export function SubscriptionCard({
   const locale = useLocale();
   const badge = subscriptionBadge(subscription, t);
   const callout = subscriptionCallout(subscription, showUpgradeButton, t, locale);
+  const date = (value: Date | undefined) =>
+    value ? formatBillingDate(value, DATE_FORMAT, locale) : "";
+  const summaryHeader = ({ amountDue }: { amountDue: number }) => {
+    let content: ReactNode;
+    switch (subscription.status) {
+      case SubscriptionStatuses.Incomplete:
+        content = (
+          <>
+            {t("yourSubscriptionWillBeSuspendedOn")}{" "}
+            <strong>{date(subscription.suspension)}</strong>
+          </>
+        );
+        break;
+      case SubscriptionStatuses.IncompleteExpired:
+        content = (
+          <>
+            {t("yourSubscriptionWasSuspendedOn")} <strong>{date(subscription.suspension)}</strong>
+          </>
+        );
+        break;
+      case SubscriptionStatuses.Trialing:
+      case SubscriptionStatuses.Active:
+        content = subscription.cancelAt ? (
+          <>
+            {t("yourSubscriptionWillBeCanceledOn")} <strong>{date(subscription.cancelAt)}</strong>
+          </>
+        ) : (
+          <>
+            {t("yourNextChargeIsFor")} <strong>{formatDollars(amountDue, locale)} USD</strong>{" "}
+            {t("dueOn")} <strong>{date(subscription.nextCharge)}</strong>
+          </>
+        );
+        break;
+      case SubscriptionStatuses.PastDue:
+        content = subscription.suspension ? (
+          <>
+            {t("yourSubscriptionWillBeSuspendedOn")}{" "}
+            <strong>{date(subscription.suspension)}</strong>
+          </>
+        ) : (
+          t("subscriptionPastDueWillPauseSoon")
+        );
+        break;
+      case SubscriptionStatuses.Canceled:
+        content = (
+          <>
+            {t("yourSubscriptionWasCanceledOn")} <strong>{date(subscription.canceled)}</strong>
+          </>
+        );
+        break;
+      case SubscriptionStatuses.Unpaid:
+        content = subscription.suspension ? (
+          <>
+            {t("yourSubscriptionWasSuspendedOn")} <strong>{date(subscription.suspension)}</strong>
+          </>
+        ) : (
+          t("subscriptionPastDuePaused")
+        );
+        break;
+    }
+    return (
+      <h2
+        className="!tw-m-0 tw-text-base tw-font-semibold"
+        id="cart-summary-header-custom"
+        data-test-id="cart-summary-header-custom"
+      >
+        {content}
+      </h2>
+    );
+  };
 
   return (
     <Card className="tw-size-full tw-flex tw-flex-col">
@@ -241,10 +311,7 @@ export function SubscriptionCard({
         </Badge>
       </div>
 
-      <AngularComponentHost
-        component={SubscriptionCartSummaryComponent}
-        inputs={{ subscription }}
-      />
+      <CartSummary cart={subscription.cart} header={summaryHeader} />
 
       {callout && (
         <Callout type={callout.type} icon={callout.icon} title={callout.title}>

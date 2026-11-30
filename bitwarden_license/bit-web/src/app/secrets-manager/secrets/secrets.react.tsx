@@ -11,28 +11,27 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogService, Search, ToastService } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useParams, useQueryParams, useService } from "@bitwarden/react-core";
-import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
+import { openEntityEventsDialog } from "@bitwarden/web-vault/react/reports/entity-events-dialog";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 import { SecretListView } from "../models/view/secret-list.view";
 import {
   OperationType as ProjectOperationType,
   ProjectOperation,
-} from "../projects/dialog/project-dialog.component";
+} from "../projects/dialog/project-dialog.types";
 import { ProjectDialog } from "../projects/dialog/project-dialog.react";
 import { NewMenu } from "../shared/new-menu.react";
-import { SecretsListComponent } from "../shared/secrets-list.component";
+import { copySecretName, copySecretUuid, copySecretValue } from "../shared/secret-copy-actions";
 import { SecretsList } from "../shared/secrets-list.react";
 import { useSmRefresh } from "../shared/use-sm-refresh.react";
 import { SecretDeleteDialog, SecretDeleteDialogData } from "./dialog/secret-delete.react";
-import { OperationType, SecretOperation } from "./dialog/secret-dialog.component";
+import { OperationType, SecretOperation } from "./dialog/secret-dialog.types";
 import { SecretDialog } from "./dialog/secret-dialog.react";
 import { openSecretVersionHistory } from "./dialog/secret-version-dialog.react";
 import { SecretViewDialog } from "./dialog/secret-view-dialog.react";
-import { SecretViewDialogParams } from "./dialog/secret-view-dialog.component";
+import { SecretViewDialogParams } from "./dialog/secret-view-dialog.types";
 import { SecretService } from "./secret.service";
 
 /** React route for `#/sm/:organizationId/secrets`. */
@@ -49,7 +48,6 @@ export function SecretsPage() {
   const i18n = useService(I18nService);
   const log = useService(LogService);
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const toast = useService(ToastService);
   const sources = useMemo(() => [secretService.secret$], [secretService]);
   const refresh = useSmRefresh(sources);
@@ -62,10 +60,10 @@ export function SecretsPage() {
 
   const openEventsById = useCallback(
     (name: string, id: string) =>
-      openEntityEventsDialog(angularDialogs, {
+      openEntityEventsDialog(dialogs, {
         data: { name, organizationId, entityId: id, entity: "secret" },
       }),
-    [angularDialogs, organizationId],
+    [dialogs, organizationId],
   );
 
   useEffect(() => {
@@ -172,11 +170,11 @@ export function SecretsPage() {
           })
         }
         onNewSecret={() => openSecret(OperationType.Add)}
-        onCopySecretName={(name) => SecretsListComponent.copySecretName(name, platform, i18n)}
+        onCopySecretName={(name) => copySecretName(name, platform, i18n)}
         onCopySecretValue={(id) => {
-          void SecretsListComponent.copySecretValue(id, platform, i18n, secretService, log);
+          void copySecretValue(id, platform, i18n, secretService, log);
         }}
-        onCopySecretUuid={(id) => SecretsListComponent.copySecretUuid(id, platform, i18n)}
+        onCopySecretUuid={(id) => copySecretUuid(id, platform, i18n)}
         onRestoreSecrets={() => undefined}
       />
     </>

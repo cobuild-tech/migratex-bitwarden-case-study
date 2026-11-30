@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Observable } from "rxjs";
 
 type Snapshot<T> = { value: T; hasError: false } | { value: T; hasError: true; error: unknown };
@@ -55,4 +55,26 @@ export function useObservable<T>(source$: Observable<T>, initialValue: T): T {
     throw snapshot.error;
   }
   return snapshot.value;
+}
+
+/**
+ * `useObservable` for a source that emits once and doesn't replay, such as a plain `Subject`
+ * another component pushes to from its mount effect. `useObservable` subscribes in a passive
+ * effect, which React runs for children before parents, so a child's mount-time push would be
+ * lost. This subscribes in a layout effect, which runs before every passive effect of the same
+ * commit: the parent-subscribes-first order Angular gives a layout and its page.
+ *
+ * Pass a stable observable (a `useMemo` result). Prefer `useObservable` for replaying sources.
+ */
+export function useLayoutObservable<T>(source$: Observable<T>, initialValue: T): T {
+  const [state, setState] = useState<{ source: Observable<T>; value: T }>({
+    source: source$,
+    value: initialValue,
+  });
+  useLayoutEffect(() => {
+    const subscription = source$.subscribe((value) => setState({ source: source$, value }));
+    return () => subscription.unsubscribe();
+  }, [source$]);
+  // A new source starts from the initial value until it emits.
+  return state.source === source$ ? state.value : initialValue;
 }

@@ -1,10 +1,10 @@
-import { Cart } from "@bitwarden/pricing";
+import { Cart } from "@bitwarden/pricing/types/cart";
 import {
   BitwardenSubscription,
-  Storage,
   SubscriptionStatus,
   SubscriptionStatuses,
-} from "@bitwarden/subscription";
+} from "@bitwarden/subscription/types/bitwarden-subscription";
+import { Storage } from "@bitwarden/subscription/types/storage";
 
 import { BaseResponse } from "../../../models/response/base.response";
 

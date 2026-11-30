@@ -44,7 +44,7 @@ test.describe("discover", () => {
         title: await page.title(),
         h1: await headings(page),
         testIds: await page
-          .locator("app-root [data-testid]:visible")
+          .locator(":is(app-root, #root) [data-testid]:visible")
           .evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute("data-testid")))]),
         serverCalls: observation.serverCalls,
         unexpectedErrors: unexpectedErrors(observation),

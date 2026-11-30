@@ -12,8 +12,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService, ScrollLayoutService } from "@bitwarden/components";
-import { ToastService } from "@bitwarden/react-components";
+import { ScrollLayoutService } from "@bitwarden/components";
+import { DialogService, ToastService } from "@bitwarden/react-components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 
 import { SmLandingApiService } from "../../app/secrets-manager/secrets-manager-landing/sm-landing-api.service";
@@ -35,8 +35,9 @@ jest.mock("../billing/organization-plans", () => ({
 jest.mock("../web-header", () => ({
   WebHeader: ({ title }: { title: string }) => <header data-testid="web-header">{title}</header>,
 }));
-jest.mock("../angular-router-outlet", () => ({
-  AngularRouterOutlet: () => <div data-testid="angular-router-outlet" />,
+jest.mock("react-router", () => ({
+  ...jest.requireActual("react-router"),
+  Outlet: () => <div data-testid="router-outlet" />,
 }));
 
 const progressProps: { current?: { step: number } } = {};
@@ -169,7 +170,7 @@ describe("ImportShellWebPage", () => {
     );
 
     expect(progressProps.current?.step).toBe(2);
-    expect(getByTestId("angular-router-outlet")).toBeTruthy();
+    expect(getByTestId("router-outlet")).toBeTruthy();
 
     act(() => {
       window.location.hash = "#/tools/import";

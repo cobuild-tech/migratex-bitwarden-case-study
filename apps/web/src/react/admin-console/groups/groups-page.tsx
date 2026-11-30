@@ -47,10 +47,8 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useParams, useQueryParams, useService } from "@bitwarden/react-core";
 
-import {
-  GroupDetailsView,
-  InternalGroupApiService,
-} from "../../../app/admin-console/organizations/core";
+import { GroupDetailsView } from "../../../app/admin-console/organizations/core/views/group-details.view";
+import { InternalGroupApiService } from "../../../app/admin-console/organizations/core";
 import { useVfo1Enabled } from "../access-selector";
 import { WebHeader } from "../../web-header";
 

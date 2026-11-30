@@ -2,7 +2,7 @@ import { firstValueFrom } from "rxjs";
 
 import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
 import { UserId } from "@bitwarden/common/types/guid";
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
 import { CoachmarkStep } from "../coachmark-step";
 import { CoachmarkTour } from "../coachmark-tour";

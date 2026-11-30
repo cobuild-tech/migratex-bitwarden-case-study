@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 
-import { ApplicationHealthReportDetail } from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import { ApplicationHealthReportDetail } from "@bitwarden/bit-common/dirt/reports/risk-insights/models/report-models";
 import { Icon, Search, typographyClasses } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
-import { VaultIcon } from "@bitwarden/vault-react";
+import { VaultIcon } from "@bitwarden/vault/react/vault-icon";
 
-import { CipherIcon } from "../../shared/app-table-row-scrollable.component";
+import { CipherIcon } from "../../shared/app-table-row-scrollable.types";
 
 export type ReviewApplication = ApplicationHealthReportDetail & { iconCipher: CipherIcon };
 

@@ -24,7 +24,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { DefaultServerSettingsService } from "@bitwarden/common/platform/services/default-server-settings.service";
 import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 
 import { LoginPage, LoginSecondaryPage } from "./login";
@@ -140,7 +141,13 @@ function renderWithServices(
 const emailInput = () => screen.getByTestId("login-email-input") as HTMLInputElement;
 const passwordInput = () => screen.getByTestId("login-master-password-input") as HTMLInputElement;
 
+/** The page's async init sets the remembered email; typing before it finishes would be overwritten. */
+async function initialized() {
+  await waitFor(() => expect(loginComponent.handleQueryParamErrors).toHaveBeenCalled());
+}
+
 async function goToPassword(email = "person@example.com") {
+  await initialized();
   fireEvent.input(emailInput(), { target: { value: email } });
   fireEvent.click(screen.getByTestId("login-continue-button"));
   await waitFor(() => expect(loginComponent.showBackButton).toHaveBeenCalledWith(true));
@@ -264,6 +271,7 @@ describe("unit 19 login route", () => {
     renderWithServices(<LoginPage />, {
       ssoRequired: [{ email: "person@example.com", webVaultUrl: "https://vault.example.com" }],
     });
+    await initialized();
     fireEvent.input(emailInput(), { target: { value: "PERSON@example.com" } });
     await waitFor(() =>
       expect(screen.getByTestId("login-continue-button").getAttribute("aria-disabled")).toBe(

@@ -1,5 +1,3 @@
-import * as path from "path";
-
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -38,6 +36,7 @@ import {
   providerPermissionsGuard,
   serviceAccountAccessGuard,
 } from "./route-security";
+import { WEB_ROUTES_BIT } from "./web-routes.bit";
 
 const userId = "user-id" as UserId;
 const orgFactory = (props: Partial<Organization> = {}) =>
@@ -53,7 +52,7 @@ const orgFactory = (props: Partial<Organization> = {}) =>
   );
 
 describe("commercial route security completeness", () => {
-  const ids = collectRouteIds(path.join(__dirname, "../web-route-tree.bit.json"));
+  const ids = collectRouteIds(WEB_ROUTES_BIT);
   const runtime = createBitRouteRuntime(locatorOf([]));
 
   it("registers every guard id", () => {

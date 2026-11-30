@@ -6,13 +6,13 @@ import {
   ApplicationHealthData,
   AccessReportSummaryView,
 } from "../../../../access-intelligence/models";
-import { AccessReportPayload } from "../../../../access-intelligence/services";
+import { AccessReportPayload } from "../../../../access-intelligence/services/abstractions/access-report-encryption.service";
 import {
   ApplicationHealthReportDetail,
   MemberDetails,
   OrganizationReportApplication,
   OrganizationReportSummary,
-} from "../../models";
+} from "../../models/report-models";
 
 import {
   createBoundedArrayGuard,

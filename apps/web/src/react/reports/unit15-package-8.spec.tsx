@@ -22,6 +22,12 @@ import {
 } from "./personal-cipher-reports";
 import { renderReport, reportI18n } from "./report-test-utils";
 
+// VaultIcon (u32 b3) resolves its own services; these parity tests only read the row text.
+jest.mock("@bitwarden/vault/react/vault-icon", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/vault-icon"),
+  VaultIcon: () => null,
+}));
+
 // The React item dialog is covered in libs/vault; these pages only need the openers to exist.
 jest.mock("../vault/web-vault-item-dialog", () => ({
   useWebVaultDialogs: () => ({
@@ -29,8 +35,6 @@ jest.mock("../vault/web-vault-item-dialog", () => ({
     reprompt: { showPasswordPrompt: jest.fn() },
   }),
 }));
-
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
 
 /**
  * Parity found in Unit 15 package 8 browser QA (React vs Angular baseline on Vaultwarden).

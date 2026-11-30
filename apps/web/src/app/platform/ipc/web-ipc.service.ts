@@ -1,5 +1,3 @@
-import { inject } from "@angular/core";
-
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
@@ -20,9 +18,13 @@ import {
 import { WebBrowserInteractionService } from "../../vault/services/web-browser-interaction.service";
 
 export class WebIpcService extends IpcService {
-  private logService = inject(LogService);
-  private platformUtilsService = inject(PlatformUtilsService);
-  private webBrowserInteractionService = inject(WebBrowserInteractionService);
+  constructor(
+    private logService: LogService,
+    private platformUtilsService: PlatformUtilsService,
+    private webBrowserInteractionService: WebBrowserInteractionService,
+  ) {
+    super();
+  }
   private communicationBackend?: IpcCommunicationBackend;
   /** Whether the browser extension is installed. Until it is, nothing answers a send to it. */
   private extensionInstalled = false;

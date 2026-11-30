@@ -1,4 +1,4 @@
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 import { UserAsymmetricKeysRegenerationService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptionType } from "@bitwarden/legacy-crypto";

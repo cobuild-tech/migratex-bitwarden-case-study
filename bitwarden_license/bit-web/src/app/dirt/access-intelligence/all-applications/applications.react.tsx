@@ -1,7 +1,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 
-import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
-import { createNewSummaryData } from "@bitwarden/bit-common/dirt/reports/risk-insights/helpers";
+import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/risk-insights-data.service";
+import { createNewSummaryData } from "@bitwarden/bit-common/dirt/reports/risk-insights/helpers/risk-insights-data-mappers";
 import {
   OrganizationReportSummary,
   ReportStatus,
@@ -31,7 +31,7 @@ import { useV1ReportTable } from "../shared/use-v1-report-table.react";
 import { toggleSelectAll, toggleSelected } from "../v2/shared/selection.react";
 import { useDebounced, useUntilDestroyed } from "../v2/shared/use-applications-report.react";
 
-import { ApplicationFilterOption } from "./applications.component";
+import { ApplicationFilterOption } from "../shared/application-filter-option";
 
 /** React port of `<dirt-applications>` (v1). */
 export function Applications() {

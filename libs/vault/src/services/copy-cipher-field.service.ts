@@ -13,7 +13,7 @@ import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 
 import { PasswordRepromptService } from "./password-reprompt.service";
 

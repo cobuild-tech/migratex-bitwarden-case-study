@@ -1,4 +1,4 @@
-import { IconTileOptions } from "../icon-tile";
+import { IconTileOptions } from "../icon-tile/icon-tile";
 import { MappedDataToSignal } from "../shared/data-to-signal-type";
 import { BitwardenIcon } from "../shared/icon";
 

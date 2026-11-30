@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { firstValueFrom, of } from "rxjs";
 
@@ -14,7 +13,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogService, Link, ToastService, Typography } from "@bitwarden/react-components";
-import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";
+import { useI18n, useNavigate, useObservable, useParams, useService } from "@bitwarden/react-core";
 import { OrganizationFreeTrialWarning } from "@bitwarden/web-vault/react/billing/billing-warnings";
 import { Onboarding, OnboardingTask } from "@bitwarden/web-vault/react/vault/onboarding";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
@@ -29,23 +28,23 @@ import {
 import {
   OperationType as ProjectOperationType,
   ProjectOperation,
-} from "../projects/dialog/project-dialog.component";
+} from "../projects/dialog/project-dialog.types";
 import { ProjectDialog } from "../projects/dialog/project-dialog.react";
 import { ProjectService } from "../projects/project.service";
 import { SecretDeleteDialog, SecretDeleteDialogData } from "../secrets/dialog/secret-delete.react";
-import { OperationType, SecretOperation } from "../secrets/dialog/secret-dialog.component";
+import { OperationType, SecretOperation } from "../secrets/dialog/secret-dialog.types";
 import { SecretDialog } from "../secrets/dialog/secret-dialog.react";
 import { openSecretVersionHistory } from "../secrets/dialog/secret-version-dialog.react";
-import { SecretViewDialogParams } from "../secrets/dialog/secret-view-dialog.component";
+import { SecretViewDialogParams } from "../secrets/dialog/secret-view-dialog.types";
 import { SecretViewDialog } from "../secrets/dialog/secret-view-dialog.react";
 import { SecretService } from "../secrets/secret.service";
-import { ServiceAccountOperation } from "../service-accounts/dialog/service-account-dialog.component";
+import { ServiceAccountOperation } from "../service-accounts/dialog/service-account-dialog.types";
 import { ServiceAccountDialog } from "../service-accounts/dialog/service-account-dialog.react";
 import { ServiceAccountService } from "../service-accounts/service-account.service";
 import { CountService } from "../shared/counts/count.service";
 import { NewMenu } from "../shared/new-menu.react";
 import { ProjectsList } from "../shared/projects-list.react";
-import { SecretsListComponent } from "../shared/secrets-list.component";
+import { copySecretName, copySecretUuid, copySecretValue } from "../shared/secret-copy-actions";
 import { SecretsList } from "../shared/secrets-list.react";
 import { useSmRefresh } from "../shared/use-sm-refresh.react";
 
@@ -95,7 +94,7 @@ export function OverviewPage() {
   const log = useService(LogService);
   const toast = useService(ToastService);
   const dialogs = useService(DialogService);
-  const router = useService(Router);
+  const navigate = useNavigate();
   const tasksService = useService(SMOnboardingTasksService);
 
   // Each list re-fetches on the same buses as its Angular `combineLatest`.
@@ -274,12 +273,9 @@ export function OverviewPage() {
       <OrganizationFreeTrialWarning
         organization={organization}
         onClick={() =>
-          void router.navigate(
-            ["organizations", `${organizationId}`, "billing", "payment-details"],
-            {
-              state: { launchPaymentModalAutomatically: true },
-            },
-          )
+          void navigate(["organizations", `${organizationId}`, "billing", "payment-details"], {
+            state: { launchPaymentModalAutomatically: true },
+          })
         }
       />
       <WebHeader title={organization?.name ?? ""}>
@@ -404,13 +400,11 @@ export function OverviewPage() {
                     data: { organizationId, secretId },
                   })
                 }
-                onCopySecretName={(name) =>
-                  SecretsListComponent.copySecretName(name, platform, i18n)
-                }
+                onCopySecretName={(name) => copySecretName(name, platform, i18n)}
                 onCopySecretValue={(id) =>
-                  void SecretsListComponent.copySecretValue(id, platform, i18n, secretService, log)
+                  void copySecretValue(id, platform, i18n, secretService, log)
                 }
-                onCopySecretUuid={(id) => SecretsListComponent.copySecretUuid(id, platform, i18n)}
+                onCopySecretUuid={(id) => copySecretUuid(id, platform, i18n)}
                 onViewVersionHistory={(id) =>
                   void openSecretVersionHistory(
                     { dialogs, secrets: secretService, i18n, log, toast },

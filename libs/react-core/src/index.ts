@@ -1,5 +1,5 @@
 export type { ServiceLocator, ServiceToken } from "./service-locator";
-export { DeferredServiceLocator, ServiceContainer } from "./service-container";
+export { ServiceContainer } from "./service-container";
 export type { ContainerProvider, ContainerProviderInput } from "./service-container";
 export {
   RouteScope,
@@ -8,7 +8,7 @@ export {
   useService,
   useServiceLocator,
 } from "./services";
-export { useObservable } from "./use-observable";
+export { useLayoutObservable, useObservable } from "./use-observable";
 export { useI18n } from "./i18n";
 export type {
   IsActiveOptions,
@@ -21,6 +21,7 @@ export type {
 export {
   NavigationProvider,
   useActiveFlags,
+  useCurrentUrl,
   useIsActive,
   useNavigate,
   useParams,
@@ -30,12 +31,16 @@ export {
 } from "./navigation";
 export { ReactRouterNavigationProvider } from "./react-router-navigation";
 export { ReactAppProviders } from "./react-app-providers";
+export * from "./formatting";
+export * from "./anon-layout-wrapper-data";
 export {
   createWebHashRouter,
   createWebRouteTable,
   ENVIRONMENT_SELECTOR_OUTLET,
   MATCH_VARIANT_KEY,
   MatchGroupRoute,
+  resolveRedirectTarget,
+  webRouteDataStrategy,
 } from "./route-table";
 export {
   guardArgumentId,

@@ -24,6 +24,8 @@ export interface NavigateOptions {
   /** Preserve or merge existing query params, matching Angular route navigation. */
   queryParamsHandling?: "merge" | "preserve";
   replaceUrl?: boolean;
+  /** State exposed as `location.state` to the destination route. */
+  state?: unknown;
   /** Resolve the commands against the current route rather than the root, like Angular's `relativeTo`. */
   relative?: boolean;
   /**
@@ -43,7 +45,7 @@ export interface Navigation {
   /** Builds the hash href for a router link without navigating. */
   createHref?(
     commands: NavigationCommands,
-    options?: Pick<NavigateOptions, "queryParamsHandling">,
+    options?: Pick<NavigateOptions, "queryParams" | "queryParamsHandling">,
   ): string;
   /** Route params, including those inherited from parent routes. */
   readonly params$: Observable<RouteParams>;
@@ -89,24 +91,36 @@ export function useNavigate(): Navigation["navigate"] {
   return useMemo(() => navigation.navigate.bind(navigation), [navigation]);
 }
 
+/** Current path and query string, updated after each navigation. */
+export function useCurrentUrl(): string {
+  const navigation = useNavigation();
+  const params = useObservable(navigation.queryParams$, NO_PARAMS);
+  const href = navigation.createHref?.([], { queryParamsHandling: "preserve" }) ?? "#/";
+  void params;
+  return href.startsWith("#") ? href.slice(1) : href;
+}
+
 /**
  * Builds router-link hrefs while retaining the Angular call-site shape used by the vault nav.
- * Passing `true` is the legacy shorthand for `queryParamsHandling: "preserve"`.
+ * Passing `true` is the legacy shorthand for `queryParamsHandling: "preserve"`. `queryParams` are
+ * applied like a routerLink's `[queryParams]` (a `null` value removes that key when merging).
  */
 export function useRouteHref(): (
   commands: NavigationCommands | undefined,
   queryParamsHandling?: boolean | "preserve" | "merge",
+  queryParams?: NavigateOptions["queryParams"],
 ) => string | undefined {
   const navigation = useNavigation();
   // Keep the caller subscribed so preserved/merged hrefs are rebuilt after query navigation.
   useQueryParams();
   return useCallback(
-    (commands, queryParamsHandling) =>
+    (commands, queryParamsHandling, queryParams) =>
       commands == null
         ? undefined
         : navigation.createHref?.(commands, {
             queryParamsHandling:
               queryParamsHandling === true ? "preserve" : queryParamsHandling || undefined,
+            ...(queryParams === undefined ? {} : { queryParams }),
           }),
     [navigation],
   );

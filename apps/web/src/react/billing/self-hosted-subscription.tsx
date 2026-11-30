@@ -33,7 +33,6 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import {
   Badge,
   BaseCard,
@@ -63,16 +62,15 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useParams, useService } from "@bitwarden/react-core";
 
-import { SubscriptionHiddenComponent } from "../../app/billing/organizations/subscription-hidden.component";
-import { UpdateLicenseDialogComponent } from "../../app/billing/shared/update-license-dialog.component";
 import { UpdateLicenseDialogResult } from "../../app/billing/shared/update-license-types";
-import { AngularComponentHost } from "../angular-component-host";
+import { SubscriptionHidden } from "./organization-cloud-subscription";
 import { UserVerificationFormInput } from "../auth/user-verification-form-input";
 import { WebHeader } from "../web-header";
 
 import { formatBillingDate } from "./billing-format";
 import { hasPremiumPersonally$, redirectWhilePremium } from "./premium-redirect";
 import { PricingCard } from "./pricing-card";
+import { UpdateLicenseDialog } from "./update-license-dialog";
 
 export function Spinner() {
   const { t } = useI18n();
@@ -607,10 +605,7 @@ export function SelfHostedOrganizationSubscriptionPage() {
       <Container>
         {!firstLoaded && loading && <Spinner />}
         {firstLoaded && organization && !organization.canViewSubscription && (
-          <AngularComponentHost
-            component={SubscriptionHiddenComponent}
-            inputs={{ providerName: organization.providerName }}
-          />
+          <SubscriptionHidden providerName={organization.providerName} />
         )}
         {subscription && firstLoaded && organization && (
           <>
@@ -771,7 +766,7 @@ export function SelfHostedAccountSubscriptionPage() {
   const { t } = useI18n();
   const accounts = useService(AccountService);
   const api = useService(ApiService);
-  const angularDialogs = useService(AngularDialogService);
+  const dialogs = useService(DialogService);
   const environment = useService(EnvironmentService);
   const i18n = useService(I18nService);
 
@@ -818,7 +813,7 @@ export function SelfHostedAccountSubscriptionPage() {
   const active = isLicenseActive(expiration);
 
   const updateLicense = async () => {
-    const dialogRef = UpdateLicenseDialogComponent.open(angularDialogs, {
+    const dialogRef = dialogs.open(UpdateLicenseDialog, {
       data: { fromUserSubscriptionPage: true },
     });
     const result = await lastValueFrom(dialogRef.closed, { defaultValue: undefined });
@@ -895,7 +890,7 @@ export function SelfHostedPremiumPage() {
   const { t } = useI18n();
   const accounts = useService(AccountService);
   const billingProfile = useService(BillingAccountProfileStateService);
-  const angularDialogs = useService(AngularDialogService);
+  const dialogs = useService(DialogService);
   const environment = useService(EnvironmentService);
   const toast = useService(ToastService);
   const config = useService(ConfigService);
@@ -946,7 +941,7 @@ export function SelfHostedPremiumPage() {
   ];
 
   const openUploadLicenseDialog = async () => {
-    const dialogRef = UpdateLicenseDialogComponent.open(angularDialogs);
+    const dialogRef = dialogs.open(UpdateLicenseDialog);
     const result = await lastValueFrom(dialogRef.closed, { defaultValue: undefined });
     if (result === UpdateLicenseDialogResult.Updated) {
       toast.showToast({ variant: "success", title: "", message: t("premiumUpdated") });

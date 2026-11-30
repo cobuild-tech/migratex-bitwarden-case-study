@@ -9,7 +9,7 @@ import { FileDownloadService } from "@bitwarden/common/platform/abstractions/fil
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherEncryptionService } from "@bitwarden/common/vault/abstractions/cipher-encryption.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/react-components";
 import { KeyService, UserAsymmetricKeysRegenerationService } from "@bitwarden/key-management";
 
 import { EncryptService } from "@bitwarden/legacy-crypto";
@@ -19,7 +19,6 @@ import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden
 
 import { DataRecoveryPage } from "./data-recovery";
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
 jest.mock("@bitwarden/common/platform/abstractions/sdk/sdk-load.service", () => ({
   SdkLoadService: { Ready: Promise.resolve() },
 }));
@@ -83,7 +82,7 @@ function setup({ vfo1 = false } = {}) {
     [KeyService, {}],
     [FolderApiServiceAbstraction, {}],
     [CipherEncryptionService, {}],
-    [AngularDialogService, {}],
+    [DialogService, {}],
     [UserAsymmetricKeysRegenerationService, {}],
     [EncryptService, {}],
     [LogService, log],

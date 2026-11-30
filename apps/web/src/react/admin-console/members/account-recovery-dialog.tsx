@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { map, of, switchMap } from "rxjs";
 
-import { InputPasswordComponent, InputPasswordFlow } from "@bitwarden/auth/angular";
+import { InputPasswordFlow } from "@bitwarden/auth/common";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { OrganizationUserType, PolicyType } from "@bitwarden/common/admin-console/enums";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
@@ -20,7 +20,7 @@ import {
 import { useI18n, useObservable, useService } from "@bitwarden/react-core";
 
 import { OrganizationUserResetPasswordService } from "../../../app/admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
-import { AngularComponentHost } from "../../angular-component-host";
+import { InputPassword, InputPasswordHandle } from "../../auth/input-password";
 
 export type AccountRecoveryDialogData = {
   name: string;
@@ -53,7 +53,7 @@ export function AccountRecoveryDialog() {
     data.organizationUserType === OrganizationUserType.Admin;
   const [resetMasterPassword, setResetMasterPassword] = useState(true);
   const [resetTwoFactor, setResetTwoFactor] = useState(false);
-  const inputPassword = useRef<InputPasswordComponent | null>(null);
+  const inputPassword = useRef<InputPasswordHandle | null>(null);
 
   const masterPasswordPolicyOptions$ = useMemo(
     () =>
@@ -169,15 +169,7 @@ export function AccountRecoveryDialog() {
           />
         </FormControl>
 
-        {resetMasterPassword && (
-          <AngularComponentHost
-            component={InputPasswordComponent}
-            inputs={passwordInputs}
-            onComponentRef={(instance) => {
-              inputPassword.current = instance;
-            }}
-          />
-        )}
+        {resetMasterPassword && <InputPassword ref={inputPassword} {...passwordInputs} />}
 
         <FormControl
           label={t("resetTwoStepLogin")}

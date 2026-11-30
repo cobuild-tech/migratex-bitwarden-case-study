@@ -23,14 +23,12 @@ import {
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
-import { Cart } from "@bitwarden/pricing";
+import { Cart } from "@bitwarden/pricing/types/cart";
 import { UserId } from "@bitwarden/user-core";
 
-import {
-  AccountBillingClient,
-  PreviewInvoiceClient,
-  SubscriberBillingClient,
-} from "../../../../clients";
+import { AccountBillingClient } from "../../../../clients/account-billing.client";
+import { PreviewInvoiceClient } from "../../../../clients/preview-invoice.client";
+import { SubscriberBillingClient } from "../../../../clients/subscriber-billing.client";
 import {
   BillingAddress,
   MaskedPaymentMethod,

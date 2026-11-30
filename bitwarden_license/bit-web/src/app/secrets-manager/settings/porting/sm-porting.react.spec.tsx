@@ -7,7 +7,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogRef, DialogScope, DialogService, ToastService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 
@@ -19,7 +18,7 @@ import { SecretsManagerExportPage } from "./sm-export.react";
 import { SecretsManagerImportPage } from "./sm-import.react";
 
 const verifyUser = jest.fn();
-jest.mock("@bitwarden/web-vault/app/auth/shared/components/user-verification", () => ({
+jest.mock("@bitwarden/web-vault/react/auth/user-verification-dialog", () => ({
   openUserVerificationPrompt: (...args: unknown[]) => verifyUser(...args),
 }));
 
@@ -69,8 +68,10 @@ describe("SecretsManagerImportPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "importVerb" }));
 
     await waitFor(() => expect(importData).toHaveBeenCalledWith("org-1", '{"projects":[]}'));
-    expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ variant: "success", message: "importSuccess" }),
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "importSuccess" }),
+      ),
     );
     expect(
       (screen.getByRole("textbox", { name: "copyPasteImportContents" }) as HTMLTextAreaElement)
@@ -127,7 +128,7 @@ describe("SecretsManagerExportPage", () => {
         [ConfigService, { getFeatureFlag$: () => of(true) }],
         [AccountService, { activeAccount$: of({ id: "user-1" }) }],
         [OrganizationService, { organizations$: () => of([{ id: "org-1", name: "Acme" }]) }],
-        [AngularDialogService, {}],
+        [DialogService, {}],
         [SecretsManagerPortingApiService, { export: exportData }],
         [SecretsManagerPortingService, { getFileName }],
         [FileDownloadService, { download }],

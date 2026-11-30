@@ -1,4 +1,4 @@
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 
 import { AutomationCapability } from "../automation-capability";
 

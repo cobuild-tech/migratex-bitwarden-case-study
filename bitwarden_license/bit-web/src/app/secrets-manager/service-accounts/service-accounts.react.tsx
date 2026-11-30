@@ -9,7 +9,6 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import {
   Button,
   Checkbox,
@@ -33,7 +32,7 @@ import {
   ToastService,
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useParams, useQueryParams, useService } from "@bitwarden/react-core";
-import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
+import { openEntityEventsDialog } from "@bitwarden/web-vault/react/reports/entity-events-dialog";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 import {
@@ -48,7 +47,7 @@ import {
   ServiceAccountDeleteDialog,
   ServiceAccountDeleteDialogData,
 } from "./dialog/service-account-delete-dialog.react";
-import { OperationType, ServiceAccountOperation } from "./dialog/service-account-dialog.component";
+import { OperationType, ServiceAccountOperation } from "./dialog/service-account-dialog.types";
 import { ServiceAccountDialog } from "./dialog/service-account-dialog.react";
 import { ServiceAccountService } from "./service-account.service";
 
@@ -63,7 +62,7 @@ type ListProps = {
 export function ServiceAccountsList({ accounts, search, onAdd, onEdit, onDelete }: ListProps) {
   const { t } = useI18n();
   const i18n = useService(I18nService);
-  const angularDialogs = useService(AngularDialogService);
+  const dialogs = useService(DialogService);
   const viewEventsAllowed = useViewEventsAllowed();
   const toast = useService(ToastService);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -97,7 +96,7 @@ export function ServiceAccountsList({ accounts, search, onAdd, onEdit, onDelete 
           message: t("nothingSelected"),
         });
   const openEvents = (account: ServiceAccountView) =>
-    openEntityEventsDialog(angularDialogs, {
+    openEntityEventsDialog(dialogs, {
       data: {
         name: account.name,
         organizationId: account.organizationId,
@@ -259,7 +258,6 @@ export function ServiceAccountsPage() {
   const organizations = useService(OrganizationService);
   const accountsService = useService(AccountService);
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const toast = useService(ToastService);
   const refresh = useSmRefresh(useMemo(() => [service.serviceAccount$], [service]));
   const [accounts, setAccounts] = useState<ServiceAccountSecretsDetailsView[]>();
@@ -270,10 +268,10 @@ export function ServiceAccountsPage() {
   const handled = useRef<string | undefined>(undefined);
   const openEvents = useCallback(
     (name: string, id: string) =>
-      openEntityEventsDialog(angularDialogs, {
+      openEntityEventsDialog(dialogs, {
         data: { name, organizationId, entityId: id, entity: "service-account" },
       }),
-    [angularDialogs, organizationId],
+    [dialogs, organizationId],
   );
   useEffect(() => {
     if (!organizationId) return;

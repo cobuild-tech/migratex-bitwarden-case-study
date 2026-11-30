@@ -7,8 +7,8 @@ import { BiometricsStatus } from "@bitwarden/key-management";
 import {
   LockComponentService,
   UnlockOptions,
-  WebAuthnPrfUnlockService,
-} from "@bitwarden/key-management-ui";
+} from "@bitwarden/key-management-ui/lock/services/lock-component.service";
+import { WebAuthnPrfUnlockService } from "@bitwarden/key-management-ui/lock/services/webauthn-prf-unlock.service";
 
 export class WebLockComponentService implements LockComponentService {
   private readonly userDecryptionOptionsService = inject(UserDecryptionOptionsServiceAbstraction);

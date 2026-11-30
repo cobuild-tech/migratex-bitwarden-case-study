@@ -12,7 +12,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 import { RouterService } from "@bitwarden/web-vault/app/core";
 

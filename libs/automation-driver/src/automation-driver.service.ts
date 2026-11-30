@@ -1,12 +1,9 @@
-import { Inject, Injectable } from "@angular/core";
-
 import { AutomationCapability } from "./automation-capability";
 
 /**
  * A small surface attached to the global object for external automation (E2E tests, manual
  * automation). Mirrors {@link ContainerService.attachToGlobal}.
  */
-@Injectable()
 export class AutomationDriver {
   private readonly capabilities = new Map<string, AutomationCapability>();
 
@@ -14,7 +11,7 @@ export class AutomationDriver {
    * @param capabilities - Every registered capability. A provider factory returns `null` for a
    *   capability that is unavailable in the running build, and the driver skips it.
    */
-  constructor(@Inject(AutomationCapability) capabilities: (AutomationCapability | null)[]) {
+  constructor(capabilities: (AutomationCapability | null)[]) {
     for (const capability of capabilities) {
       if (capability == null) {
         continue;

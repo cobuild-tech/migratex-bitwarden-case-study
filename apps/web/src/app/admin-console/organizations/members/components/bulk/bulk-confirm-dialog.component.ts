@@ -35,7 +35,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { AvatarIdPipe } from "../../pipes/avatar-id.pipe";
 
 import { BaseBulkConfirmComponent } from "./base-bulk-confirm.component";
-import { BulkUserDetails } from "./bulk-status.component";
+import { BulkUserDetails } from "./bulk-status.types";
 
 type BulkConfirmDialogParams = {
   organization: Organization;

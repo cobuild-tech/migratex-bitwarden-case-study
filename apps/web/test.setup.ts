@@ -1,5 +1,3 @@
-import "@bitwarden/ui-common/setup-jest";
-
 Object.defineProperty(window, "CSS", { value: null });
 Object.defineProperty(window, "getComputedStyle", {
   value: () => {
@@ -21,3 +19,11 @@ Object.defineProperty(document.body.style, "transform", {
     };
   },
 });
+
+// JSDOM has no ResizeObserver.
+class ResizeObserverStub implements ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub;

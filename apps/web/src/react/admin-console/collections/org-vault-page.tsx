@@ -1,5 +1,3 @@
-import { Injector } from "@angular/core";
-import { Router } from "@angular/router";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { BehaviorSubject, filter, firstValueFrom, map } from "rxjs";
 
@@ -39,32 +37,33 @@ import {
   useQueryParams,
   useService,
 } from "@bitwarden/react-core";
+import { CipherFormConfigService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
+import { VaultFilter as VaultFilterModel } from "@bitwarden/vault/models/vault-filter.model";
+import { VaultFilterService as VaultFilterServiceAbstraction } from "@bitwarden/vault/abstractions/vault-filter.service";
+import { RoutedVaultFilterBridgeService } from "@bitwarden/vault/services/routed-vault-filter-bridge.service";
+import { RoutedVaultFilterService } from "@bitwarden/vault/services/routed-vault-filter.service";
+import { VaultBatchBarService } from "@bitwarden/vault/services/vault-batch-bar.service";
 import {
-  CipherFormConfigService,
-  RoutedVaultFilterBridgeService,
-  RoutedVaultFilterService,
-  VaultBatchActionComponent,
-  VaultBatchBarService,
-  VaultFilter as VaultFilterModel,
-  VaultFilterServiceAbstraction,
-} from "@bitwarden/vault";
-import { openAddItemDialog, openDecryptionFailureDialog } from "@bitwarden/vault-react";
-import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
+  openAddItemDialog,
+  openDecryptionFailureDialog,
+  VaultBatchBar,
+} from "@bitwarden/vault-react";
+import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services/organization-warnings.service";
 
 import { toACFilter } from "../../../app/admin-console/organizations/collections/models/ac-routed-vault-filter.model";
 import {
   AddAccessStatusType,
   VaultCollectionService,
 } from "../../../app/admin-console/organizations/collections/services/vault-collection.service";
-import { GroupApiService } from "../../../app/admin-console/organizations/core";
+import { GroupApiService } from "../../../app/admin-console/organizations/core/services/group/group-api.service";
 import { CollectionDialogTabType } from "../../../app/admin-console/organizations/shared/components/collection-dialog/collection-dialog.models";
 import type { VaultItemEvent } from "../../../app/vault/components/vault-items/vault-item-event";
-import { AngularComponentHost } from "../../angular-component-host";
 import {
   OrganizationFreeTrialWarning,
   OrganizationResellerRenewalWarning,
 } from "../../billing/billing-warnings";
-import { VaultItems, VaultItemsHandle } from "../../vault/vault-items";
+import { VaultItems } from "../../vault/vault-items";
+import { VaultItemsHandle } from "../../vault/vault-items/vault-items";
 
 import { CollectionAccessRestricted } from "./collection-access-restricted";
 import { OrgVaultPageStore, QueryParams } from "./org-vault-page-store";
@@ -86,7 +85,6 @@ export function OrgVaultPage() {
   const vaultFilterService = useService(VaultFilterServiceAbstraction);
   const batchBar = useService(VaultBatchBarService<CipherView>);
   // The route host's child injector, which holds `organizationVaultReactProviders`.
-  const pageInjector = useService(Injector);
   const formConfigService = useService(CipherFormConfigService);
   const accountService = useService(AccountService);
   const organizationService = useService(OrganizationService);
@@ -101,7 +99,6 @@ export function OrgVaultPage() {
   const i18n = useService(I18nService);
   const platformUtils = useService(PlatformUtilsService);
   const dialogs = useService(DialogService);
-  const router = useService(Router);
   const navigateTo = useNavigate();
 
   // The Angular page reads `route.queryParams`; React gets the same values from the hook.
@@ -215,9 +212,7 @@ export function OrgVaultPage() {
 
   // As in the Angular template: the batch action injects the page-level providers
   // (`VaultBatchBarService`, the dialog tokens), so it is created under the page's injector.
-  const batchAction = (
-    <AngularComponentHost component={VaultBatchActionComponent} elementInjector={pageInjector} />
-  );
+  const batchAction = <VaultBatchBar inLayoutFooter />;
   if (!organization) {
     return batchAction;
   }
@@ -247,7 +242,7 @@ export function OrgVaultPage() {
   };
 
   const navigateToPaymentMethod = (): void =>
-    void router.navigate(["organizations", organization.id, "billing", "payment-details"], {
+    void navigateTo(["organizations", organization.id, "billing", "payment-details"], {
       state: { launchPaymentModalAutomatically: true },
     });
 

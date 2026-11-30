@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 
 import {
@@ -19,7 +18,6 @@ describe("AccessIntelligenceSecurityTasksService", () => {
   const riskInsightsDataServiceMock = mock<RiskInsightsDataService>();
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
     service = new AccessIntelligenceSecurityTasksService(
       defaultAdminTaskServiceMock,
       securityTasksApiServiceMock,

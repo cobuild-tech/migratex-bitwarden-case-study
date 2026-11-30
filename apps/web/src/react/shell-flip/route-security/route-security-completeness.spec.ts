@@ -1,11 +1,11 @@
-import * as path from "path";
+import { WEB_ROUTES_OSS } from "../../routes/web-routes.oss";
 
 import { collectRouteIds, locatorOf } from "./route-security-test-helpers";
 
 import { createWebRouteRuntime, webRouteDeactivators } from "./index";
 
 describe("OSS route security completeness", () => {
-  const ids = collectRouteIds(path.join(__dirname, "../../../app/web-route-tree.oss.json"));
+  const ids = collectRouteIds(WEB_ROUTES_OSS);
   const runtime = createWebRouteRuntime(locatorOf([]));
 
   it("finds ids in the tree (the walk itself works)", () => {

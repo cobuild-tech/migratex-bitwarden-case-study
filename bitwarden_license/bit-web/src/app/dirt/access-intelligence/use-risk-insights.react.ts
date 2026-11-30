@@ -15,8 +15,8 @@ import {
   DrawerType,
   ReportProgress,
   ReportStatus,
-  RiskInsightsDataService,
 } from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/risk-insights-data.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogRef, DialogService } from "@bitwarden/react-components";
 import { useService } from "@bitwarden/react-core";

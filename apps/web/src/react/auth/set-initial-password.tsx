@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
-import {
-  InputPasswordComponent,
-  InputPasswordFlow,
-  PasswordInputResult,
-} from "@bitwarden/auth/angular";
+import { InputPasswordFlow } from "@bitwarden/auth/common";
+import { PasswordInputResult } from "@bitwarden/auth/angular/input-password/password-input-result";
 import { LogoutService } from "@bitwarden/auth/common";
 import { DeactivatedOrg } from "@bitwarden/assets/svg";
 import {
@@ -32,12 +29,13 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, DialogService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/react-core";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { Button, Callout, Icon } from "@bitwarden/react-components";
+import { Button, Callout, DialogService, Icon } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useQueryParams, useService } from "@bitwarden/react-core";
 
-import { AngularComponentHost } from "../angular-component-host";
+import { InputPassword } from "./input-password";
 
 const PRIMARY_CREATE_ACCOUNT = { key: "createAccount" };
 const PRIMARY_SET_PASSWORD = { key: "setPassword" };
@@ -459,7 +457,7 @@ export function SetInitialPasswordPage() {
           {t("resetPasswordAutoEnrollInviteWarning")}
         </Callout>
       )}
-      <AngularComponentHost component={InputPasswordComponent} inputs={inputs} outputs={outputs} />
+      <InputPassword {...inputs} {...outputs} />
     </>
   );
 }

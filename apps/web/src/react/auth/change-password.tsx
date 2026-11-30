@@ -4,13 +4,9 @@ import { firstValueFrom } from "rxjs";
 import {
   ChangePasswordService,
   InvalidCurrentPasswordError,
-} from "@bitwarden/angular/auth/password-management/change-password";
-import {
-  InputPasswordComponent,
-  InputPasswordFlow,
-  PasswordInputResult,
-} from "@bitwarden/auth/angular";
-import { LogoutService } from "@bitwarden/auth/common";
+} from "@bitwarden/angular/auth/password-management/change-password/change-password.service.abstraction";
+import { InputPasswordFlow, LogoutService } from "@bitwarden/auth/common";
+import { PasswordInputResult } from "@bitwarden/auth/angular/input-password/password-input-result";
 import { LockIcon } from "@bitwarden/assets/svg";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -20,17 +16,25 @@ import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, DialogService, ToastService } from "@bitwarden/components";
-import { Callout, Icon } from "@bitwarden/react-components";
-import { useI18n, useNavigate, useService } from "@bitwarden/react-core";
+import { ToastService, Callout, DialogService, Icon } from "@bitwarden/react-components";
+import {
+  AnonLayoutWrapperDataService,
+  useI18n,
+  useNavigate,
+  useService,
+} from "@bitwarden/react-core";
 
-import { AngularComponentHost } from "../angular-component-host";
+import { InputPassword } from "./input-password";
 
 const PRIMARY_CHANGE_PASSWORD = { key: "changeMasterPassword" };
 const SECONDARY_LOG_OUT = { key: "logOut" };
 
 /** React route port of `ChangePasswordComponent`; the shared password form remains hosted. */
-export function ChangePasswordPage() {
+export function ChangePasswordPage({
+  flow = InputPasswordFlow.ChangePassword,
+}: {
+  flow?: InputPasswordFlow;
+} = {}) {
   const { t } = useI18n();
   const navigate = useNavigate();
 
@@ -165,7 +169,7 @@ export function ChangePasswordPage() {
     forceReason === ForceSetPasswordReason.WeakMasterPassword;
   const inputs = useMemo(
     () => ({
-      flow: InputPasswordFlow.ChangePassword,
+      flow,
       email,
       userId,
       loading: submitting,
@@ -174,7 +178,7 @@ export function ChangePasswordPage() {
       primaryButtonText: PRIMARY_CHANGE_PASSWORD,
       secondaryButtonText: showLogout ? SECONDARY_LOG_OUT : undefined,
     }),
-    [email, policy, showLogout, submitting, userId],
+    [email, flow, policy, showLogout, submitting, userId],
   );
   const outputs = useMemo(
     () => ({
@@ -195,7 +199,7 @@ export function ChangePasswordPage() {
       {forceReason !== ForceSetPasswordReason.AdminForcePasswordReset && (
         <Callout type="warning">{t("changePasswordWarning")}</Callout>
       )}
-      <AngularComponentHost component={InputPasswordComponent} inputs={inputs} outputs={outputs} />
+      <InputPassword {...inputs} {...outputs} />
     </>
   );
 }

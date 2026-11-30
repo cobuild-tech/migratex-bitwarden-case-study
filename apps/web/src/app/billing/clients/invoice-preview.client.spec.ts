@@ -1,8 +1,8 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, mockReset } from "jest-mock-extended";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import {
   InvoicePreviewClient,
@@ -35,11 +35,12 @@ describe("InvoicePreviewClient", () => {
     mockReset(mockApiService);
     mockApiService.send.mockResolvedValue(invoicePreviewJson);
 
-    TestBed.configureTestingModule({
-      providers: [{ provide: ApiService, useValue: mockApiService }],
-    });
+    const injector = new TestInjector([
+      InvoicePreviewClient,
+      { provide: ApiService, useValue: mockApiService },
+    ]);
 
-    sut = TestBed.inject(InvoicePreviewClient);
+    sut = injector.get(InvoicePreviewClient);
   });
 
   describe("route constants", () => {

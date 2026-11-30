@@ -124,7 +124,12 @@ import { GlobalStateProvider, StateProvider } from "@bitwarden/common/platform/s
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { CipherService as CipherServiceAbstraction } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
-import { COPY_CLICK_LISTENER, DialogService, ToastService } from "@bitwarden/components";
+import {
+  COPY_CLICK_LISTENER,
+  DefaultDialogService,
+  DialogService,
+  ToastService,
+} from "@bitwarden/components";
 import { GeneratorServicesModule } from "@bitwarden/generator-components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import {
@@ -291,7 +296,8 @@ const safeProviders: SafeProvider[] = [
   }),
   safeProvider(NativeMessagingService),
   safeProvider(BiometricMessageHandlerService),
-  safeProvider(DialogService),
+  safeProvider(DefaultDialogService),
+  safeProvider({ provide: DialogService, useExisting: DefaultDialogService }),
   safeProvider({
     provide: APP_INITIALIZER as SafeInjectionToken<() => void>,
     useFactory: (initService: InitService) => initService.init(),

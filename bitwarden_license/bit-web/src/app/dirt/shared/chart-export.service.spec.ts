@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { Chart } from "chart.js";
 import { mock, MockProxy } from "jest-mock-extended";
 
@@ -89,14 +88,7 @@ describe("ChartExportService", () => {
       cb(new Blob([""], { type: "image/png" })),
     ) as any;
 
-    await TestBed.configureTestingModule({
-      providers: [
-        ChartExportService,
-        { provide: FileDownloadService, useValue: mockFileDownloadService },
-      ],
-    }).compileComponents();
-
-    service = TestBed.inject(ChartExportService);
+    service = new ChartExportService(mockFileDownloadService);
   });
 
   afterEach(() => {

@@ -7,7 +7,7 @@ import { ButtonModule, DialogModule, SearchModule, TypographyModule } from "@bit
 import { I18nPipe } from "@bitwarden/ui-common";
 import { SharedModule } from "@bitwarden/web-vault/app/shared";
 
-import { CipherIcon } from "../../shared/app-table-row-scrollable.component";
+import { CipherIcon } from "../../shared/app-table-row-scrollable.types";
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

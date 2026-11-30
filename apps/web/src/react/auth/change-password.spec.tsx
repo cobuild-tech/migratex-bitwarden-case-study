@@ -16,7 +16,8 @@ import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, DialogService, ToastService } from "@bitwarden/components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { DialogService, ToastService } from "@bitwarden/react-components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 
 import { ChangePasswordPage } from "./change-password";
@@ -29,9 +30,10 @@ type HostProps = {
   };
 };
 let hostProps: HostProps | null = null;
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: (props: HostProps): null => {
-    hostProps = props;
+jest.mock("./input-password", () => ({
+  InputPassword: (props: HostProps["inputs"] & HostProps["outputs"]): null => {
+    const { onPasswordFormSubmit, onSecondaryButtonClick, ...inputs } = props;
+    hostProps = { inputs, outputs: { onPasswordFormSubmit, onSecondaryButtonClick } };
     return null;
   },
 }));

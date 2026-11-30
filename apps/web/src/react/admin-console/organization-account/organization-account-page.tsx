@@ -24,7 +24,6 @@ import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherType, toCipherTypeName } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
@@ -53,8 +52,8 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useParams, useService } from "@bitwarden/react-core";
 
-import { PurgeVaultComponent } from "../../../app/vault/settings/purge-vault.component";
 import { UserVerificationFormInput } from "../../auth/user-verification-form-input";
+import { PurgeVaultDialog } from "../../settings/purge-vault-dialog";
 import { ApiKeyDialog } from "../../key-management/security-keys";
 import { AccountFingerprint, DangerZone } from "../../settings/account";
 import { WebHeader } from "../../web-header";
@@ -225,7 +224,6 @@ export function OrganizationAccountPage() {
   const legacyKeys = useService(LegacyCompatKeyService);
   const config = useService(ConfigService);
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const toast = useService(ToastService);
   const [loading, setLoading] = useState(true);
   const [organization, setOrganization] = useState<Organization>();
@@ -372,7 +370,7 @@ export function OrganizationAccountPage() {
   };
   const purgeVault = async () => {
     if (!organizationId) return;
-    const ref = PurgeVaultComponent.open(angularDialogs, { data: { organizationId } });
+    const ref = dialogs.open(PurgeVaultDialog, { data: { organizationId } });
     await lastValueFrom(ref.closed, { defaultValue: undefined });
   };
 

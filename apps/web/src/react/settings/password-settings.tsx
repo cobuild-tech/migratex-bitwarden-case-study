@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { firstValueFrom, map, switchMap } from "rxjs";
 
-import { ChangePasswordComponent } from "@bitwarden/angular/auth/password-management/change-password";
-import { InputPasswordFlow } from "@bitwarden/auth/angular";
-import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
+import { InputPasswordFlow, UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
 import { SecurityKeyIcon, SecurityKeyWarningIcon } from "@bitwarden/assets/svg";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
@@ -36,11 +34,11 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
 
-import { WebauthnLoginAdminService } from "../../app/auth/core";
+import { WebauthnLoginAdminService } from "../../app/auth/core/services/webauthn-login/webauthn-login-admin.service";
 import { WebauthnLoginCredentialPrfStatus } from "../../app/auth/core/enums/webauthn-login-credential-prf-status.enum";
 import { PendingWebauthnLoginCredentialView } from "../../app/auth/core/views/pending-webauthn-login-credential.view";
 import { UserVerificationFormInput } from "../auth/user-verification-form-input";
-import { AngularComponentHost } from "../angular-component-host";
+import { ChangePasswordPage } from "../auth/change-password";
 
 type CredentialDialogData = { credentialId: string };
 type CreateStep =
@@ -607,12 +605,7 @@ export function PasswordSettingsPage() {
     <>
       <h1 className="tw-mt-6 tw-mb-2 tw-pb-2.5">{t("changeMasterPassword")}</h1>
       <div className="tw-max-w-lg tw-mb-12">
-        <AngularComponentHost
-          component={ChangePasswordComponent}
-          inputs={{
-            inputPasswordFlow: InputPasswordFlow.ChangePasswordWithOptionalUserKeyRotation,
-          }}
-        />
+        <ChangePasswordPage flow={InputPasswordFlow.ChangePasswordWithOptionalUserKeyRotation} />
       </div>
       <WebauthnLoginSettings />
     </>

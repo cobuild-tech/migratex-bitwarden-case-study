@@ -42,14 +42,14 @@ describe("generateOnce", () => {
     const generator = asyncGenerator();
 
     await expect(
-      firstValueFrom(generator.generate$({ on$: of({ source: "export" }), account$: of(account) })),
+      firstValueFrom(generator.generate$({ on$: of({ source: "export" } as GenerateRequest), account$: of(account) })),
     ).rejects.toThrow("no elements in sequence");
   });
 
   it("keeps on$ and account$ open until the first credential arrives", async () => {
     const generator = asyncGenerator();
 
-    const generated = await generateOnce(generator, { source: "export" }, of(account));
+    const generated = await generateOnce(generator, { source: "export" } as GenerateRequest, of(account));
 
     expect(generated.credential).toBe("from export");
   });

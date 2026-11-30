@@ -614,7 +614,8 @@ type BulkDeleteAdapterDeps = {
   toast: Pick<ToastService, "showToast">;
   t: (key: string, ...args: Array<string | number | undefined>) => string;
   bulkDelete: Pick<BulkDeleteService, "deleteCiphers" | "deleteCollections">;
-  vfo1: boolean;
+  /** The VFO1 flag, or a getter read on each open (for adapters built outside React). */
+  vfo1: boolean | (() => boolean);
 };
 
 /**
@@ -622,7 +623,8 @@ type BulkDeleteAdapterDeps = {
  * dialog for a single VFO1 shared folder), deletes, and toasts. Permission checks are upstream.
  */
 export function createBulkDeleteDialogAdapter(deps: BulkDeleteAdapterDeps): BulkDeleteDialogOpener {
-  const { dialogService, toast, t, bulkDelete, vfo1 } = deps;
+  const { dialogService, toast, t, bulkDelete } = deps;
+  const vfo1Now = () => (typeof deps.vfo1 === "function" ? deps.vfo1() : deps.vfo1);
   const success = (message: string) => toast.showToast({ variant: "success", message });
 
   const items = async (params: BulkDeleteDialogParams) => {
@@ -654,13 +656,13 @@ export function createBulkDeleteDialogAdapter(deps: BulkDeleteAdapterDeps): Bulk
     const list = params.collections ?? [];
     const count = list.length;
     let confirmed: boolean;
-    if (vfo1 && count === 1) {
+    if (vfo1Now() && count === 1) {
       const ref = openDeleteSharedFolderDialog(dialogService, list[0].name);
       confirmed = (await lastValueFrom(ref.closed, { defaultValue: undefined })) ?? false;
     } else {
       confirmed = await dialogService.openSimpleDialog({
         type: "danger",
-        ...collectionDeleteDialogCopy(count, vfo1),
+        ...collectionDeleteDialogCopy(count, vfo1Now()),
         acceptButtonText: { key: "delete" },
         cancelButtonText: { key: "cancel" },
       });
@@ -669,7 +671,7 @@ export function createBulkDeleteDialogAdapter(deps: BulkDeleteAdapterDeps): Bulk
       return BulkDeleteDialogResult.Canceled;
     }
     await bulkDelete.deleteCollections(list);
-    success(t(collectionsDeletedToastKey(count, vfo1)));
+    success(t(collectionsDeletedToastKey(count, vfo1Now())));
     return BulkDeleteDialogResult.Deleted;
   };
 
@@ -681,7 +683,7 @@ export function createBulkDeleteDialogAdapter(deps: BulkDeleteAdapterDeps): Bulk
       type: "danger",
       title: { key: "deleteSelection" },
       content: {
-        key: vfo1 ? "deleteItemsAndSharedFoldersDesc" : "deleteItemsAndCollectionsDesc",
+        key: vfo1Now() ? "deleteItemsAndSharedFoldersDesc" : "deleteItemsAndCollectionsDesc",
       },
       acceptButtonText: { key: "delete" },
       cancelButtonText: { key: "cancel" },
@@ -699,7 +701,7 @@ export function createBulkDeleteDialogAdapter(deps: BulkDeleteAdapterDeps): Bulk
       bulkDelete.deleteCollections(list),
     ]);
     success(t(deletedItemsToastKey(false, cipherIds.length + unassignedCiphers.length)));
-    success(t(collectionsDeletedToastKey(list.length, vfo1)));
+    success(t(collectionsDeletedToastKey(list.length, vfo1Now())));
     return BulkDeleteDialogResult.Deleted;
   };
 

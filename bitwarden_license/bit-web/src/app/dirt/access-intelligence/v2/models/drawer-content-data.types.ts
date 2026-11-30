@@ -1,4 +1,4 @@
-import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence/services";
+import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/drawer-state.service";
 
 /**
  * Base member data included in drawer content.

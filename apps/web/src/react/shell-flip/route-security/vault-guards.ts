@@ -3,36 +3,29 @@ import { firstValueFrom } from "rxjs";
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { Unassigned } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { getOptionalUserId, getUserId } from "@bitwarden/common/auth/services/account.service";
+import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import {
-  StateProvider,
-  UserKeyDefinition,
-  VAULT_FILTER_DISK,
-} from "@bitwarden/common/platform/state";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { isGuid } from "@bitwarden/guid";
 import { ServiceLocator, WebGuard, WebGuardContext } from "@bitwarden/react-core";
+import { All } from "@bitwarden/vault/models/routed-vault-filter.model";
 import {
-  All,
   defaultUserCollectionId,
   folderCommands,
   isPersonalOnly,
   MY_ITEMS_ROUTE,
-  MY_VAULT,
-  NO_FOLDER,
   parseVaultScope,
-  scopeKey,
-  VAULT_FILTER_KEYS,
-  VAULT_FILTER_NAMESPACE,
-  VaultNavItemType,
-  VaultNavService,
   VaultScope,
   vaultScopeCommands,
   VaultScopeType,
-} from "@bitwarden/vault";
+} from "@bitwarden/vault/models/vault-scope";
+import { MY_VAULT, NO_FOLDER } from "@bitwarden/vault/utils/vault-filter-predicates";
+import { VAULT_FILTER_KEYS } from "@bitwarden/vault/components/vault-items-table/vault-items-table-filter-keys";
+import { VAULT_FILTER_NAMESPACE } from "@bitwarden/vault/react/vault-items-table-data";
+import { VaultNavItemType } from "@bitwarden/vault/models/vault-nav-view-model";
+import { VaultNavService } from "@bitwarden/vault/services/vault-nav.service";
 
 import {
   buildPath,
@@ -41,6 +34,7 @@ import {
   requestSearch,
   routerPathname,
 } from "./route-request";
+import { rememberedParams, vaultFilterScopeOf } from "./vault-filter-memory";
 
 /** The web client mounts the vault here (`VAULT_BASE_ROUTE`'s default). */
 const VAULT_BASE = "/vault";
@@ -121,42 +115,14 @@ export function organizationVaultGuard(): WebGuard {
   };
 }
 
-/**
- * The remembered-filter record the vault stores per scope. The same definition as
- * `VAULT_FILTER_MEMORY` in `libs/vault/src/routing/vault-filter-memory.service.ts` (not exported,
- * and its module imports Angular's `Router`), so both read one stored value. Recording happens
- * wherever the router-bound seam does; this file only restores.
- */
-const VAULT_FILTER_MEMORY = UserKeyDefinition.record<Record<string, unknown>>(
-  VAULT_FILTER_DISK,
-  "vaultFilterMemory",
-  { deserializer: (obj) => obj, clearOn: ["logout"] },
-);
-
 /** `vaultScopeOf(state)`: the filter-memory scope, or null when the route did not opt in. */
 function filterMemoryScope(context: WebGuardContext): VaultScope | null {
-  if (context.data["vaultFilterScope"] !== true) {
-    return null;
-  }
-  return parseVaultScope(context.params.vaultId ?? null, collectionSegment(context));
+  return vaultFilterScopeOf(context.data, context.params);
 }
 
 /** `hasFilterParams`: a URL that states any `vault.*` filter, even only a search term. */
 function hasFilterParams(params: QueryParams): boolean {
   return Object.keys(params).some((key) => key.startsWith(`${VAULT_FILTER_NAMESPACE}.`));
-}
-
-async function rememberedParams(locator: ServiceLocator, scope: VaultScope) {
-  const userId = await firstValueFrom(
-    locator.get(AccountService).activeAccount$.pipe(getOptionalUserId),
-  );
-  if (userId == null) {
-    return {};
-  }
-  const remembered = await firstValueFrom(
-    locator.get(StateProvider).getUser(userId, VAULT_FILTER_MEMORY).state$,
-  );
-  return remembered?.[scopeKey(scope)] ?? {};
 }
 
 /**

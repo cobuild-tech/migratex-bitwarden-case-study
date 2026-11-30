@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { UserVerificationDialogComponent } from "@bitwarden/auth/angular";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { ProviderApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/provider/provider-api.service.abstraction";
 import { ProviderUpdateRequest } from "@bitwarden/common/admin-console/models/request/provider/provider-update.request";
@@ -8,12 +7,13 @@ import { ProviderResponse } from "@bitwarden/common/admin-console/models/respons
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService as AngularDialogService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
 import {
   Avatar,
   BitForm,
   Button,
   Container,
+  DialogService,
   FormField,
   Input,
   Validators,
@@ -22,6 +22,7 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useParams, useService } from "@bitwarden/react-core";
 import { DangerZone } from "@bitwarden/web-vault/react/settings/account";
+import { openUserVerificationDialog } from "@bitwarden/web-vault/react/auth/user-verification-dialog";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 type ProviderAccountForm = { providerName: string; providerBillingEmail: string };
@@ -48,7 +49,7 @@ function ProviderAccount({ providerId }: { providerId: string }) {
   const sync = useService(SyncService);
   const log = useService(LogService);
   const i18n = useService(I18nService);
-  const angularDialogs = useService(AngularDialogService);
+  const dialogs = useService(DialogService);
   const toast = useService(ToastService);
 
   const [loading, setLoading] = useState(true);
@@ -104,7 +105,7 @@ function ProviderAccount({ providerId }: { providerId: string }) {
   };
 
   const verifyUser = async () => {
-    const result = await UserVerificationDialogComponent.open(angularDialogs, {
+    const result = await openUserVerificationDialog(dialogs, {
       title: "deleteProvider",
       bodyText: "deleteProviderConfirmation",
       confirmButtonOptions: { text: "deleteProvider", type: "danger" },
@@ -118,7 +119,7 @@ function ProviderAccount({ providerId }: { providerId: string }) {
     if (providerClients.data != null && providerClients.data.length > 0) {
       // Angular reads `this.provider.name` unguarded; a missing provider throws the same way.
       const name = provider!.name;
-      await angularDialogs.openSimpleDialog({
+      await dialogs.openSimpleDialog({
         title: { key: "deleteProviderName", placeholders: [name] },
         content: { key: "deleteProviderWarningDescription", placeholders: [name] },
         acceptButtonText: { key: "ok" },

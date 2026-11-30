@@ -1,6 +1,7 @@
-import { inject, Injectable, signal, WritableSignal } from "@angular/core";
+import { inject, Injectable, signal } from "@angular/core";
 import {
   catchError,
+  BehaviorSubject,
   concatMap,
   defer,
   finalize,
@@ -39,7 +40,8 @@ import {
 } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { DialogService as ReactDialogService } from "@bitwarden/react-components";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
@@ -52,8 +54,11 @@ import {
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
+import {
+  BulkProgressDialog,
+  BulkReinviteFailureDialog,
+} from "../../../../../../react/admin-console/members/bulk-dialogs";
 import { UserConfirmComponent } from "../../../manage/user-confirm.component";
-import { MemberDialogManagerService } from "../member-dialog-manager/member-dialog-manager.service";
 
 import {
   BulkActionResult,
@@ -73,11 +78,11 @@ export class MemberActionsService {
   private organizationMetadataService = inject(OrganizationMetadataServiceAbstraction);
   private apiService = inject(ApiService);
   private dialogService = inject(DialogService);
+  private reactDialogService = inject(ReactDialogService);
   private legacyCompatKeyService = inject(LegacyCompatKeyService);
   private logService = inject(LogService);
   private orgManagementPrefs = inject(OrganizationManagementPreferencesService);
   private userNamePipe = inject(UserNamePipe);
-  private memberDialogManager = inject(MemberDialogManagerService);
   private accountService = inject(AccountService);
   private sdkService = inject(SdkService);
 
@@ -86,11 +91,13 @@ export class MemberActionsService {
   private startProcessing(length?: number): void {
     this.isProcessing.set(true);
     if (length != null && length > REQUESTS_PER_BATCH) {
-      this.memberDialogManager
-        .openBulkProgressDialog(this.progressCount, length)
+      this.reactDialogService
+        .open(BulkProgressDialog, {
+          data: { progress$: this.progressCount.asObservable(), allCount: length },
+        })
         .closed.pipe(take(1))
         .subscribe(() => {
-          this.progressCount.set(0);
+          this.progressCount.next(0);
         });
     }
   }
@@ -99,7 +106,7 @@ export class MemberActionsService {
     this.isProcessing.set(false);
   }
 
-  private readonly progressCount: WritableSignal<number> = signal(0);
+  private readonly progressCount = new BehaviorSubject(0);
 
   async invite(
     organizationId: OrganizationId,
@@ -270,22 +277,27 @@ export class MemberActionsService {
     users: OrganizationUserView[],
     result: BulkActionResult,
   ): Observable<BulkActionResult> {
-    return this.memberDialogManager.openBulkReinviteFailureDialog(organization, users, result).pipe(
-      take(1),
-      concatMap((resendUsers) => {
-        if (resendUsers.length === 0) {
-          return of(result);
-        }
+    return this.reactDialogService
+      .open<OrganizationUserView[]>(BulkReinviteFailureDialog, {
+        data: { organization, users, result },
+      })
+      .closed.pipe(
+        take(1),
+        map((resendUsers) => resendUsers ?? []),
+        concatMap((resendUsers) => {
+          if (resendUsers.length === 0) {
+            return of(result);
+          }
 
-        const retriedIds = new Set<string>(resendUsers.map((u) => u.id));
-        return this.bulkReinvite(organization, resendUsers).pipe(
-          map((retry): BulkActionResult => ({
-            successful: [...result.successful, ...retry.successful],
-            failed: [...result.failed.filter((f) => !retriedIds.has(f.id)), ...retry.failed],
-          })),
-        );
-      }),
-    );
+          const retriedIds = new Set<string>(resendUsers.map((u) => u.id));
+          return this.bulkReinvite(organization, resendUsers).pipe(
+            map((retry): BulkActionResult => ({
+              successful: [...result.successful, ...retry.successful],
+              failed: [...result.failed.filter((f) => !retriedIds.has(f.id)), ...retry.failed],
+            })),
+          );
+        }),
+      );
   }
 
   allowResetPassword(
@@ -354,7 +366,7 @@ export class MemberActionsService {
               ),
             ),
           ),
-          tap(() => this.progressCount.update((value) => value + batch.length)),
+          tap(() => this.progressCount.next(this.progressCount.value + batch.length)),
         ),
       ),
       reduce(

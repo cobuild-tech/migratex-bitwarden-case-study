@@ -1,12 +1,3 @@
-jest.mock("@bitwarden/web-vault/app/billing/organizations/change-plan-dialog.component", () => ({
-  ChangePlanDialogResultType: {
-    Submitted: "submitted",
-    Cancelled: "cancelled",
-  },
-  openChangePlanDialog: jest.fn(),
-}));
-
-import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { firstValueFrom, of } from "rxjs";
@@ -20,13 +11,10 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogRef, DialogService } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/react-components";
 import { StateProvider } from "@bitwarden/state";
 import { OrganizationBillingClient } from "@bitwarden/web-vault/app/billing/clients";
-import {
-  ChangePlanDialogResultType,
-  openChangePlanDialog,
-} from "@bitwarden/web-vault/app/billing/organizations/change-plan-dialog.component";
+import { ChangePlanDialog } from "../../../../../react/billing/change-plan-dialog";
 import {
   OrganizationWarningsService,
   TRIAL_PAYMENT_MODAL_DISMISSED_ORGS_KEY,
@@ -38,6 +26,7 @@ import {
   TrialPaymentDialogResultType,
 } from "@bitwarden/web-vault/app/billing/shared/trial-payment-dialog/trial-payment-dialog.component";
 import { TaxIdWarningTypes } from "@bitwarden/web-vault/app/billing/warnings/types";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 describe("OrganizationWarningsService", () => {
   let service: OrganizationWarningsService;
@@ -84,7 +73,6 @@ describe("OrganizationWarningsService", () => {
     router = mock<Router>();
     stateProvider = mock<StateProvider>();
 
-    (openChangePlanDialog as jest.Mock).mockReset();
 
     platformUtilsService.isSelfHost.mockReturnValue(false);
     accountService.activeAccount$ = of(activeAccount);
@@ -122,22 +110,35 @@ describe("OrganizationWarningsService", () => {
       }
     });
 
-    TestBed.configureTestingModule({
-      providers: [
-        OrganizationWarningsService,
-        { provide: AccountService, useValue: accountService },
-        { provide: DialogService, useValue: dialogService },
-        { provide: I18nService, useValue: i18nService },
-        { provide: LogService, useValue: logService },
-        { provide: OrganizationApiServiceAbstraction, useValue: organizationApiService },
-        { provide: OrganizationBillingClient, useValue: organizationBillingClient },
-        { provide: PlatformUtilsService, useValue: platformUtilsService },
-        { provide: Router, useValue: router },
-        { provide: StateProvider, useValue: stateProvider },
-      ],
-    });
+    const injector = new TestInjector([
+      {
+        provide: OrganizationWarningsService,
+        useFactory: (...args: ConstructorParameters<typeof OrganizationWarningsService>) =>
+          new OrganizationWarningsService(...args),
+        deps: [
+          DialogService,
+          I18nService,
+          OrganizationApiServiceAbstraction,
+          OrganizationBillingClient,
+          PlatformUtilsService,
+          Router,
+          AccountService,
+          LogService,
+          StateProvider,
+        ],
+      },
+      { provide: AccountService, useValue: accountService },
+      { provide: DialogService, useValue: dialogService },
+      { provide: I18nService, useValue: i18nService },
+      { provide: LogService, useValue: logService },
+      { provide: OrganizationApiServiceAbstraction, useValue: organizationApiService },
+      { provide: OrganizationBillingClient, useValue: organizationBillingClient },
+      { provide: PlatformUtilsService, useValue: platformUtilsService },
+      { provide: Router, useValue: router },
+      { provide: StateProvider, useValue: stateProvider },
+    ]);
 
-    service = TestBed.inject(OrganizationWarningsService);
+    service = injector.get(OrganizationWarningsService);
   });
 
   describe("getFreeTrialWarning$", () => {
@@ -685,15 +686,11 @@ describe("OrganizationWarningsService", () => {
 
       organizationApiService.getSubscription.mockResolvedValue(subscription);
 
-      const mockDialogRef = {
-        closed: of("submitted"),
-      } as DialogRef<ChangePlanDialogResultType>;
-
-      (openChangePlanDialog as jest.Mock).mockReturnValue(mockDialogRef);
+      dialogService.open.mockReturnValue({ closed: of("submitted") } as DialogRef<unknown>);
 
       service.showInactiveSubscriptionDialog$(organization).subscribe(() => {
         expect(organizationApiService.getSubscription).toHaveBeenCalledWith(organization.id);
-        expect(openChangePlanDialog).toHaveBeenCalledWith(dialogService, {
+        expect(dialogService.open).toHaveBeenCalledWith(ChangePlanDialog, {
           data: {
             organizationId: organization.id,
             subscription: subscription,

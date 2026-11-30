@@ -1,14 +1,16 @@
 {
   "extends": "../../apps/web/tsconfig",
+  "compilerOptions": {
+    // The container builds every service with explicit deps; no Angular DI reads this metadata.
+    "emitDecoratorMetadata": false
+  },
   "files": [
     "../../bitwarden_license/bit-common/src/platform/sdk/sdk-alias.d.ts",
 
     "../../apps/web/src/polyfills.ts",
     "../../apps/web/src/theme.ts",
 
-    "../../bitwarden_license/bit-web/src/main.tsx",
-    "../../apps/web/src/app/app.module.ts",
-    "../../bitwarden_license/bit-web/src/app/app.module.ts"
+    "../../bitwarden_license/bit-web/src/main.tsx"
   ],
   "include": ["../../apps/web/src/connectors/*.ts", "../../apps/web/src/connectors/platform/*.ts"]
 }

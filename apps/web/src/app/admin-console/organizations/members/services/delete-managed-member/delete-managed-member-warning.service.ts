@@ -6,7 +6,7 @@ import {
   StateProvider,
   UserKeyDefinition,
 } from "@bitwarden/common/platform/state";
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 
 export const SHOW_WARNING_KEY = new UserKeyDefinition<string[]>(
   DELETE_MANAGED_USER_WARNING,

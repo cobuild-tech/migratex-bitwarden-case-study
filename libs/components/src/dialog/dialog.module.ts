@@ -2,7 +2,8 @@ import { DialogModule as CdkDialogModule } from "@angular/cdk/dialog";
 import { NgModule } from "@angular/core";
 
 import { DialogComponent } from "./dialog/dialog.component";
-import { DialogService } from "./dialog.service";
+import { DialogService } from "./dialog.contract";
+import { DefaultDialogService } from "./dialog.service";
 import { DialogCloseDirective } from "./directives/dialog-close.directive";
 import {
   DialogFooterDirective,
@@ -27,6 +28,9 @@ import {
     DialogFooterDirective,
     SimpleDialogComponent,
   ],
-  providers: [DialogService],
+  providers: [
+    DefaultDialogService,
+    { provide: DialogService, useExisting: DefaultDialogService },
+  ],
 })
 export class DialogModule {}

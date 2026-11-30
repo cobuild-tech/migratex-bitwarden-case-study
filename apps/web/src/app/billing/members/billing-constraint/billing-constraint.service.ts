@@ -6,13 +6,15 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { isNotSelfUpgradable, ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
+import { DialogService } from "@bitwarden/react-components";
 
 import { isFixedSeatPlan } from "../../../admin-console/organizations/members/components/member-dialog/validators/input-email-limit.validator";
 import {
   ChangePlanDialogResultType,
-  openChangePlanDialog,
-} from "../../organizations/change-plan-dialog.component";
+  ChangePlanDialogResult,
+  openReactChangePlanDialog,
+} from "../../../../react/billing/change-plan-dialog";
 
 export interface SeatLimitResult {
   canAddUsers: boolean;
@@ -110,14 +112,10 @@ export class BillingConstraintService {
     }
   }
 
-  private async showChangePlanDialog(
-    organization: Organization,
-  ): Promise<ChangePlanDialogResultType> {
-    const reference = openChangePlanDialog(this.dialogService, {
-      data: {
-        organizationId: organization.id,
-        productTierType: organization.productTierType,
-      },
+  private async showChangePlanDialog(organization: Organization): Promise<ChangePlanDialogResult> {
+    const reference = openReactChangePlanDialog(this.dialogService, {
+      organizationId: organization.id,
+      productTierType: organization.productTierType,
     });
 
     const result = await lastValueFrom(reference.closed);

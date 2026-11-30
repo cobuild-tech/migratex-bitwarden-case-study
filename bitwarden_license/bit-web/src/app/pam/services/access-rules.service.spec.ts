@@ -1,9 +1,9 @@
-import { TestBed } from "@angular/core/testing";
 import { firstValueFrom, of } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { AccessRuleSdkService, AccessRuleView } from "..";
 
@@ -38,6 +38,7 @@ function rule(
 }
 
 describe("AccessRulesService", () => {
+  let testInjector: TestInjector;
   let service: AccessRulesService;
   let pamApi: {
     listAccessRules: jest.Mock;
@@ -54,18 +55,16 @@ describe("AccessRulesService", () => {
     };
     governedCollections = { invalidate: jest.fn() };
 
-    TestBed.configureTestingModule({
-      providers: [
-        AccessRulesService,
-        { provide: AccessRuleSdkService, useValue: pamApi },
-        { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
-        { provide: CollectionAdminService, useValue: { collectionAdminViews$: () => of(cols) } },
-        { provide: I18nService, useValue: i18nFake },
-        { provide: GovernedCollectionsService, useValue: governedCollections },
-      ],
-    });
+    testInjector = new TestInjector([
+      AccessRulesService,
+      { provide: AccessRuleSdkService, useValue: pamApi },
+      { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
+      { provide: CollectionAdminService, useValue: { collectionAdminViews$: () => of(cols) } },
+      { provide: I18nService, useValue: i18nFake },
+      { provide: GovernedCollectionsService, useValue: governedCollections },
+    ]);
 
-    service = TestBed.inject(AccessRulesService);
+    service = testInjector.get(AccessRulesService);
   };
 
   const currentRuleIds = async () => (await firstValueFrom(service.rules$)).map((r) => r.id);

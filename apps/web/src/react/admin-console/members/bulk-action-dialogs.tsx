@@ -30,9 +30,9 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
 
-import { OrganizationUserView } from "../../../app/admin-console/organizations/core";
+import { OrganizationUserView } from "../../../app/admin-console/organizations/core/views/organization-user.view";
 import { DeleteManagedMemberWarningService } from "../../../app/admin-console/organizations/members/services/delete-managed-member/delete-managed-member-warning.service";
-import { userTypeLabel, useVfo1Enabled } from "../access-selector";
+import { userTypeLabel, useVfo1Enabled } from "../access-selector/access-selector";
 
 import { BulkMember } from "./bulk-dialogs";
 import { memberName, resolveAvatarId } from "./member-helpers";

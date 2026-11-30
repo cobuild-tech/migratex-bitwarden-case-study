@@ -52,35 +52,16 @@ describe("ServiceContainer", () => {
     expect(() => c.get(A)).toThrow(/Circular dependency.*A -> B -> A/);
   });
 
-  it("falls back to the host for unknown and decorator-injected tokens", () => {
-    const hostA = new DefaultA();
-    const host = { get: jest.fn(() => hostA), getOptional: jest.fn(() => hostA) };
-    const c = new ServiceContainer(
-      [{ provide: B, useClass: DefaultB, useAngularDecorators: true }, DefaultA],
-      host as never,
+  it("rejects class providers that rely on decorator metadata", () => {
+    expect(() => new ServiceContainer([DefaultA])).toThrow(/must declare explicit deps/);
+    expect(() => new ServiceContainer([{ provide: B, useClass: DefaultB }])).toThrow(
+      /must declare explicit deps/,
     );
-    expect(c.get(C)).toBe(hostA);
-    expect(c.get(B)).toBe(hostA);
-    expect(c.get(A)).toBe(hostA);
   });
 
   it("throws or returns null when nothing provides a token", () => {
     const c = new ServiceContainer([]);
     expect(() => c.get(A)).toThrow(/No provider for A/);
     expect(c.getOptional(A)).toBeNull();
-  });
-});
-
-describe("ServiceContainer host seams", () => {
-  it("lists decorator-injected providers for the host and defers until the host is set", () => {
-    const { DeferredServiceLocator } = jest.requireActual("./service-container");
-    const c = new ServiceContainer([
-      { provide: A, useClass: DefaultA, deps: [] },
-      { provide: B, useClass: DefaultB, useAngularDecorators: true },
-    ]);
-    expect(c.hostResolvedProviders().map((d) => d.provide)).toEqual([B]);
-    const deferred = new DeferredServiceLocator();
-    expect(deferred.getOptional(A)).toBeNull();
-    expect(() => deferred.get(A)).toThrow(/not ready/);
   });
 });

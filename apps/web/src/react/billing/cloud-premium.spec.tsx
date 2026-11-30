@@ -8,31 +8,14 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/react-components";
 
 import { AccountBillingClient } from "../../app/billing/clients/account-billing.client";
-import {
-  UnifiedUpgradeDialogComponent,
-  UnifiedUpgradeDialogStatus,
-} from "../../app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
-
 import { renderWithServices } from "./billing-test-utils";
 import { cardData, CloudHostedPremiumPage } from "./cloud-premium";
+import { UnifiedUpgradeDialogStatus } from "./upgrade-dialogs";
 
-jest.mock(
-  "../../app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component",
-  () => ({
-    UnifiedUpgradeDialogComponent: { open: jest.fn() },
-    UnifiedUpgradeDialogStatus: {
-      UpgradedToPremium: "upgradedToPremium",
-      UpgradedToFamilies: "upgradedToFamilies",
-      Closed: "closed",
-    },
-    UnifiedUpgradeDialogStep: { Payment: "payment" },
-  }),
-);
-
-const openDialog = UnifiedUpgradeDialogComponent.open as jest.Mock;
+const openDialog = jest.fn();
 const account = { id: "user-1", email: "u@example.com" };
 
 const tiers = [
@@ -80,7 +63,7 @@ function setup(
         },
       ],
       [ApiService, api],
-      [AngularDialogService, {}],
+      [DialogService, { open: openDialog }],
       [SyncService, sync],
       [
         BillingAccountProfileStateService,
@@ -206,7 +189,7 @@ describe("CloudHostedPremiumPage under StrictMode", () => {
         [AccountBillingClient, { getSubscription: jest.fn().mockResolvedValue(null) }],
         [AccountService, { activeAccount$: new BehaviorSubject(account) }],
         [ApiService, {}],
-        [AngularDialogService, {}],
+        [DialogService, { open: openDialog }],
         [SyncService, {}],
         [
           BillingAccountProfileStateService,

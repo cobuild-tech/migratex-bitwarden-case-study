@@ -9,7 +9,7 @@
   ],
   "phase": "execute",
   "plan_approved": true,
-  "next_unit": "u31-shell-flip",
+  "next_unit": "u32-cutover",
   "units": [
     {
       "id": "u01-scaffold",
@@ -292,7 +292,7 @@
     {
       "id": "u31-shell-flip",
       "title": "React layouts + hash router owns URLs; guards to loaders; bootstrap(); createWebServices(); web-react becomes build",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "u01-scaffold",
         "u02-bridge",
@@ -330,12 +330,12 @@
     {
       "id": "u32-cutover",
       "title": "Remove Angular from web/bit-web build; remove bridge; docs",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "u31-shell-flip"
       ],
       "blocked_reason": null
     }
   ],
-  "updated": "2026-11-19"
+  "updated": "2026-11-26"
 }

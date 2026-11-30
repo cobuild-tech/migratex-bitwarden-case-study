@@ -23,16 +23,16 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/react-components";
 import { BILLING_DISK_LOCAL, StateProvider, UserKeyDefinition } from "@bitwarden/state";
-import { OrganizationBillingClient } from "@bitwarden/web-vault/app/billing/clients";
+import { OrganizationBillingClient } from "@bitwarden/web-vault/app/billing/clients/organization-billing.client";
 import { TaxIdWarningType } from "@bitwarden/web-vault/app/billing/warnings/types";
 
 import {
   TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE,
   TrialPaymentDialogComponent,
 } from "../../../shared/trial-payment-dialog/trial-payment-dialog.component";
-import { openChangePlanDialog } from "../../change-plan-dialog.component";
+import { openReactChangePlanDialog } from "../../../../../react/billing/change-plan-dialog";
 import {
   OrganizationFreeTrialWarning,
   OrganizationResellerRenewalWarning,
@@ -227,12 +227,10 @@ export class OrganizationWarningsService {
           }
           case "resubscribe": {
             const subscription = await this.organizationApiService.getSubscription(organization.id);
-            const dialogReference = openChangePlanDialog(this.dialogService, {
-              data: {
-                organizationId: organization.id,
-                subscription: subscription,
-                productTierType: organization.productTierType,
-              },
+            const dialogReference = openReactChangePlanDialog(this.dialogService, {
+              organizationId: organization.id,
+              subscription: subscription,
+              productTierType: organization.productTierType,
             });
             await lastValueFrom(dialogReference.closed);
             break;
@@ -274,7 +272,7 @@ export class OrganizationWarningsService {
           organization.id,
         );
 
-        const dialogRef = TrialPaymentDialogComponent.open(this.dialogService, {
+        const dialogRef = TrialPaymentDialogComponent.open(this.dialogService as never, {
           data: {
             organizationId: organization.id,
             subscription: organizationSubscriptionResponse,

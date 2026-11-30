@@ -1,15 +1,8 @@
-import * as fs from "fs";
-import * as path from "path";
-
 import { RouteTreeNode, wrappedPageId } from "@bitwarden/react-core";
 
+import { WEB_ROUTES_OSS } from "../../routes/web-routes.oss";
+
 import { WEB_ROUTE_SCOPES } from "./index";
-
-const root = path.resolve(__dirname, "../../../../../..");
-
-function readTree(file: string): RouteTreeNode[] {
-  return JSON.parse(fs.readFileSync(path.join(root, file), "utf8")) as RouteTreeNode[];
-}
 
 /** Page ids whose route had route-level `providers` or `reactComponentProviders`. */
 export function pagesNeedingScopes(tree: readonly RouteTreeNode[]): string[] {
@@ -30,7 +23,7 @@ export function pagesNeedingScopes(tree: readonly RouteTreeNode[]): string[] {
 }
 
 describe("WEB_ROUTE_SCOPES completeness", () => {
-  const oss = readTree("apps/web/src/app/web-route-tree.oss.json");
+  const oss = WEB_ROUTES_OSS;
 
   it("finds pages with providers in the tree", () => {
     expect(pagesNeedingScopes(oss).length).toBeGreaterThan(20);

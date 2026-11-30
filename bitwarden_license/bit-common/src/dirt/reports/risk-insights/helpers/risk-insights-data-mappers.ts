@@ -1,11 +1,8 @@
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
-import {
-  AtRiskApplicationDetail,
-  AtRiskMemberDetail,
-  MemberCipherDetailsResponse,
-} from "../models";
+import { MemberCipherDetailsResponse } from "../models/api-models.types";
+import { AtRiskApplicationDetail, AtRiskMemberDetail } from "../models/drawer-models.types";
 import {
   ApplicationHealthReportDetail,
   MemberDetails,

@@ -20,10 +20,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import {
-  DialogService as AngularDialogService,
-  ToastService as AngularToastService,
-} from "@bitwarden/components";
+import { DialogService as AngularDialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService as AngularToastService } from "@bitwarden/components/toast/toast.service";
 import { KeyService } from "@bitwarden/key-management";
 import {
   DialogService,
@@ -44,14 +42,14 @@ import {
 } from "@bitwarden/react-core";
 import {
   ALL_ITEMS_SCOPE,
-  VAULT_BASE_ROUTE,
   vaultScopeCommands,
   VaultScopeType,
-} from "@bitwarden/vault";
+} from "@bitwarden/vault/models/vault-scope";
+import { VAULT_BASE_ROUTE } from "@bitwarden/vault/routing/vault-base-route";
 
 import { OrganizationUserResetPasswordService } from "../../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
 import { EnrollMasterPasswordReset } from "../../../admin-console/organizations/users/enroll-master-password-reset.component";
-import { LinkSsoService } from "../../../auth/core/services";
+import { LinkSsoService } from "../../../auth/core/services/link-sso.service";
 
 import {
   hasOrganizationOptions,

@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -13,6 +12,7 @@ import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/m
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { Vfo1TerminologyService } from "@bitwarden/vault";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { EntityEventsComponent } from "../../../../../dirt/event-logs";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
@@ -29,6 +29,8 @@ import { MemberDialogResult, MemberDialogTab } from "../../components/member-dia
 import { DeleteManagedMemberWarningService } from "../delete-managed-member/delete-managed-member-warning.service";
 
 import { MemberDialogManagerService } from "./member-dialog-manager.service";
+
+let testInjector: TestInjector;
 
 describe("MemberDialogManagerService", () => {
   let service: MemberDialogManagerService;
@@ -53,22 +55,20 @@ describe("MemberDialogManagerService", () => {
 
     vfo1TerminologyService.enabled.mockReturnValue(false);
 
-    TestBed.configureTestingModule({
-      providers: [
-        MemberDialogManagerService,
-        { provide: DialogService, useValue: dialogService },
-        { provide: I18nService, useValue: i18nService },
-        { provide: ToastService, useValue: toastService },
-        { provide: UserNamePipe, useValue: userNamePipe },
-        {
-          provide: DeleteManagedMemberWarningService,
-          useValue: deleteManagedMemberWarningService,
-        },
-        { provide: Vfo1TerminologyService, useValue: vfo1TerminologyService },
-      ],
-    });
+    testInjector = new TestInjector([
+      MemberDialogManagerService,
+      { provide: DialogService, useValue: dialogService },
+      { provide: I18nService, useValue: i18nService },
+      { provide: ToastService, useValue: toastService },
+      { provide: UserNamePipe, useValue: userNamePipe },
+      {
+        provide: DeleteManagedMemberWarningService,
+        useValue: deleteManagedMemberWarningService,
+      },
+      { provide: Vfo1TerminologyService, useValue: vfo1TerminologyService },
+    ]);
 
-    service = TestBed.inject(MemberDialogManagerService);
+    service = testInjector.get(MemberDialogManagerService);
 
     // Setup mock data
     mockOrganization = {

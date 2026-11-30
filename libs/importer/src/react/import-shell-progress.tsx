@@ -1,7 +1,7 @@
 import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { useEffect, useRef } from "react";
 
-import { ScrollLayoutService } from "@bitwarden/components";
+import { ScrollLayoutService } from "@bitwarden/components/layout/scroll-layout.service";
 import { ProgressBar, Typography } from "@bitwarden/react-components";
 import { useI18n, useParams, useQueryParams, useService } from "@bitwarden/react-core";
 

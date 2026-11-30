@@ -1,4 +1,5 @@
-import { AnonLayoutWrapperData, Translation } from "@bitwarden/components";
+import type { AnonLayoutWrapperData } from "@bitwarden/components";
+import { Translation } from "@bitwarden/components/dialog/simple-dialog/types";
 
 /**
  * Descriptor rendered by `SsoLoginFailedComponent` for a given error kind.

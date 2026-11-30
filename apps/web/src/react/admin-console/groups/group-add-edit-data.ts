@@ -15,7 +15,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { getById } from "@bitwarden/common/platform/misc";
 import { UserId } from "@bitwarden/common/types/guid";
 
-import { InternalGroupApiService } from "../../../app/admin-console/organizations/core";
+import { InternalGroupApiService } from "../../../app/admin-console/organizations/core/services/group/group-api.service";
 import { AddEditGroupDetail } from "../../../app/admin-console/organizations/core/views/add-edit-group-detail";
 import {
   AccessItemType,

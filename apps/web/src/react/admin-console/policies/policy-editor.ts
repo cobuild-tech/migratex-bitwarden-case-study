@@ -1,18 +1,15 @@
 import { ComponentType } from "react";
-import { Constructor } from "type-fest";
 
+import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { SavePolicyRequest } from "@bitwarden/common/admin-console/models/request/save-policy.request";
 import { PolicyStatusResponse } from "@bitwarden/common/admin-console/models/response/policy-status.response";
 import { OrgKey } from "@bitwarden/common/types/key";
 import { ControlState } from "@bitwarden/react-components";
 import { ServiceLocator } from "@bitwarden/react-core";
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
-import {
-  BasePolicyEditComponent,
-  BasePolicyEditDefinition,
-} from "../../../app/admin-console/organizations/policies";
+import { WebPolicyDefinition } from "./policy-definition";
 
 /**
  * The drawer's form: the `enabled` control and the optional `data` group of
@@ -25,7 +22,7 @@ export type PolicyEditorValues<TData = unknown> = {
 
 /** What every editor's fields receive from the drawer. */
 export type PolicyEditorFieldsProps = {
-  policy: BasePolicyEditDefinition;
+  policy: WebPolicyDefinition;
   policyResponse: PolicyStatusResponse;
   organization: Organization;
 };
@@ -46,7 +43,7 @@ export type PolicyStepResult = { closeDialog?: boolean } | undefined | void;
 
 /** What a step's side effect receives. */
 export type PolicyStepContext<TData = unknown> = PolicyEditorContext & {
-  policy: BasePolicyEditDefinition;
+  policy: WebPolicyDefinition;
   values: PolicyEditorValues<TData>;
   /**
    * `BasePolicyEditComponent.savePolicy`: assert the org keys, build the request and put the
@@ -127,10 +124,7 @@ export type AnyReactPolicyEditor = ReactPolicyEditor<any>;
  * React editors keyed by the Angular editor component they replace. A definition opens the React
  * drawer when its `component` is in this map; every other definition keeps its Angular drawer.
  */
-export type ReactPolicyEditors = ReadonlyMap<
-  Constructor<BasePolicyEditComponent>,
-  AnyReactPolicyEditor
->;
+export type ReactPolicyEditors = ReadonlyMap<PolicyType, AnyReactPolicyEditor>;
 
 /**
  * The React editors the app provides, mirroring `POLICY_EDIT_REGISTER`: the OSS build falls back to

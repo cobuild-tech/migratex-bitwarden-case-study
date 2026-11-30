@@ -1,4 +1,3 @@
-import { convertToParamMap, Router } from "@angular/router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BehaviorSubject, lastValueFrom } from "rxjs";
 
@@ -20,7 +19,6 @@ import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folde
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import {
   Button,
   Callout,
@@ -29,34 +27,36 @@ import {
   Link,
   PopoverAnchor,
 } from "@bitwarden/react-components";
-import { useI18n, useObservable, useQueryParams, useService } from "@bitwarden/react-core";
 import {
-  CipherRowMenuService,
-  vaultScopeHeaderTile,
-  vaultScopeTitle,
-  VaultBatchBarService,
-  VaultScopeType,
-} from "@bitwarden/vault";
+  useI18n,
+  useNavigate,
+  useObservable,
+  useQueryParams,
+  useService,
+} from "@bitwarden/react-core";
+import { vaultScopeHeaderTile } from "@bitwarden/vault/models/vault-icon-tile";
+import { vaultScopeTitle, VaultScopeType } from "@bitwarden/vault/models/vault-scope";
+import { CipherRowMenuService } from "@bitwarden/vault/services/cipher-row-menu.service";
+import { VaultBatchBarService } from "@bitwarden/vault/services/vault-batch-bar.service";
+import { EmptyVault } from "@bitwarden/vault/react/empty-vault";
+import { NewCipherMenu, openAddItemDialog } from "@bitwarden/vault/react/new-item-menu";
 import {
-  EmptyVault,
-  NewCipherMenu,
   openAddEditFolderDialog,
-  openAddItemDialog,
-  openDecryptionFailureDialog,
-  SharedFolderCardGrid,
   useCoachmarkAnchor,
   useCopyPresentation,
   useSignalValue,
-  useVaultScope,
-  VaultBatchBar,
   VaultBreadcrumbs,
   VaultItemsTable,
-  VaultOrganizationUserNotifications,
 } from "@bitwarden/vault-react";
+import { openDecryptionFailureDialog } from "@bitwarden/vault/react/vault-item-dialog";
+import { SharedFolderCardGrid } from "@bitwarden/vault/react/shared-folders";
+import { useVaultScope } from "@bitwarden/vault/react/use-vault-scope";
+import { VaultBatchBar } from "@bitwarden/vault/react/vault-batch-bar";
+import { VaultOrganizationUserNotifications } from "@bitwarden/vault/react/my-folders";
 
 import { openCollectionDialog } from "../../../../react/admin-console/collections/use-vault-collection-dialogs";
 import { WebHeader } from "../../../../react/web-header";
-import { ImportDialogComponent } from "../../../tools/import/import-dialog.component";
+import { ImportVaultDialog } from "../../../../react/importer/import-dialog";
 import { WebVaultItemActionsService } from "../../services/vault-item-actions.service";
 import { WebVaultPromptService } from "../../services/web-vault-prompt.service";
 import { itemDeepLinkFrom } from "../../utils/item-deep-link";
@@ -103,9 +103,8 @@ export function VaultNextPage() {
   const cipherArchiveService = useService(CipherArchiveService);
   const configService = useService(ConfigService);
   const i18nService = useService(I18nService);
-  const router = useService(Router);
+  const navigate = useNavigate();
   const dialogService = useService(DialogService);
-  const angularDialogService = useService(AngularDialogService);
   const itemActions = useService(WebVaultItemActionsService);
   const promptService = useService(WebVaultPromptService);
   const batchBar = useService(VaultBatchBarService<CipherViewLike>);
@@ -169,7 +168,7 @@ export function VaultNextPage() {
   // The Angular page reads its signals; React feeds the values into subjects for the store.
   const queryParams = useQueryParams();
   const deepLink = useMemo(
-    () => itemDeepLinkFrom(convertToParamMap(queryParams as Record<string, unknown>)),
+    () => itemDeepLinkFrom({ get: (name) => queryParams[name] ?? null }),
     [queryParams],
   );
   const [scope$] = useState(() => new BehaviorSubject(scope));
@@ -228,20 +227,13 @@ export function VaultNextPage() {
         collectionService,
         compareOrganizations: Utils.getSortFunction(i18nService, "name"),
         importUpgrade: () => configService.getFeatureFlag(FeatureFlag.ImportUpgrade),
-        navigateToImport: () => router.navigate(["/tools/import"]),
+        navigateToImport: () => navigate(["/tools/import"]),
         openImportDialog: (orgId, collectionId) =>
-          void ImportDialogComponent.open(angularDialogService, orgId, collectionId),
+          void dialogService.open(ImportVaultDialog, {
+            data: { defaultOrganizationId: orgId, defaultCollectionId: collectionId },
+          }),
       }),
-    [
-      userId$,
-      itemActions,
-      dialogService,
-      collectionService,
-      i18nService,
-      configService,
-      router,
-      angularDialogService,
-    ],
+    [userId$, itemActions, dialogService, collectionService, i18nService, configService, navigate],
   );
 
   const rowActions = useMemo(

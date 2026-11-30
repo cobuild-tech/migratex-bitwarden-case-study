@@ -10,7 +10,10 @@ import {
 import { firstValueFrom, map, take } from "rxjs";
 
 import { LockIcon, VaultIcon, WaveIcon } from "@bitwarden/assets/svg";
-import { LoginComponentService, PasswordPolicies } from "@bitwarden/auth/angular";
+import {
+  LoginComponentService,
+  PasswordPolicies,
+} from "@bitwarden/auth/angular/login/login-component.service";
 import {
   LoginEmailServiceAbstraction,
   LoginStrategyServiceAbstraction,
@@ -34,11 +37,7 @@ import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { DefaultServerSettingsService } from "@bitwarden/common/platform/services/default-server-settings.service";
 import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
 import {
-  AnonLayoutWrapperData,
-  AnonLayoutWrapperDataService,
   ToastService,
-} from "@bitwarden/components";
-import {
   Button,
   Checkbox,
   ControlState,
@@ -54,6 +53,8 @@ import {
   Validators,
 } from "@bitwarden/react-components";
 import {
+  AnonLayoutWrapperData,
+  AnonLayoutWrapperDataService,
   RouteParams,
   useI18n,
   useNavigate,

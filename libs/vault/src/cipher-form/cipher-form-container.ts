@@ -4,8 +4,7 @@ import { Observable } from "rxjs";
 
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
-import { CipherFormConfig } from "..";
-
+import { CipherFormConfig } from "./abstractions/cipher-form-config.service";
 import { AdditionalOptionsSectionComponent } from "./components/additional-options/additional-options-section.component";
 import { AutofillOptionsComponent } from "./components/autofill-options/autofill-options.component";
 import { BankAccountSectionComponent } from "./components/bank-account-section/bank-account-section.component";

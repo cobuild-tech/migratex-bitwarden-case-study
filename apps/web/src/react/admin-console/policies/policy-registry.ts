@@ -6,13 +6,10 @@ import { PolicyStatusResponse } from "@bitwarden/common/admin-console/models/res
 import { PolicyResponse } from "@bitwarden/common/admin-console/models/response/policy.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 
-import {
-  BasePolicyEditDefinition,
-  MultiStepPolicyEditDialogComponent,
-  PolicyCategory,
-} from "../../../app/admin-console/organizations/policies";
+import { PolicyCategory } from "../../../app/admin-console/organizations/policies/pipes/policy-category";
 
 import { ossReactPolicyEditors } from "./editors";
+import { WebPolicyDefinition } from "./policy-definition";
 import { AnyReactPolicyEditor, ReactPolicyEditors } from "./policy-editor";
 
 /**
@@ -22,9 +19,11 @@ import { AnyReactPolicyEditor, ReactPolicyEditors } from "./policy-editor";
  * `editDialogComponent ?? PolicyEditDrawerComponent`. Both keep the Angular definition, which
  * still holds the drawer's labels, callouts and `enabled()`.
  */
-export type PolicyEditor =
-  | { kind: "angular"; definition: BasePolicyEditDefinition }
-  | { kind: "react"; definition: BasePolicyEditDefinition; editor: AnyReactPolicyEditor };
+export type PolicyEditor = {
+  kind: "react";
+  definition: WebPolicyDefinition;
+  editor: AnyReactPolicyEditor;
+};
 
 /**
  * The React editor for a definition, if its component has one and the definition opens the dialog
@@ -32,19 +31,10 @@ export type PolicyEditor =
  * `multiStep` editor. A definition with any other custom dialog stays Angular.
  */
 function reactEditorFor(
-  definition: BasePolicyEditDefinition,
+  definition: WebPolicyDefinition,
   editors: ReactPolicyEditors,
 ): AnyReactPolicyEditor | undefined {
-  const editor = definition.component ? editors.get(definition.component) : undefined;
-  if (!editor) {
-    return undefined;
-  }
-  const dialog = definition.editDialogComponent;
-  const matches =
-    editor.presentation === "multiStep"
-      ? dialog === MultiStepPolicyEditDialogComponent
-      : dialog == null;
-  return matches ? editor : undefined;
+  return editors.get(definition.type);
 }
 
 /**
@@ -95,10 +85,13 @@ export type PolicyRegistry = {
  * `display$` reading the definition's own fields) keep working.
  */
 export function fromAngularDefinition(
-  definition: BasePolicyEditDefinition,
+  definition: WebPolicyDefinition,
   editors: ReactPolicyEditors = ossReactPolicyEditors,
 ): PolicyDefinition {
   const reactEditor = reactEditorFor(definition, editors);
+  if (!reactEditor) {
+    throw new Error(`Missing React editor for policy ${definition.type}`);
+  }
   return {
     type: definition.type,
     name: definition.name,
@@ -109,9 +102,7 @@ export function fromAngularDefinition(
     priority: definition.priority,
     display$: definition.display$.bind(definition),
     enabled: definition.enabled.bind(definition),
-    editor: reactEditor
-      ? { kind: "react", definition, editor: reactEditor }
-      : { kind: "angular", definition },
+    editor: { kind: "react", definition, editor: reactEditor },
   };
 }
 
@@ -143,7 +134,7 @@ export function createPolicyRegistry(definitions: readonly PolicyDefinition[]): 
  * licensed build. Reading the token keeps bit-web's registration order without a second list.
  */
 export function policyRegistryFromRegister(
-  register: readonly BasePolicyEditDefinition[],
+  register: readonly WebPolicyDefinition[],
   editors: ReactPolicyEditors = ossReactPolicyEditors,
 ): PolicyRegistry {
   return createPolicyRegistry(register.map((d) => fromAngularDefinition(d, editors)));

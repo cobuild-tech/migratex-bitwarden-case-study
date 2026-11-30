@@ -12,11 +12,9 @@ import { StateProvider } from "@bitwarden/common/platform/state";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
-import {
-  VaultFilterService as BaseVaultFilterService,
-  CollectionFilter,
-  Vfo1TerminologyService,
-} from "@bitwarden/vault";
+import { CollectionFilter } from "@bitwarden/vault/models/vault-filter.type";
+import { VaultFilterService as BaseVaultFilterService } from "@bitwarden/vault/services/vault-filter.service";
+import { Vfo1TerminologyService } from "@bitwarden/vault/services/vfo1-terminology.service";
 
 @Injectable()
 export class VaultFilterService extends BaseVaultFilterService implements OnDestroy {

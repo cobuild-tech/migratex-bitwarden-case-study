@@ -19,17 +19,13 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
 
-import { GroupApiService } from "../../../app/admin-console/organizations/core";
+import { GroupApiService } from "../../../app/admin-console/organizations/core/services/group/group-api.service";
 import {
   BulkCollectionsDialogParams,
   BulkCollectionsDialogResult,
 } from "../../../app/admin-console/organizations/collections/bulk-collections-dialog/bulk-collections-dialog.component";
-import {
-  AccessItemValue,
-  AccessSelector,
-  PermissionMode,
-  useVfo1Enabled,
-} from "../access-selector";
+import { AccessItemValue } from "../access-selector";
+import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector/access-selector";
 
 import {
   bulkCollectionsDialogState$,

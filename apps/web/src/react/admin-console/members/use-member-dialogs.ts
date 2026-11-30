@@ -5,15 +5,14 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogService, ToastService } from "@bitwarden/react-components";
 import { useService } from "@bitwarden/react-core";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 
 import { OrganizationUserView } from "../../../app/admin-console/organizations/core/views/organization-user.view";
 import { DeleteManagedMemberWarningService } from "../../../app/admin-console/organizations/members/services/delete-managed-member/delete-managed-member-warning.service";
-import { openEntityEventsDialog } from "../../../app/dirt/event-logs/components/entity-events/entity-events.component";
-import { useVfo1Enabled } from "../access-selector";
+import { openEntityEventsDialog } from "../../reports/entity-events-dialog";
+import { useVfo1Enabled } from "../access-selector/access-selector";
 
 import {
   AccountRecoveryDialog,
@@ -56,7 +55,6 @@ const seatedStatuses: OrganizationUserStatusType[] = [
  */
 export function useMemberDialogs() {
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const i18n = useService(I18nService);
   const toast = useService(ToastService);
   const deleteWarning = useService(DeleteManagedMemberWarningService);
@@ -237,7 +235,7 @@ export function useMemberDialogs() {
 
   /** The entity events dialog is shared with reporting and stays Angular. */
   const openEventsDialog = (user: OrganizationUserView, organization: Organization): void => {
-    openEntityEventsDialog(angularDialogs, {
+    openEntityEventsDialog(dialogs, {
       data: {
         name: name(user),
         organizationId: organization.id,

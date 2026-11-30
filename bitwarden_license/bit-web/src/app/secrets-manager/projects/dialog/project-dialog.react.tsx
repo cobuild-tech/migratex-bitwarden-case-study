@@ -13,7 +13,7 @@ import { useI18n, useNavigate, useService } from "@bitwarden/react-core";
 import { AutofocusInput } from "../../shared/autofocus-input.react";
 import { ProjectView } from "../../models/view/project.view";
 import { ProjectService } from "../project.service";
-import { OperationType, ProjectOperation } from "./project-dialog.component";
+import { OperationType, ProjectOperation } from "./project-dialog.types";
 
 /** React add/edit project dialog. */
 export function ProjectDialog() {

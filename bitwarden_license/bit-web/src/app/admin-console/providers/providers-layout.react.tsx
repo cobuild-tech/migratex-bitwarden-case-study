@@ -6,14 +6,13 @@ import { ProviderService } from "@bitwarden/common/admin-console/abstractions/pr
 import { ProviderType } from "@bitwarden/common/admin-console/enums";
 import { Provider } from "@bitwarden/common/admin-console/models/domain/provider";
 import { useObservable, useParams, useService } from "@bitwarden/react-core";
-import { AngularComponentHost } from "@bitwarden/web-vault/react/angular-component-host";
+import { TaxIdWarning } from "@bitwarden/web-vault/react/billing/billing-warnings";
 import { LayoutLogo } from "@bitwarden/web-vault/react/layouts/layout-logo";
 import { LayoutShell } from "@bitwarden/web-vault/react/layouts/layout-shell";
 import { providerNavigation } from "@bitwarden/web-vault/react/layouts/layout-models";
 import { useActiveUserId } from "@bitwarden/web-vault/react/layouts/layout-hooks";
 import { NavTree } from "@bitwarden/web-vault/react/layouts/nav-tree";
 import { WebSideNav } from "@bitwarden/web-vault/react/layouts/web-side-nav";
-import { TaxIdWarningComponent } from "@bitwarden/web-vault/app/billing/warnings/components";
 
 import { ProviderWarningsService } from "../../billing/providers/warnings/services";
 
@@ -86,13 +85,10 @@ export function ProvidersLayout({ children }: { children?: ReactNode }) {
       }
       banner={
         provider && (
-          <AngularComponentHost
-            component={TaxIdWarningComponent}
-            inputs={{
-              subscriber: { type: "provider", data: provider },
-              getWarning$: getTaxIdWarning$,
-            }}
-            outputs={{ billingAddressUpdated: () => warnings.refreshTaxIdWarning() }}
+          <TaxIdWarning
+            subscriber={{ type: "provider", data: provider }}
+            getWarning$={getTaxIdWarning$}
+            onBillingAddressUpdated={() => warnings.refreshTaxIdWarning()}
           />
         )
       }

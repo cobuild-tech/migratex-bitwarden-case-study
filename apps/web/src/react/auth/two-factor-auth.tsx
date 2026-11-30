@@ -15,13 +15,15 @@ import { firstValueFrom, lastValueFrom } from "rxjs";
 
 import {
   DuoLaunchAction,
+  TwoFactorAuthComponentService,
+} from "@bitwarden/auth/angular/two-factor-auth/two-factor-auth-component.service";
+import {
   TwoFactorAuthComponentCacheService,
   TwoFactorAuthComponentData,
-  TwoFactorAuthComponentService,
-  TwoFactorAuthDuoComponentService,
-  TwoFactorAuthEmailComponentCacheService,
-  TwoFactorAuthWebAuthnComponentService,
-} from "@bitwarden/auth/angular";
+} from "@bitwarden/auth/angular/two-factor-auth/two-factor-auth-component-cache.service";
+import { TwoFactorAuthDuoComponentService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-duo/two-factor-auth-duo-component.service";
+import { TwoFactorAuthEmailComponentCacheService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-email/two-factor-auth-email-component-cache.service";
+import { TwoFactorAuthWebAuthnComponentService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-webauthn/two-factor-auth-webauthn-component.service";
 import {
   EmailCodeSentIcon,
   SecurityKeyIcon,
@@ -57,7 +59,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/react-core";
 import {
   Button,
   Checkbox,

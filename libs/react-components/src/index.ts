@@ -3,6 +3,7 @@ import "./shared/host-elements";
 export { ScaffoldSmoke } from "./scaffold/scaffold-smoke";
 
 export { cx } from "./shared/cx";
+export type { BitwardenIcon } from "./shared/icon";
 export { useAriaDisabledClickCapture } from "./a11y/aria-disabled-click-capture";
 export * from "./typography/typography";
 export * from "./icon/icon";

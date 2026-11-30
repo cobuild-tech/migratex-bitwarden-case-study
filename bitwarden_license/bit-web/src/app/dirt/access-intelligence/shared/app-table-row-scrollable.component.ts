@@ -3,12 +3,11 @@ import { Component, Input } from "@angular/core";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { ApplicationHealthReportDetailEnriched } from "@bitwarden/bit-common/dirt/reports/risk-insights";
-import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { MenuModule, TableDataSource, TableModule } from "@bitwarden/components";
 import { SharedModule } from "@bitwarden/web-vault/app/shared";
 import { PipesModule } from "@bitwarden/web-vault/app/vault/individual-vault/pipes/pipes.module";
 
-export type CipherIcon = CipherViewLike | undefined;
+import { CipherIcon } from "./app-table-row-scrollable.types";
 
 export type ApplicationTableDataSource = ApplicationHealthReportDetailEnriched & {
   iconCipher: CipherIcon;

@@ -9,8 +9,6 @@ import {
   UpdateRiskInsightsApplicationDataRequest,
   UpdateRiskInsightsApplicationDataResponse,
   UpdateRiskInsightsSummaryDataRequest,
-} from "../../models";
-import {
   GetRiskInsightsApplicationDataResponse,
   GetRiskInsightsReportResponse,
   GetRiskInsightsSummaryResponse,

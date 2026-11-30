@@ -1,9 +1,8 @@
 import { ReactNode } from "react";
+import { Outlet } from "react-router";
 
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { Layout, SideNavProvider } from "@bitwarden/react-components";
-
-import { AngularRouterOutlet } from "../angular-router-outlet";
 
 import { useBodyClass, useFeatureFlag } from "./layout-hooks";
 
@@ -18,7 +17,7 @@ import { useBodyClass, useFeatureFlag } from "./layout-hooks";
 export function LayoutShell({
   sideNav,
   banner,
-  children = <AngularRouterOutlet />,
+  children = <Outlet />,
 }: {
   sideNav?: ReactNode;
   /** Content between the nav and the page: banners and the tax id warning. */

@@ -10,9 +10,13 @@ import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden
 
 import { SecurityPage } from "./security";
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
-jest.mock("../angular-router-outlet", () => ({
-  AngularRouterOutlet: () => createElement("div", { "data-testid": "outlet" }),
+jest.mock("react-router", () => ({
+  ...jest.requireActual("react-router"),
+  Outlet: () => createElement("div", { "data-testid": "outlet" }),
+}));
+jest.mock("../web-header", () => ({
+  WebHeader: ({ title, breadcrumbs, tabs }: Record<string, unknown>) =>
+    createElement("header", null, title as never, breadcrumbs as never, tabs as never),
 }));
 
 function setup({

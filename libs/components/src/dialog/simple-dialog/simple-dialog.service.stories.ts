@@ -9,7 +9,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { ButtonModule } from "../../button";
 import { I18nMockService } from "../../utils/i18n-mock.service";
 import { DialogModule } from "../dialog.module";
-import { CenterPositionStrategy, DialogService } from "../dialog.service";
+import { CenterPositionStrategy, DefaultDialogService, DialogService } from "../dialog.service";
 
 interface Animal {
   animal: string;
@@ -152,7 +152,7 @@ export default {
     moduleMetadata({
       providers: [
         provideAnimations(),
-        DialogService,
+        { provide: DialogService, useClass: DefaultDialogService },
         {
           provide: I18nService,
           useFactory: () => {

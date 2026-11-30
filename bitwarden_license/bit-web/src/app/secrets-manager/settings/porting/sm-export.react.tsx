@@ -8,10 +8,16 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
-import { Button, Callout, FormField, Input, ToastService } from "@bitwarden/react-components";
+import {
+  Button,
+  Callout,
+  DialogService,
+  FormField,
+  Input,
+  ToastService,
+} from "@bitwarden/react-components";
 import { useI18n, useParams, useService } from "@bitwarden/react-core";
-import { openUserVerificationPrompt } from "@bitwarden/web-vault/app/auth/shared/components/user-verification";
+import { openUserVerificationPrompt } from "@bitwarden/web-vault/react/auth/user-verification-dialog";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 import { SecretsManagerPortingApiService } from "../services/sm-porting-api.service";
@@ -23,7 +29,7 @@ export function SecretsManagerExportPage() {
   const { organizationId = "" } = useParams();
   const accounts = useService(AccountService);
   const organizations = useService(OrganizationService);
-  const angularDialogs = useService(AngularDialogService);
+  const dialogs = useService(DialogService);
   const api = useService(SecretsManagerPortingApiService);
   const porting = useService(SecretsManagerPortingService);
   const downloads = useService(FileDownloadService);
@@ -46,7 +52,7 @@ export function SecretsManagerExportPage() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const verification = openUserVerificationPrompt(angularDialogs, {
+    const verification = openUserVerificationPrompt(dialogs, {
       data: {
         confirmDescription: "exportSecretsWarningDesc",
         confirmButtonText: "exportVerb",

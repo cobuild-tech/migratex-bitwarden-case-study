@@ -1,4 +1,3 @@
-import { Inject, Injectable } from "@angular/core";
 import { fromEvent, map, merge, Observable, of, Subscription, switchMap } from "rxjs";
 
 import { ThemeTypes, Theme } from "@bitwarden/common/platform/enums";
@@ -8,7 +7,6 @@ import { SYSTEM_THEME_OBSERVABLE } from "../../../services/injection-tokens";
 
 import { AbstractThemingService } from "./theming.service.abstraction";
 
-@Injectable()
 export class AngularThemingService implements AbstractThemingService {
   /**
    * Creates a system theme observable based on watching the given window.
@@ -50,7 +48,6 @@ export class AngularThemingService implements AbstractThemingService {
 
   constructor(
     private themeStateService: ThemeStateService,
-    @Inject(SYSTEM_THEME_OBSERVABLE)
     private systemTheme$: Observable<Theme>,
   ) {}
 

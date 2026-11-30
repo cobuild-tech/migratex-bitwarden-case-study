@@ -1,9 +1,11 @@
 import { ReactElement } from "react";
-import { LoaderFunction, matchRoutes } from "react-router-dom";
+import { LoaderFunction, matchRoutes, createMemoryRouter } from "react-router-dom";
 
 import {
   createWebRouteTable,
   ENVIRONMENT_SELECTOR_OUTLET,
+  resolveRedirectTarget,
+  webRouteDataStrategy,
   WebRouteHandle,
   WebRouteSource,
 } from "./route-table";
@@ -134,5 +136,78 @@ describe("createWebRouteTable", () => {
       }),
     ).resolves.toEqual({ title: "Child" });
     expect(calls).toEqual(["parent", "child", "title"]);
+  });
+
+  describe("redirects", () => {
+    it("resolves targets the way Angular does", () => {
+      expect(resolveRedirectTarget("/login", {}, "/a/b")).toBe("/login");
+      expect(resolveRedirectTarget("generator", {}, "/tools")).toBe("/tools/generator");
+      expect(resolveRedirectTarget("", {}, "/orgs/1/access-intelligence")).toBe(
+        "/orgs/1/access-intelligence",
+      );
+      expect(resolveRedirectTarget("signup", {}, "/")).toBe("/signup");
+      expect(resolveRedirectTarget("/sm/:id", { id: "a b" }, "/")).toBe("/sm/a%20b");
+      expect(resolveRedirectTarget("/login", { "*": "x/y" }, "/", true)).toBe("/login/x/y");
+      expect(resolveRedirectTarget("/login", { "*": "x/y" }, "/", false)).toBe("/login");
+    });
+
+    it("applies a matched redirect before any parent guard runs", async () => {
+      const guard = jest.fn(() => true);
+      const router = createMemoryRouter(
+        createWebRouteTable(
+          [
+            {
+              id: "tools",
+              path: "tools",
+              guards: ["authGuard"],
+              children: [
+                { id: "tools-index", path: "", pathMatch: "full", redirectTo: "generator" },
+                { id: "generator", path: "generator", lazy: async () => ({ Component: Page }) },
+              ],
+            },
+          ],
+          { guards: { authGuard: guard } },
+        ),
+        { initialEntries: ["/tools"], dataStrategy: webRouteDataStrategy },
+      );
+
+      await router.navigate("/tools");
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // The redirect replaced the history entry, as Angular's does.
+      expect(router.state.location.pathname).toBe("/tools/generator");
+      expect(router.state.historyAction).toBe("REPLACE");
+      // The redirect ran first; the guard then saw only the final URL.
+      expect(guard).toHaveBeenCalled();
+      for (const [context] of guard.mock.calls as unknown as [{ request: Request }][]) {
+        expect(new URL(context.request.url).pathname).toBe("/tools/generator");
+      }
+    });
+  });
+
+  it("marks a guard rejection inside a match group as handled", async () => {
+    const unhandled = jest.fn();
+    process.on("unhandledRejection", unhandled);
+    const [route] = createWebRouteTable(
+      [
+        {
+          id: "group",
+          path: "group",
+          variants: [{ matchers: ["always"], route: { id: "v1", guards: ["deny"] } }],
+        } as WebRouteSource,
+      ],
+      { guards: { deny: () => false }, matchers: { always: () => true } },
+    );
+
+    const pending = (route.loader as LoaderFunction)({
+      request: new Request("https://vault.test/group"),
+      params: {},
+      context: {},
+    } as never) as Promise<unknown>;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(unhandled).not.toHaveBeenCalled();
+    await expect(pending).rejects.toMatchObject({ guardName: "deny" });
+    process.off("unhandledRejection", unhandled);
   });
 });

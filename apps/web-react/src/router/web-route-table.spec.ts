@@ -24,12 +24,16 @@ import { createWebRouteSources, PageLoaders } from "./web-route-sources";
 
 const root = path.resolve(__dirname, "../../../..");
 
-function readTree(file: string): RouteTreeNode[] {
-  return JSON.parse(fs.readFileSync(path.join(root, file), "utf8")) as RouteTreeNode[];
+// Loaded at run time (not imported) so this OSS project never type-checks bitwarden_license code.
+function readTree(file: string, name: string): readonly RouteTreeNode[] {
+  return jest.requireActual<Record<string, readonly RouteTreeNode[]>>(path.join(root, file))[name];
 }
 
-const ossTree = readTree("apps/web/src/app/web-route-tree.oss.json");
-const bitTree = readTree("bitwarden_license/bit-web/src/app/web-route-tree.bit.json");
+const ossTree = readTree("apps/web/src/react/routes/web-routes.oss.ts", "WEB_ROUTES_OSS");
+const bitTree = readTree(
+  "bitwarden_license/bit-web/src/app/react-shell/web-routes.bit.ts",
+  "WEB_ROUTES_BIT",
+);
 // The licensed registry is read as text so this OSS project never imports bitwarden_license code.
 const bitRegistry = fs.readFileSync(
   path.join(root, "bitwarden_license/bit-web/src/app/react-shell/bit-page-registry.ts"),

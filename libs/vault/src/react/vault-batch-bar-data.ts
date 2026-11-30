@@ -1,4 +1,4 @@
-import { BitwardenIcon } from "@bitwarden/components";
+import { BitwardenIcon } from "@bitwarden/components/shared/icon";
 
 import { vfo1IconClass } from "./collection-folder-dialogs-data";
 

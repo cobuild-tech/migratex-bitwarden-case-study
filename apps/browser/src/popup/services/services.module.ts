@@ -156,6 +156,7 @@ import { TotpService } from "@bitwarden/common/vault/services/totp.service";
 import {
   AnonLayoutWrapperDataService,
   CompactModeService,
+  DefaultDialogService,
   DialogService,
   ToastService,
 } from "@bitwarden/components";
@@ -280,7 +281,8 @@ const DISK_BACKUP_LOCAL_STORAGE = new SafeInjectionToken<
 const safeProviders: SafeProvider[] = [
   safeProvider(InitService),
   safeProvider(DebounceNavigationService),
-  safeProvider(DialogService),
+  safeProvider(DefaultDialogService),
+  safeProvider({ provide: DialogService, useExisting: DefaultDialogService }),
   safeProvider(PopupCloseWarningService),
   safeProvider(InlineMenuFieldQualificationService),
   safeProvider({

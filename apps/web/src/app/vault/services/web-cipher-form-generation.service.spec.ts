@@ -1,14 +1,19 @@
-import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { DialogRef, DialogService } from "@bitwarden/components";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { WebVaultGeneratorDialogComponent } from "../components/web-generator-dialog/web-generator-dialog.component";
 
 import { WebCipherFormGenerationService } from "./web-cipher-form-generation.service";
 
 describe("WebCipherFormGenerationService", () => {
+  let testInjector: TestInjector;
+
+  afterEach(() => {
+    testInjector?.destroy();
+  });
   let service: WebCipherFormGenerationService;
   let dialogService: jest.Mocked<DialogService>;
   let closed = of({});
@@ -23,14 +28,12 @@ describe("WebCipherFormGenerationService", () => {
   beforeEach(() => {
     dialogService = mock<DialogService>();
 
-    TestBed.configureTestingModule({
-      providers: [
-        WebCipherFormGenerationService,
-        { provide: DialogService, useValue: dialogService },
-      ],
-    });
+    testInjector = new TestInjector([
+      WebCipherFormGenerationService,
+      { provide: DialogService, useValue: dialogService },
+    ]);
 
-    service = TestBed.inject(WebCipherFormGenerationService);
+    service = testInjector.get(WebCipherFormGenerationService);
   });
 
   it("creates without error", () => {

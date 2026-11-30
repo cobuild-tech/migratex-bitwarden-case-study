@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { MockProxy, mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
@@ -10,10 +9,12 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString } from "@bitwarden/legacy-crypto";
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { ProviderActionsService } from "./provider-actions.service";
 
 describe("ProviderActionsService", () => {
+  let testInjector: TestInjector;
   let service: ProviderActionsService;
   let apiService: MockProxy<ApiService>;
   let keyService: MockProxy<KeyService>;
@@ -39,17 +40,15 @@ describe("ProviderActionsService", () => {
       name: "Test User",
     } as ProviderUser;
 
-    TestBed.configureTestingModule({
-      providers: [
-        ProviderActionsService,
-        { provide: ApiService, useValue: apiService },
-        { provide: KeyService, useValue: keyService },
-        { provide: AccountService, useValue: accountService },
-        { provide: EncryptService, useValue: encryptService },
-      ],
-    });
+    testInjector = new TestInjector([
+      ProviderActionsService,
+      { provide: ApiService, useValue: apiService },
+      { provide: KeyService, useValue: keyService },
+      { provide: AccountService, useValue: accountService },
+      { provide: EncryptService, useValue: encryptService },
+    ]);
 
-    service = TestBed.inject(ProviderActionsService);
+    service = testInjector.get(ProviderActionsService);
   });
 
   describe("deleteProviderUser", () => {

@@ -24,7 +24,7 @@ import {
   BillingConstraintService,
   SeatLimitAction,
 } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
-import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
+import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services/organization-warnings.service";
 
 import { OrganizationUserView } from "../../../app/admin-console/organizations/core/views/organization-user.view";
 import { MemberActionsService } from "../../../app/admin-console/organizations/members/services/member-actions/member-actions.service";

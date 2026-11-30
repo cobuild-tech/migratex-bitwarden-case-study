@@ -40,18 +40,19 @@ import {
   useControlState,
   Validators,
 } from "@bitwarden/react-components";
-import { useI18n, useParams, useService } from "@bitwarden/react-core";
+import {
+  useI18n,
+  useParams,
+  useService,
+  AnonLayoutWrapperDataService,
+} from "@bitwarden/react-core";
 import {
   CryptoFunctionService,
   EncArrayBuffer,
   EncryptService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
-
-import { SendAccessItemComponent } from "../../app/tools/send/send-access/send-access-item.component";
-import { AngularComponentHost } from "../angular-component-host";
-
-import { AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { CipherView } from "@bitwarden/vault/react/cipher-view";
 
 type ViewState = { kind: "auth" } | { kind: "view"; token: SendAccessToken };
 
@@ -601,6 +602,9 @@ function SendFile({
  * viewer lands in u29-vault-item-ui.
  */
 function SendItem({ send }: { send: SendAccessView }) {
-  const inputs = useMemo(() => ({ send }), [send]);
-  return <AngularComponentHost component={SendAccessItemComponent} inputs={inputs} />;
+  return (
+    <div className="tw-mb-4">
+      <CipherView cipher={send.data.data} hasAnonymousPremium hideItemHistory />
+    </div>
+  );
 }

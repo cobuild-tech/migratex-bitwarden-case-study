@@ -1,5 +1,4 @@
 import { Injector, signal } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { BehaviorSubject } from "rxjs";
 
@@ -11,6 +10,7 @@ import {
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { mockComputedStyle } from "../onboarding/dialog-test-utils.react";
 import { AccessIntelligenceCoachmarkService } from "../onboarding/access-intelligence-coachmark.service";
@@ -28,6 +28,8 @@ jest.mock("./trend-widget/trend-widget.react", () => ({
 jest.mock("./activity-cards/password-change-metric.react", () => ({
   PasswordChangeMetric: () => <div data-testid="password-change-metric" />,
 }));
+
+let testInjector: TestInjector;
 
 const orgId = "org-1" as OrganizationId;
 
@@ -54,7 +56,7 @@ describe("AllActivity (React)", () => {
 
   beforeEach(() => {
     mockComputedStyle();
-    TestBed.configureTestingModule({});
+    testInjector = new TestInjector();
     allActivities = { reportSummary$: new BehaviorSubject(summary()) };
     data = {
       reportStatus$: new BehaviorSubject<ReportStatus>(ReportStatus.Complete),
@@ -80,7 +82,7 @@ describe("AllActivity (React)", () => {
     renderWithServices(
       <AllActivity organizationId={orgId} />,
       [
-        [Injector, TestBed.inject(Injector)],
+        [Injector, testInjector.injector],
         [AllActivitiesService, allActivities],
         [RiskInsightsDataService, data],
         [RiskOverTimeService, riskOverTime],

@@ -13,10 +13,14 @@ import { MessagingService } from "@bitwarden/common/platform/abstractions/messag
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
-import { Button, Icon, IconButton } from "@bitwarden/react-components";
-import { useI18n, useNavigate, useService } from "@bitwarden/react-core";
-import { RouterService } from "@bitwarden/web-vault/app/core";
+import { ToastService, Button, Icon, IconButton } from "@bitwarden/react-components";
+import {
+  AnonLayoutWrapperDataService,
+  useI18n,
+  useNavigate,
+  useService,
+} from "@bitwarden/react-core";
+import { RouterService } from "@bitwarden/web-vault/app/core/router.service";
 
 /** React route port of the web Key Connector domain-confirmation flow. */
 export function ConfirmKeyConnectorDomainPage() {

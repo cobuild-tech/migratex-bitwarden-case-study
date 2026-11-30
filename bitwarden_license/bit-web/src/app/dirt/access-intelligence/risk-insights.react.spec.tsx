@@ -1,5 +1,4 @@
 import { Injector, signal } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { BehaviorSubject, Subject } from "rxjs";
 
@@ -15,6 +14,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { DialogService, ToastService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { openNewApplicationsDialog } from "./activity/application-review-dialog/new-applications-dialog.react";
 import { AccessIntelligenceCoachmarkService } from "./onboarding/access-intelligence-coachmark.service";
@@ -68,6 +68,8 @@ jest.mock("./activity/application-review-dialog/new-applications-dialog.react", 
   openNewApplicationsDialog: jest.fn(),
 }));
 
+let testInjector: TestInjector;
+
 const orgId = "org-1";
 
 beforeAll(() => {
@@ -106,7 +108,7 @@ function setup({
   queryParams?: Record<string, string>;
   flags?: Partial<Record<FeatureFlag, boolean>>;
 } = {}) {
-  TestBed.configureTestingModule({});
+  testInjector = new TestInjector();
   const dataService = {
     reportStatus$: new BehaviorSubject<ReportStatus>(ReportStatus.Complete),
     hasCiphers$: new BehaviorSubject<boolean | null>(true),
@@ -140,7 +142,7 @@ function setup({
   const result = renderWithServices(
     <RiskInsightsPage />,
     [
-      [Injector, TestBed.inject(Injector)],
+      [Injector, testInjector.injector],
       [RiskInsightsDataService, dataService],
       [DialogService, dialogService],
       [LogService, logService],
@@ -168,7 +170,7 @@ function setup({
 
 async function flush() {
   await act(async () => {
-    TestBed.tick();
+    testInjector.flushEffects();
     await Promise.resolve();
     await Promise.resolve();
   });

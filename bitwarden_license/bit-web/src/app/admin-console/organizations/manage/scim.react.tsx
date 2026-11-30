@@ -29,7 +29,7 @@ import {
 import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
-import type { ScimApiKeyDialogData, ScimApiKeyDialogResult } from "./scim-api-key-dialog.component";
+import type { ScimApiKeyDialogData, ScimApiKeyDialogResult } from "./scim-api-key-dialog.types";
 import { ScimApiKeyDialog } from "./scim-api-key-dialog.react";
 import { ScimBannerService } from "./scim-banner.service";
 

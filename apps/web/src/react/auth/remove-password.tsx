@@ -11,8 +11,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService, ToastService } from "@bitwarden/components";
-import { Button, Icon, IconButton } from "@bitwarden/react-components";
+import { ToastService } from "@bitwarden/react-components";
+import { Button, DialogService, Icon, IconButton } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useService } from "@bitwarden/react-core";
 
 /** React route port of the Key Connector `RemovePasswordComponent`. */

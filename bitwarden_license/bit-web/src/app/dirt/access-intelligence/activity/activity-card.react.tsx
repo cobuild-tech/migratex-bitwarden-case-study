@@ -1,6 +1,12 @@
 import { MouseEvent } from "react";
-import { BitwardenIcon, ButtonType } from "@bitwarden/components";
-import { Button, Icon, Link, Typography } from "@bitwarden/react-components";
+import {
+  BitwardenIcon,
+  Button,
+  ButtonType,
+  Icon,
+  Link,
+  Typography,
+} from "@bitwarden/react-components";
 
 export type ActivityCardProps = {
   title: string;

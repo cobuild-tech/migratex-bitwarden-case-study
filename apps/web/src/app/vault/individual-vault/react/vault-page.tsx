@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BehaviorSubject, combineLatest, of } from "rxjs";
 import { map, switchMap } from "rxjs/operators";
@@ -41,24 +40,20 @@ import {
   useQueryParams,
   useService,
 } from "@bitwarden/react-core";
-import {
-  DefaultCipherFormConfigService,
-  RoutedVaultFilterBridgeService,
-  RoutedVaultFilterService,
-  VAULT_RENDERED_MARK,
-  VaultBatchBarService,
-  VaultFilter as VaultFilterModel,
-  VaultFilterServiceAbstraction,
-} from "@bitwarden/vault";
-import {
-  openDecryptionFailureDialog,
-  useVfo1Enabled,
-  VaultBatchBar,
-  VaultOrganizationUserNotifications,
-} from "@bitwarden/vault-react";
-import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
+import { DefaultCipherFormConfigService } from "@bitwarden/vault/cipher-form/services/default-cipher-form-config.service";
+import { VaultFilter as VaultFilterModel } from "@bitwarden/vault/models/vault-filter.model";
+import { RoutedVaultFilterBridgeService } from "@bitwarden/vault/services/routed-vault-filter-bridge.service";
+import { RoutedVaultFilterService } from "@bitwarden/vault/services/routed-vault-filter.service";
+import { VaultBatchBarService } from "@bitwarden/vault/services/vault-batch-bar.service";
+import { VaultFilterService as VaultFilterServiceAbstraction } from "@bitwarden/vault/abstractions/vault-filter.service";
+import { VAULT_RENDERED_MARK } from "@bitwarden/vault/utils/vault-performance";
+import { openDecryptionFailureDialog } from "@bitwarden/vault/react/vault-item-dialog";
+import { useVfo1Enabled } from "@bitwarden/vault-react";
+import { VaultBatchBar } from "@bitwarden/vault/react/vault-batch-bar";
+import { VaultOrganizationUserNotifications } from "@bitwarden/vault/react/my-folders";
+import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services/organization-warnings.service";
 
-import { VaultItems, VaultItemsHandle } from "../../../../react/vault/vault-items";
+import { VaultItems, VaultItemsHandle } from "../../../../react/vault/vault-items/vault-items";
 import { useWebVaultDialogs } from "../../../../react/vault/web-vault-item-dialog";
 import { WebVaultPromptService } from "../../services/web-vault-prompt.service";
 
@@ -107,7 +102,6 @@ export function VaultPage() {
   const toast = useService(ToastService);
   const i18n = useService(I18nService);
   const dialogService = useService(DialogService);
-  const router = useService(Router);
   const vaultDialogs = useWebVaultDialogs();
   const vfo1 = useVfo1Enabled();
   const vfo1Ref = useRef(vfo1);
@@ -187,7 +181,7 @@ export function VaultPage() {
         state: () => ({ activeFilter: activeFilterRef.current, vm: store.viewModel }),
         refresh: () => store.refresh(),
         navigate,
-        navigateTo: (commands) => router.navigate(commands),
+        navigateTo: (commands) => navigateTo(commands),
         dialogService,
         openItemDialog: (params) => vaultDialogs.item.open(params),
         openAttachments: (params) => vaultDialogs.attachments.open(params),
@@ -214,7 +208,7 @@ export function VaultPage() {
       organizations$,
       store,
       navigate,
-      router,
+      navigateTo,
       dialogService,
       vaultDialogs,
       formConfigService,

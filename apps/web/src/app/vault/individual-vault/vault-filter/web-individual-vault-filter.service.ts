@@ -4,7 +4,7 @@ import { Observable } from "rxjs";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { CipherListView } from "@bitwarden/sdk-internal";
-import { VaultFilterService } from "@bitwarden/vault";
+import { VaultFilterService } from "@bitwarden/vault/services/vault-filter.service";
 
 /**
  * Includes PAM-gated ("partial") ciphers in the folder tree, matching the web vault list, which

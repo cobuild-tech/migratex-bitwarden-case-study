@@ -3,7 +3,7 @@ import { getOptionalUserId } from "@bitwarden/common/auth/services/account.servi
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
-import { SafeProvider, safeProvider } from "@bitwarden/ui-common";
+import { SafeProvider, safeProvider } from "@bitwarden/ui-common/di/safe-provider";
 
 import { CidrValidationService } from "./access-rules/access-rule-edit/ip-allowlist/cidr-validation.service";
 import { DefaultCidrValidationService } from "./access-rules/access-rule-edit/ip-allowlist/default-cidr-validation.service";

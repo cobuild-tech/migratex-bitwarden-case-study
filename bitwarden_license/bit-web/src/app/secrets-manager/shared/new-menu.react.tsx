@@ -7,23 +7,22 @@ import {
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { DialogService } from "@bitwarden/components";
-import { Button, Icon, Menu, MenuItem, MenuTrigger } from "@bitwarden/react-components";
+import {
+  Button,
+  DialogService,
+  Icon,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+} from "@bitwarden/react-components";
 import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";
 
-import {
-  ProjectDialogComponent,
-  ProjectOperation,
-} from "../projects/dialog/project-dialog.component";
-import {
-  OperationType,
-  SecretDialogComponent,
-  SecretOperation,
-} from "../secrets/dialog/secret-dialog.component";
-import {
-  ServiceAccountDialogComponent,
-  ServiceAccountOperation,
-} from "../service-accounts/dialog/service-account-dialog.component";
+import { ProjectOperation } from "../projects/dialog/project-dialog.types";
+import { ProjectDialog } from "../projects/dialog/project-dialog.react";
+import { OperationType, SecretOperation } from "../secrets/dialog/secret-dialog.types";
+import { SecretDialog } from "../secrets/dialog/secret-dialog.react";
+import { ServiceAccountOperation } from "../service-accounts/dialog/service-account-dialog.types";
+import { ServiceAccountDialog } from "../service-accounts/dialog/service-account-dialog.react";
 
 /** The shared Secrets Manager Add menu; owner callbacks select React dialogs after each cutover. */
 export function NewMenu({
@@ -69,7 +68,7 @@ export function NewMenu({
               if (onNewProject) {
                 onNewProject();
               } else {
-                dialogs.open<unknown, ProjectOperation>(ProjectDialogComponent, {
+                dialogs.open<unknown, ProjectOperation>(ProjectDialog, {
                   data: dialogData,
                 });
               }
@@ -84,7 +83,7 @@ export function NewMenu({
               if (onNewSecret) {
                 onNewSecret();
               } else {
-                dialogs.open<unknown, SecretOperation>(SecretDialogComponent, {
+                dialogs.open<unknown, SecretOperation>(SecretDialog, {
                   data: dialogData,
                 });
               }
@@ -99,7 +98,7 @@ export function NewMenu({
               if (onNewServiceAccount) {
                 onNewServiceAccount();
               } else {
-                dialogs.open<unknown, ServiceAccountOperation>(ServiceAccountDialogComponent, {
+                dialogs.open<unknown, ServiceAccountOperation>(ServiceAccountDialog, {
                   data: dialogData,
                 });
               }

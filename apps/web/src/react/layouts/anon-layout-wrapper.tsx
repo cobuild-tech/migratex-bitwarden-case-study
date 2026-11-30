@@ -1,11 +1,11 @@
 import { ReactNode, useCallback, useMemo } from "react";
+import { Outlet } from "react-router";
 import { defer, scan, startWith } from "rxjs";
 
-import { AnonLayoutWrapperData, AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { AnonLayoutWrapperData, AnonLayoutWrapperDataService } from "@bitwarden/react-core";
 import { AnonLayout, Svg } from "@bitwarden/react-components";
-import { useI18n, useObservable, useRouteData, useService } from "@bitwarden/react-core";
+import { useI18n, useLayoutObservable, useRouteData, useService } from "@bitwarden/react-core";
 
-import { AngularRouterOutlet } from "../angular-router-outlet";
 import { EnvironmentSelectorPage } from "../shell-flip/leftover-pages";
 
 import { resolveAnonLayout, Translatable } from "./anon-layout-data";
@@ -30,7 +30,7 @@ export type AnonLayoutWrapperProps = {
  * `AnonLayoutWrapperDataService` pushes (which a navigation clears again).
  */
 export function AnonLayoutWrapper({
-  children = <AngularRouterOutlet />,
+  children = <Outlet />,
   headerActions,
   secondary,
   environmentSelector,
@@ -41,8 +41,9 @@ export function AnonLayoutWrapper({
 
   // Service pushes accumulate over the route's data; a navigation (new route data) resubscribes,
   // which drops them. Subscribing also caches the route's payload so `resetToCachedRouteData()`
-  // can restore it.
-  const override = useObservable<Partial<AnonLayoutWrapperData>>(
+  // can restore it. The service is a plain Subject and pages push from their mount effect, so
+  // subscribe in the layout phase, before any page's effect runs (as Angular's `ngOnInit` does).
+  const override = useLayoutObservable<Partial<AnonLayoutWrapperData>>(
     useMemo(
       () =>
         defer(() => {

@@ -24,7 +24,7 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
 
-import type { DomainAddEditDialogData } from "./domain-add-edit-dialog.component";
+import type { DomainAddEditDialogData } from "./domain-add-edit-dialog.types";
 import { isUniqueDomainName, isValidDomainName } from "./domain-validation";
 
 type DomainError = { message: string };

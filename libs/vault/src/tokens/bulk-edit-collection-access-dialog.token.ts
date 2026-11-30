@@ -1,5 +1,5 @@
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
 export const BulkEditCollectionAccessResult = Object.freeze({
   Saved: "saved",

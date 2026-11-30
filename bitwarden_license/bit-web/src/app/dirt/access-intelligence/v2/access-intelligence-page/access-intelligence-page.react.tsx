@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { ReactElement, useEffect, useMemo, useRef, useState } from "react";
 
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
@@ -16,6 +15,7 @@ import {
   TabGroup,
 } from "@bitwarden/react-components";
 import {
+  formatDate,
   useI18n,
   useNavigate,
   useObservable,

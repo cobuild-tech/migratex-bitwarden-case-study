@@ -1,8 +1,6 @@
 import { signal } from "@angular/core";
-import { fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { BehaviorSubject, of } from "rxjs";
 
-import { ReactDialogBridge } from "@bitwarden/angular/react-bridge";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -13,20 +11,20 @@ import { Account, AccountService } from "@bitwarden/common/auth/abstractions/acc
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-settings";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogRef, DialogService, SideNavService } from "@bitwarden/components";
+import { SideNavService } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
+import { DialogService } from "@bitwarden/react-components";
 import {
   CoachmarkService,
   NewExperienceDialogResult,
   NewExperienceDialogService,
   VaultItemsTransferService,
 } from "@bitwarden/vault";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
-import {
-  AutoConfirmPolicy,
-  MultiStepPolicyEditModalComponent,
-  PolicyEditDialogResult,
-} from "../../admin-console/organizations/policies";
+import { autoConfirmPolicyEditor } from "../../../react/admin-console/policies/editors/auto-confirm";
+import { PolicyEditDrawer } from "../../../react/admin-console/policies/policy-edit-drawer";
+import { autoConfirmPolicyDefinition } from "../../../react/admin-console/policies/policy-register";
 import { UnifiedUpgradePromptService } from "../../billing/individual/upgrade/services";
 
 import { WebVaultExtensionPromptService } from "./web-vault-extension-prompt.service";
@@ -34,12 +32,19 @@ import { WebVaultPromptService } from "./web-vault-prompt.service";
 import { WelcomeDialogService } from "./welcome-dialog.service";
 
 describe("WebVaultPromptService", () => {
+  let testInjector: TestInjector;
+
+  afterEach(() => {
+    testInjector?.destroy();
+  });
   let service: WebVaultPromptService;
 
   const mockUserId = "user-123" as UserId;
   const mockOrganizationId = "org-456";
 
   const open = jest.fn();
+  /** Calls that opened the auto-confirm policy drawer. */
+  const drawerOpens = () => open.mock.calls.filter(([component]) => component === PolicyEditDrawer);
   const policies$ = jest.fn().mockReturnValue(of([]));
   const configurationAutoConfirm$ = jest
     .fn()
@@ -75,39 +80,37 @@ describe("WebVaultPromptService", () => {
     activeAccount$ = new BehaviorSubject<Account | null>(createAccount());
     serverSettings$ = new BehaviorSubject<ServerSettings | null>(new ServerSettings());
 
-    TestBed.configureTestingModule({
-      providers: [
-        WebVaultPromptService,
-        { provide: UnifiedUpgradePromptService, useValue: { displayUpgradePromptConditionally } },
-        { provide: VaultItemsTransferService, useValue: { enforceOrganizationDataOwnership } },
-        { provide: PolicyService, useValue: { policies$ } },
-        { provide: AccountService, useValue: { activeAccount$ } },
-        { provide: ConfigService, useValue: { serverSettings$: serverSettings$.asObservable() } },
-        {
-          provide: AutomaticUserConfirmationService,
-          useValue: { configuration$: configurationAutoConfirm$, upsert: upsertAutoConfirm },
-        },
-        { provide: OrganizationService, useValue: { organizations$ } },
-        { provide: DialogService, useValue: { open } },
-        { provide: LogService, useValue: { error: logError } },
-        {
-          provide: WebVaultExtensionPromptService,
-          useValue: { conditionallyPromptUserForExtension },
-        },
-        {
-          provide: WelcomeDialogService,
-          useValue: { conditionallyShowWelcomeDialog, conditionallyPromptUserForExtension },
-        },
-        {
-          provide: NewExperienceDialogService,
-          useValue: { conditionallyOpen: conditionallyOpenNewExperience },
-        },
-        { provide: SideNavService, useValue: { open: sideNavOpen } },
-        { provide: CoachmarkService, useValue: { isRunning: tourRunning.asReadonly() } },
-      ],
-    });
+    testInjector = new TestInjector([
+      WebVaultPromptService,
+      { provide: UnifiedUpgradePromptService, useValue: { displayUpgradePromptConditionally } },
+      { provide: VaultItemsTransferService, useValue: { enforceOrganizationDataOwnership } },
+      { provide: PolicyService, useValue: { policies$ } },
+      { provide: AccountService, useValue: { activeAccount$ } },
+      { provide: ConfigService, useValue: { serverSettings$: serverSettings$.asObservable() } },
+      {
+        provide: AutomaticUserConfirmationService,
+        useValue: { configuration$: configurationAutoConfirm$, upsert: upsertAutoConfirm },
+      },
+      { provide: OrganizationService, useValue: { organizations$ } },
+      { provide: DialogService, useValue: { open } },
+      { provide: LogService, useValue: { error: logError } },
+      {
+        provide: WebVaultExtensionPromptService,
+        useValue: { conditionallyPromptUserForExtension },
+      },
+      {
+        provide: WelcomeDialogService,
+        useValue: { conditionallyShowWelcomeDialog, conditionallyPromptUserForExtension },
+      },
+      {
+        provide: NewExperienceDialogService,
+        useValue: { conditionallyOpen: conditionallyOpenNewExperience },
+      },
+      { provide: SideNavService, useValue: { open: sideNavOpen } },
+      { provide: CoachmarkService, useValue: { isRunning: tourRunning.asReadonly() } },
+    ]);
 
-    service = TestBed.inject(WebVaultPromptService);
+    service = testInjector.get(WebVaultPromptService);
   });
 
   describe("conditionallyPromptUser", () => {
@@ -219,7 +222,15 @@ describe("WebVaultPromptService", () => {
   });
 
   describe("setupAutoConfirm", () => {
-    it("waits for the walkthrough to end when the new experience dialog started it", fakeAsync(() => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it("waits for the walkthrough to end when the new experience dialog started it", async () => {
       configurationAutoConfirm$.mockReturnValueOnce(
         of({ showSetupDialog: true, enabled: false, showBrowserNotification: false }),
       );
@@ -231,23 +242,21 @@ describe("WebVaultPromptService", () => {
         tourRunning.set(true);
         return true;
       });
-      const openSpy = jest.spyOn(MultiStepPolicyEditModalComponent, "open").mockReturnValue({
-        closed: of(null),
-      } as unknown as DialogRef<PolicyEditDialogResult>);
+      open.mockReturnValue({ closed: of(undefined) });
 
       void service.conditionallyPromptUser();
-      tick();
-      TestBed.tick();
-      tick();
-      expect(openSpy).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(0);
+      testInjector.flushEffects();
+      await jest.advanceTimersByTimeAsync(0);
+      expect(drawerOpens()).toHaveLength(0);
 
       tourRunning.set(false);
-      TestBed.tick();
-      tick();
-      expect(openSpy).toHaveBeenCalled();
-    }));
+      testInjector.flushEffects();
+      await jest.advanceTimersByTimeAsync(0);
+      expect(drawerOpens()).toHaveLength(1);
+    });
 
-    it("shows dialog when all conditions are met", fakeAsync(() => {
+    it("shows dialog when all conditions are met", async () => {
       configurationAutoConfirm$.mockReturnValueOnce(
         of({ showSetupDialog: true, enabled: false, showBrowserNotification: false }),
       );
@@ -260,79 +269,28 @@ describe("WebVaultPromptService", () => {
       } as Organization;
       organizations$.mockReturnValueOnce(of([mockOrg]));
 
-      const dialogClosedSubject = new BehaviorSubject<PolicyEditDialogResult>(null);
-      const dialogRefMock = {
-        closed: dialogClosedSubject.asObservable(),
-      } as unknown as DialogRef<PolicyEditDialogResult>;
-
-      const openSpy = jest
-        .spyOn(MultiStepPolicyEditModalComponent, "open")
-        .mockReturnValue(dialogRefMock);
+      open.mockReturnValue({ closed: of(undefined) });
 
       void service.conditionallyPromptUser();
 
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
 
-      expect(openSpy).toHaveBeenCalledWith(expect.anything(), {
-        data: {
-          policy: expect.any(Object),
-          organization: expect.objectContaining({ id: mockOrganizationId }),
-        },
-      });
-
-      const passedPolicy = openSpy.mock.calls[0][1].data.policy;
-      expect(passedPolicy).toBeInstanceOf(AutoConfirmPolicy);
-      expect(passedPolicy.firstTimeDialog).toBe(true);
-
-      dialogClosedSubject.next(null);
-    }));
-
-    describe("with the organization-policies React flag on", () => {
-      const originalEnv = { ENV: process.env.ENV, DEV_FLAGS: process.env.DEV_FLAGS };
-
-      beforeEach(() => {
-        process.env.ENV = "development";
-        process.env.DEV_FLAGS = JSON.stringify({ reactRoutes: ["organization-policies"] });
-      });
-
-      afterEach(() => {
-        process.env.ENV = originalEnv.ENV;
-        process.env.DEV_FLAGS = originalEnv.DEV_FLAGS;
-      });
-
-      it("opens the React auto-confirm modal instead of the Angular one", fakeAsync(() => {
-        configurationAutoConfirm$.mockReturnValueOnce(
-          of({ showSetupDialog: true, enabled: false, showBrowserNotification: false }),
-        );
-        policies$.mockReturnValueOnce(of([]));
-        organizations$.mockReturnValueOnce(
-          of([{ id: mockOrganizationId, canEnableAutoConfirmPolicy: true } as Organization]),
-        );
-        const angularSpy = jest.spyOn(MultiStepPolicyEditModalComponent, "open");
-        const reactSpy = jest
-          .spyOn(ReactDialogBridge.prototype, "open")
-          .mockReturnValue({ closed: of(undefined) } as never);
-
-        void service.conditionallyPromptUser();
-        tick();
-
-        expect(angularSpy).not.toHaveBeenCalled();
-        expect(reactSpy).toHaveBeenCalledTimes(1);
-        const data = reactSpy.mock.calls[0][1]!.data as {
-          policy: AutoConfirmPolicy;
-          modal: boolean;
-          editor: unknown;
-        };
-        expect(data.policy).toBeInstanceOf(AutoConfirmPolicy);
-        expect(data.policy.firstTimeDialog).toBe(true);
-        expect(data.modal).toBe(true);
-        expect(data.editor).toBeDefined();
-        reactSpy.mockRestore();
-        angularSpy.mockRestore();
-      }));
+      expect(drawerOpens()).toEqual([
+        [
+          PolicyEditDrawer,
+          {
+            data: {
+              policy: { ...autoConfirmPolicyDefinition, firstTimeDialog: true },
+              organization: expect.objectContaining({ id: mockOrganizationId }),
+              editor: autoConfirmPolicyEditor,
+              modal: true,
+            },
+          },
+        ],
+      ]);
     });
 
-    it("does not show dialog when policy is already enabled", fakeAsync(() => {
+    it("does not show dialog when policy is already enabled", async () => {
       configurationAutoConfirm$.mockReturnValueOnce(
         of({ showSetupDialog: true, enabled: false, showBrowserNotification: false }),
       );
@@ -348,16 +306,14 @@ describe("WebVaultPromptService", () => {
       } as Organization;
       organizations$.mockReturnValueOnce(of([mockOrg]));
 
-      const openSpy = jest.spyOn(MultiStepPolicyEditModalComponent, "open");
-
       void service.conditionallyPromptUser();
 
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
 
-      expect(openSpy).not.toHaveBeenCalled();
-    }));
+      expect(drawerOpens()).toHaveLength(0);
+    });
 
-    it("does not show dialog when showSetupDialog is false", fakeAsync(() => {
+    it("does not show dialog when showSetupDialog is false", async () => {
       configurationAutoConfirm$.mockReturnValueOnce(
         of({ showSetupDialog: false, enabled: false, showBrowserNotification: false }),
       );
@@ -368,32 +324,28 @@ describe("WebVaultPromptService", () => {
       } as Organization;
       organizations$.mockReturnValueOnce(of([mockOrg]));
 
-      const openSpy = jest.spyOn(MultiStepPolicyEditModalComponent, "open");
-
       void service.conditionallyPromptUser();
 
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
 
-      expect(openSpy).not.toHaveBeenCalled();
-    }));
+      expect(drawerOpens()).toHaveLength(0);
+    });
 
-    it("does not show dialog when organization is undefined", fakeAsync(() => {
+    it("does not show dialog when organization is undefined", async () => {
       configurationAutoConfirm$.mockReturnValueOnce(
         of({ showSetupDialog: true, enabled: false, showBrowserNotification: false }),
       );
       policies$.mockReturnValueOnce(of([]));
       organizations$.mockReturnValueOnce(of([]));
 
-      const openSpy = jest.spyOn(MultiStepPolicyEditModalComponent, "open");
-
       void service.conditionallyPromptUser();
 
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
 
-      expect(openSpy).not.toHaveBeenCalled();
-    }));
+      expect(drawerOpens()).toHaveLength(0);
+    });
 
-    it("does not show dialog when organization cannot enable auto-confirm policy", fakeAsync(() => {
+    it("does not show dialog when organization cannot enable auto-confirm policy", async () => {
       configurationAutoConfirm$.mockReturnValueOnce(
         of({ showSetupDialog: true, enabled: false, showBrowserNotification: false }),
       );
@@ -406,13 +358,11 @@ describe("WebVaultPromptService", () => {
 
       organizations$.mockReturnValueOnce(of([mockOrg]));
 
-      const openSpy = jest.spyOn(MultiStepPolicyEditModalComponent, "open");
-
       void service.conditionallyPromptUser();
 
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
 
-      expect(openSpy).not.toHaveBeenCalled();
-    }));
+      expect(drawerOpens()).toHaveLength(0);
+    });
   });
 });

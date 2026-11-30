@@ -16,16 +16,17 @@ import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
+import { CipherFormConfig } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
 import {
-  CipherFormConfig,
   DecryptionFailureDialogComponent,
-  DefaultCipherFormConfigService,
   PasswordRepromptService,
   VaultItemDialogComponent,
   VaultItemDialogMode,
   VaultItemDialogResult,
 } from "@bitwarden/vault";
+import { DefaultCipherFormConfigService } from "@bitwarden/vault/cipher-form/services/default-cipher-form-config.service";
 
 import { AssignCollectionsWebComponent } from "../components/assign-collections";
 import { ItemDeepLink, ItemDeepLinkAction } from "../utils/item-deep-link";

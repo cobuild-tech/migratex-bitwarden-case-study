@@ -27,7 +27,10 @@ describe("vault collection dialog openers", () => {
 
   it("opens the React bulk collections dialog with the Angular params as data", () => {
     const dialogs = mock<DialogService>();
-    const params = { organizationId: ORG_ID, collections: [] };
+    const params: Parameters<typeof openBulkCollectionsDialog>[1] = {
+      organizationId: ORG_ID,
+      collections: [],
+    };
 
     openBulkCollectionsDialog(dialogs, params);
 

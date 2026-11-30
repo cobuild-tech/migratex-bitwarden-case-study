@@ -12,7 +12,7 @@ import { useI18n, useService } from "@bitwarden/react-core";
 
 import { AutofocusInput } from "../../shared/autofocus-input.react";
 import { SecretService } from "../secret.service";
-import { SecretViewDialogParams } from "./secret-view-dialog.component";
+import { SecretViewDialogParams } from "./secret-view-dialog.types";
 
 /** Read-only React secret details dialog. */
 export function SecretViewDialog() {

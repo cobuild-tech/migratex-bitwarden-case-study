@@ -9,8 +9,6 @@ import { LogService } from "@bitwarden/logging";
 import { BreachReportPage } from "./breach-report";
 import { breadcrumbItems, renderReport } from "./report-test-utils";
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
-
 // Ported from breach-report.component.spec.ts.
 const breachedAccounts = [
   new BreachAccountResponse({

@@ -32,7 +32,7 @@ import { StateProvider } from "@bitwarden/common/platform/state";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
-import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
+import { DefaultDialogService, DialogRef, DialogService, ToastService } from "@bitwarden/components";
 import { newGuid } from "@bitwarden/guid";
 import { BiometricStateService, KeyService } from "@bitwarden/key-management";
 import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
@@ -149,7 +149,7 @@ describe("AccountSecurityComponent", () => {
       .overrideComponent(AccountSecurityComponent, {
         remove: {
           imports: [PopOutComponent, SessionTimeoutSettingsComponent],
-          providers: [DialogService],
+          providers: [DefaultDialogService],
         },
         add: {
           imports: [MockPopOutComponent, MockSessionTimeoutSettingsComponent],

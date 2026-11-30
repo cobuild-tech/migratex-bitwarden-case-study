@@ -65,8 +65,9 @@ withDisabledInitialNavigation())` plus a `provideAppInitializer` calling
 `router.navigateByUrl(url, { skipLocationChange: true })`.
 
 For a component that takes inputs rather than route params, keep rendering it directly and derive
-the URL from the story's args — see the `atFilterUrl` decorator in
-`apps/web/src/app/admin-console/organizations/collections/vault-header/vault-header.component.stories.ts`.
+the URL from the story's args with a small decorator (the former web `vault-header` story did this
+with `atFilterUrl`; that Angular component was removed when the web vault moved to React). This rule
+covers Angular stories in shared libs, browser and desktop; the web vault has no Angular stories.
 
 ## What `bit-breadcrumb` compares
 

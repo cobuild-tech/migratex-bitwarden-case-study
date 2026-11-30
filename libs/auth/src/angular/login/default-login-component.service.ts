@@ -9,7 +9,7 @@ import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legac
 // eslint-disable-next-line no-restricted-imports
 import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
 
-import { LoginComponentService } from "..";
+import { LoginComponentService } from "./login-component.service";
 
 export class DefaultLoginComponentService implements LoginComponentService {
   protected clientType: ClientType;

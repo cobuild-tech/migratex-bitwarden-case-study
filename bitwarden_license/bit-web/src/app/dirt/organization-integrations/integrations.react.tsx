@@ -1,4 +1,5 @@
 import { ReactNode, useMemo } from "react";
+import { Outlet } from "react-router";
 import { combineLatest, lastValueFrom, map, Observable, of } from "rxjs";
 
 import { SYSTEM_THEME_OBSERVABLE } from "@bitwarden/angular/services/injection-tokens";
@@ -44,7 +45,6 @@ import {
   useParams,
   useService,
 } from "@bitwarden/react-core";
-import { AngularRouterOutlet } from "@bitwarden/web-vault/react/angular-router-outlet";
 import { WebHeader } from "@bitwarden/web-vault/react/web-header";
 
 import {
@@ -145,7 +145,7 @@ export function AdminConsoleIntegrationsPage() {
         title={t("integrations")}
         tabs={organization ? <TabNavBar links={tabs} /> : undefined}
       />
-      <AngularRouterOutlet />
+      <Outlet />
     </>
   );
 }

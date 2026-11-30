@@ -33,9 +33,29 @@ type HostedProps = {
   outputs?: Record<string, (value: unknown) => void>;
 };
 const hosted: HostedProps[] = [];
-jest.mock("@bitwarden/web-vault/react/angular-component-host", () => ({
-  AngularComponentHost: (props: HostedProps) => {
-    hosted.push(props);
+jest.mock("@bitwarden/web-vault/react/billing/payment-display", () => ({
+  DisplayPaymentMethod: (props: Record<string, unknown>) => {
+    hosted.push({
+      component: { name: "DisplayPaymentMethodComponent" },
+      inputs: { subscriber: props.subscriber, paymentMethod: props.paymentMethod },
+      outputs: { updated: props.onUpdated as (value: never) => void },
+    });
+    return null;
+  },
+  DisplayBillingAddress: (props: Record<string, unknown>) => {
+    hosted.push({
+      component: { name: "DisplayBillingAddressComponent" },
+      inputs: {
+        subscriber: props.subscriber,
+        billingAddress: props.billingAddress,
+        taxIdWarning: props.taxIdWarning,
+      },
+      outputs: { updated: props.onUpdated as (value: never) => void },
+    });
+    return null;
+  },
+  DisplayAccountCredit: (props: Record<string, unknown>) => {
+    hosted.push({ component: { name: "DisplayAccountCreditComponent" }, inputs: props });
     return null;
   },
 }));

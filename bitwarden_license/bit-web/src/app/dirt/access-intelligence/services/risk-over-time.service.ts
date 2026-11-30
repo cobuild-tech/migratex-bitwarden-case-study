@@ -3,10 +3,7 @@ import { Observable } from "rxjs";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 
 import { TimePeriod } from "../activity/period-selector/period-selector.types";
-import {
-  TrendWidgetData,
-  TrendWidgetViewType,
-} from "../activity/trend-widget/trend-widget.component";
+import { TrendWidgetData, TrendWidgetViewType } from "../activity/trend-widget/trend-widget.config";
 
 /**
  * Provides risk-over-time trend data for the {@link TrendWidgetComponent}.

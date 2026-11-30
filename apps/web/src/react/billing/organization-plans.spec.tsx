@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { mock } from "jest-mock-extended";
-import { createElement, forwardRef, useImperativeHandle } from "react";
+import { createElement, forwardRef, ReactNode, useImperativeHandle } from "react";
 import { BehaviorSubject, of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -30,14 +30,22 @@ import { CreateOrganizationPage } from "./create-organization";
 import { OrganizationPlans, OrganizationPlansProps } from "./organization-plans";
 
 const hosted: { component: { name: string }; outputs?: Record<string, (v: never) => void> }[] = [];
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: (props: {
-    component: { name: string };
-    outputs?: Record<string, (v: never) => void>;
+jest.mock("./self-hosting-license-uploader", () => ({
+  OrganizationSelfHostingLicenseUploader: (props: {
+    onLicenseFileUploaded: (id: string) => void;
   }) => {
-    hosted.push(props);
-    return createElement("div", { "data-testid": `host-${props.component.name}` });
+    hosted.push({
+      component: { name: "OrganizationSelfHostingLicenseUploaderComponent" },
+      outputs: { onLicenseFileUploaded: props.onLicenseFileUploaded as (v: never) => void },
+    });
+    return createElement("div", {
+      "data-testid": "host-OrganizationSelfHostingLicenseUploaderComponent",
+    });
   },
+}));
+jest.mock("../web-header", () => ({
+  WebHeader: ({ title, children }: { title?: ReactNode; children?: ReactNode }) =>
+    createElement("bit-header", null, title, children),
 }));
 
 let tokenized: { type: string; token: string } | null = { type: "card", token: "tok_1" };

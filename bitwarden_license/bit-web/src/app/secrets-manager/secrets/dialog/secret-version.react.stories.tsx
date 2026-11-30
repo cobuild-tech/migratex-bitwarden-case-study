@@ -11,7 +11,7 @@ import { ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 import { SecretVersionView } from "../../models/view/secret-version.view";
 import { SecretVersionService } from "../secret-version.service";
 import { SecretService } from "../secret.service";
-import { SecretVersionDialogParams } from "./secret-version.component";
+import { SecretVersionDialogParams } from "./secret-version.types";
 import { SecretVersionDialog } from "./secret-version.react";
 
 const data: SecretVersionDialogParams = {

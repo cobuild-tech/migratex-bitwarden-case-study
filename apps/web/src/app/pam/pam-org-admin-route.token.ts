@@ -1,4 +1,4 @@
-import { SafeInjectionToken } from "@bitwarden/ui-common";
+import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
 /**
  * Admin Console path of the commercial PAM organization pages, relative to `/organizations/{id}`.

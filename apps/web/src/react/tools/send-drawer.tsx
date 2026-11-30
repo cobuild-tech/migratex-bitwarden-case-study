@@ -76,7 +76,9 @@ import {
   GeneratedCredential,
 } from "@bitwarden/generator-core";
 import { GeneratorHistoryService } from "@bitwarden/generator-history";
-import { SendFormConfig, SendItemDialogResult, SendPolicyService } from "@bitwarden/send-ui";
+import { SendItemDialogResult } from "@bitwarden/send-ui/add-edit/send-item-dialog-result";
+import { SendFormConfig } from "@bitwarden/send-ui/send-form/abstractions/send-form-config.service";
+import { SendPolicyService } from "@bitwarden/send-ui/services/send-policy.service";
 
 import { generateOnce } from "./generate-once";
 import { GeneratorSettings } from "./generator-settings";

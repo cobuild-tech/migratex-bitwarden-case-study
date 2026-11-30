@@ -21,7 +21,6 @@ import {
   TwoFactorVerifyDialog,
 } from "./two-factor";
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
 jest.mock("../web-header", () => ({
   WebHeader: ({ title, breadcrumbs }: { title: string; breadcrumbs?: unknown }) =>
     createElement("header", {}, createElement("h1", {}, title), breadcrumbs as never),

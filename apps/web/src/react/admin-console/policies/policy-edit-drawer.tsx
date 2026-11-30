@@ -39,13 +39,12 @@ import {
 } from "@bitwarden/react-core";
 
 import {
-  BasePolicyEditDefinition,
   PolicyEditDialogResult,
   policyDrawerDescriptionKeys,
   policyDrawerTitleKeys,
   policyTitleKeys,
-} from "../../../app/admin-console/organizations/policies";
-
+  WebPolicyDefinition,
+} from "./policy-definition";
 import {
   defaultPolicyRequest,
   PolicyEditorContext,
@@ -57,7 +56,7 @@ import {
 } from "./policy-editor";
 
 export type PolicyEditDrawerData = {
-  policy: BasePolicyEditDefinition;
+  policy: WebPolicyDefinition;
   organization: Organization;
   editor: AnyReactPolicyEditor;
   /**
@@ -93,7 +92,7 @@ function setClosePredicate(
 async function loadPolicy(
   api: PolicyApiServiceAbstraction,
   organizationId: string,
-  policy: BasePolicyEditDefinition,
+  policy: WebPolicyDefinition,
 ): Promise<PolicyStatusResponse> {
   try {
     return await api.getPolicy(organizationId, policy.type);
@@ -189,7 +188,7 @@ function CancelButton() {
   );
 }
 
-function PolicyDescription({ policy, vfo1 }: { policy: BasePolicyEditDefinition; vfo1: boolean }) {
+function PolicyDescription({ policy, vfo1 }: { policy: WebPolicyDefinition; vfo1: boolean }) {
   const { t } = useI18n();
   if (!policy.showDescription) {
     return null;
@@ -203,7 +202,7 @@ function PolicyDescription({ policy, vfo1 }: { policy: BasePolicyEditDefinition;
 }
 
 /** The prerequisite and warning callouts `PolicyEditDrawerComponent` renders above the fields. */
-function PolicyCallouts({ policy, vfo1 }: { policy: BasePolicyEditDefinition; vfo1: boolean }) {
+function PolicyCallouts({ policy, vfo1 }: { policy: WebPolicyDefinition; vfo1: boolean }) {
   const { t } = useI18n();
   const prerequisite = policy.prerequisiteKey
     ? t(vfo1 ? (policy.prerequisiteKeyVfo1 ?? policy.prerequisiteKey) : policy.prerequisiteKey)
@@ -234,7 +233,7 @@ function PolicyCallouts({ policy, vfo1 }: { policy: BasePolicyEditDefinition; vf
 
 type PolicyEditFormProps = {
   title: string;
-  policy: BasePolicyEditDefinition;
+  policy: WebPolicyDefinition;
   organization: Organization;
   editor: AnyReactPolicyEditor;
   policyResponse: PolicyStatusResponse;

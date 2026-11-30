@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { Observable, fromEvent, map, startWith } from "rxjs";
 
-import { getRootFontSizePx, pxToRem } from "../shared";
+import { getRootFontSizePx, pxToRem } from "../shared/root-font-size";
 
 import { resolveArrowStep, resolveDragFromClosed, resolveDragFromOpen } from "./side-nav-resize";
 import { SIDE_NAV_WIDTH_BOUNDS, SideNavWidthService } from "./side-nav-width.service";

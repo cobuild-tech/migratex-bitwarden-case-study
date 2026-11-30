@@ -1,14 +1,8 @@
-import { Injector } from "@angular/core";
 import { MouseEvent, ReactNode, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { EMPTY, firstValueFrom, lastValueFrom, map, Observable, switchMap } from "rxjs";
 
-import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
-import { IconComponent as VaultIconComponent } from "@bitwarden/angular/vault/components/icon.component";
-import {
-  InputPasswordComponent,
-  InputPasswordFlow,
-  PasswordInputResult,
-} from "@bitwarden/auth/angular";
+import { InputPasswordFlow } from "@bitwarden/auth/common";
+import { PasswordInputResult } from "@bitwarden/auth/angular/input-password/password-input-result";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { OrganizationManagementPreferencesService } from "@bitwarden/common/admin-console/abstractions/organization-management-preferences/organization-management-preferences.service";
@@ -22,11 +16,8 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { EmergencyAccessId } from "@bitwarden/common/types/guid";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { ViewPasswordHistoryService } from "@bitwarden/common/vault/abstractions/view-password-history.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
   Avatar,
@@ -67,16 +58,17 @@ import {
   useDialogRef,
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useParams, useService } from "@bitwarden/react-core";
-import { CipherViewComponent, VaultViewPasswordHistoryService } from "@bitwarden/vault";
+import { CipherView as ReactCipherView } from "@bitwarden/vault-react";
+import { PremiumBadge, VaultIcon } from "@bitwarden/vault/react/vault-icon";
 
-import { EmergencyAccessService } from "../../app/auth/emergency-access";
+import { EmergencyAccessService } from "../../app/auth/emergency-access/services/emergency-access.service";
 import { EmergencyAccessStatusType } from "../../app/auth/emergency-access/enums/emergency-access-status-type";
 import { EmergencyAccessType } from "../../app/auth/emergency-access/enums/emergency-access-type";
 import {
   GranteeEmergencyAccess,
   GrantorEmergencyAccess,
 } from "../../app/auth/emergency-access/models/emergency-access";
-import { AngularComponentHost } from "../angular-component-host";
+import { InputPassword, InputPasswordHandle } from "../auth/input-password";
 import { WebHeader } from "../web-header";
 
 /** `UserNamePipe.transform`. */
@@ -217,9 +209,7 @@ export function EmergencyAccessAddEditDialog() {
       <Dialog
         size="large"
         loading={loading}
-        headerStart={
-          readOnly ? <AngularComponentHost component={PremiumBadgeComponent} /> : undefined
-        }
+        headerStart={readOnly ? <PremiumBadge /> : undefined}
         title={title}
         subtitle={params.name ? ` ${params.name}` : undefined}
         footer={
@@ -444,7 +434,7 @@ export type EmergencyAccessTakeoverDialogResultType =
 
 /**
  * React port of `EmergencyAccessTakeoverDialogComponent`. The password form stays the Angular
- * `InputPasswordComponent` (u20), driven through its instance as the `@ViewChild` was.
+ * React `InputPassword` (u32), driven through its imperative handle as the `@ViewChild` was.
  */
 export function EmergencyAccessTakeoverDialog() {
   const { t } = useI18n();
@@ -460,7 +450,7 @@ export function EmergencyAccessTakeoverDialog() {
   const [policyOptions, setPolicyOptions] = useState<MasterPasswordPolicyOptions | undefined>();
   const [parentSubmitting, setParentSubmitting] = useState(false);
   const [childSubmitting, setChildSubmitting] = useState(false);
-  const inputPassword = useRef<InputPasswordComponent | null>(null);
+  const inputPassword = useRef<InputPasswordHandle | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -556,14 +546,7 @@ export function EmergencyAccessTakeoverDialog() {
           />
         </div>
       ) : (
-        <AngularComponentHost
-          component={InputPasswordComponent}
-          inputs={inputs}
-          outputs={outputs}
-          onComponentRef={(instance) => {
-            inputPassword.current = instance;
-          }}
-        />
+        <InputPassword ref={inputPassword} {...inputs} {...outputs} />
       )}
     </Dialog>
   );
@@ -926,7 +909,7 @@ export function EmergencyAccessPage() {
             <Typography as="h2" variant="h2" noMargin className="tw-mb-0">
               {t("trustedEmergencyContacts")}
             </Typography>
-            <AngularComponentHost component={PremiumBadgeComponent} />
+            <PremiumBadge />
             <div className="tw-ml-auto tw-flex">
               <Button
                 type="button"
@@ -1087,14 +1070,6 @@ export function EmergencyAccessPage() {
 // View page and view dialog
 // ---------------------------------------------------------------------------------------------
 
-/** Stubbed class, premium upgrade is not applicable for emergency viewing. */
-class PremiumUpgradePromptNoop implements PremiumUpgradePromptService {
-  readonly upgradeConfirmed$: Observable<boolean> = EMPTY;
-  async promptForPremium() {
-    return Promise.resolve();
-  }
-}
-
 export interface EmergencyViewDialogParams {
   cipher: CipherView;
   emergencyAccessId: EmergencyAccessId;
@@ -1125,15 +1100,13 @@ export function emergencyViewTitleKey(type: CipherType, newItemTypesEnabled?: bo
 }
 
 /**
- * React port of `EmergencyViewDialogComponent`. `app-cipher-view` stays Angular (u29), with the
- * dialog's own `ViewPasswordHistoryService` / `PremiumUpgradePromptService` providers.
+ * React port of `EmergencyViewDialogComponent` using the shared React cipher view.
  */
 export function EmergencyViewDialog() {
   const { t } = useI18n();
   const params = useDialogData<EmergencyViewDialogParams>();
   const ref = useDialogRef();
   const config = useService(ConfigService);
-  const injector = useService(Injector);
   const newItemTypes$ = useMemo(
     () => config.getFeatureFlag$(FeatureFlag.PM32009NewItemTypes),
     [config],
@@ -1141,26 +1114,6 @@ export function EmergencyViewDialog() {
   // The constructor sets the title before the flag emits, as `updateTitle()` with no argument.
   const newItemTypesEnabled = useObservable<boolean | undefined>(newItemTypes$, undefined);
   const titleKey = emergencyViewTitleKey(params.cipher.type, newItemTypesEnabled);
-
-  const elementInjector = useMemo(
-    () =>
-      Injector.create({
-        parent: injector,
-        providers: [
-          {
-            provide: ViewPasswordHistoryService,
-            useClass: VaultViewPasswordHistoryService,
-            deps: [AngularDialogService],
-          },
-          { provide: PremiumUpgradePromptService, useClass: PremiumUpgradePromptNoop, deps: [] },
-        ],
-      }),
-    [injector],
-  );
-  const inputs = useMemo(
-    () => ({ emergencyAccessId: params.emergencyAccessId, cipher: params.cipher }),
-    [params],
-  );
 
   return (
     <Dialog
@@ -1173,11 +1126,7 @@ export function EmergencyViewDialog() {
         </Button>
       }
     >
-      <AngularComponentHost
-        component={CipherViewComponent}
-        inputs={inputs}
-        elementInjector={elementInjector}
-      />
+      <ReactCipherView cipher={params.cipher} emergencyAccessId={params.emergencyAccessId} />
     </Dialog>
   );
 }
@@ -1248,7 +1197,7 @@ export function EmergencyAccessViewPage() {
             {ciphers.map((cipher) => (
               <TableRow key={cipher.id}>
                 <TableCell>
-                  <AngularComponentHost component={VaultIconComponent} inputs={{ cipher }} />
+                  <VaultIcon cipher={cipher} />
                 </TableCell>
                 <TableCell className="tw-w-full">
                   <Link

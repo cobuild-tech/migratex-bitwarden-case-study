@@ -1,14 +1,13 @@
 import { ReactNode } from "react";
 
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { VaultManageNavComponent } from "@bitwarden/vault";
-
-import { BillingFreeFamiliesNavItemComponent } from "../../app/billing/shared/billing-free-families-nav-item.component";
-import { PamOrgNavSlotComponent } from "../../app/pam/org-nav-slot/pam-org-nav-slot.component";
-import { PamUserNavSlotComponent } from "../../app/pam/user-nav-slot/pam-user-nav-slot.component";
-import { AngularComponentHost } from "../angular-component-host";
-
 import { NavSlot } from "./layout-models";
+import {
+  FreeFamiliesNavItem,
+  PamOrgNavSlot,
+  PamUserNavSlot,
+  VaultManageNav,
+} from "./remaining-nav-slots";
 
 /**
  * The nav pieces no unit has ported to React. They stay Angular, hosted, until the PAM, billing
@@ -19,15 +18,13 @@ import { NavSlot } from "./layout-models";
 export function renderHostedNavSlot(id: NavSlot, organization?: Organization): ReactNode {
   switch (id) {
     case "vault-manage-nav":
-      return <AngularComponentHost component={VaultManageNavComponent} />;
+      return <VaultManageNav />;
     case "pam-user":
-      return <AngularComponentHost component={PamUserNavSlotComponent} />;
+      return <PamUserNavSlot />;
     case "pam-org":
-      return organization ? (
-        <AngularComponentHost component={PamOrgNavSlotComponent} inputs={{ organization }} />
-      ) : null;
+      return organization ? <PamOrgNavSlot organization={organization} /> : null;
     case "free-families":
-      return <AngularComponentHost component={BillingFreeFamiliesNavItemComponent} />;
+      return <FreeFamiliesNavItem />;
     default:
       return null;
   }

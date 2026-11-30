@@ -1,27 +1,20 @@
 import { jslibSafeProviders } from "@bitwarden/angular/services/jslib-providers";
 import { LazyServiceResolver } from "@bitwarden/angular/services/lazy-service-resolver";
-import { DialogService, ToastService } from "@bitwarden/components";
+import {
+  DialogService,
+  ReactDialogService,
+  ReactToastService,
+  ToastService,
+} from "@bitwarden/react-components";
 import { ContainerProvider, ServiceContainer } from "@bitwarden/react-core";
 import { webSafeProviders } from "@bitwarden/web-vault/app/core";
 
 import { BOOTSTRAP_TOKENS } from "./bootstrap";
 import { createWebServices } from "./create-web-services";
-import { bridgeContainerProviders } from "./headless-angular-host";
+import { reactContainerProviders } from "./react-container-providers";
+import { ROOT_INJECTABLE_SERVICE_PROVIDERS } from "./root-injectable-services";
+import { ROUTER_BOUND_ROOT_SERVICE_PROVIDERS } from "./router-seams/router-bound-root-services";
 import { webRouterSeamProviders } from "./router-seams/web-router-seams";
-
-/**
- * Tokens the container deliberately leaves to the headless Angular host. Each one is an
- * Angular-runtime service (CL dialogs/toasts, `Router`, the Angular logging recorder, the key
- * management dialog module). Anything else that goes unresolved is a hole in the container.
- */
-const HOST_TOKEN_NAMES = new Set([
-  "DialogService",
-  "ToastService",
-  "FlightRecorderService",
-  "FlightRecorderLogRecorderService",
-  "UserCryptoDialogService",
-  "UserKeyRotationService",
-]);
 
 const tokenName = (token: unknown) =>
   String((token as { name?: string; _desc?: string }).name ?? (token as { _desc?: string })._desc);
@@ -33,14 +26,17 @@ describe("createWebServices", () => {
   const lists = [
     jslibSafeProviders,
     webSafeProviders,
+    reactContainerProviders,
     webRouterSeamProviders,
+    ROOT_INJECTABLE_SERVICE_PROVIDERS,
+    ROUTER_BOUND_ROOT_SERVICE_PROVIDERS,
   ] as unknown as Def[][];
 
-  it("resolves every dependency from the container, except the named Angular host tokens", () => {
+  it("resolves every declared dependency from the container", () => {
     const missing = new Set<string>();
     for (const def of lists.flat()) {
       for (const dep of def.deps ?? []) {
-        if (!container.has(dep) && !HOST_TOKEN_NAMES.has(tokenName(dep))) {
+        if (!container.provides(dep)) {
           missing.add(`${tokenName(def.provide)} -> ${tokenName(dep)}`);
         }
       }
@@ -48,11 +44,10 @@ describe("createWebServices", () => {
     expect([...missing]).toEqual([]);
   });
 
-  it("builds every token React's start-up needs, or leaves it to the host", () => {
+  it("owns every token React's start-up needs and has one definition per token", () => {
     const missing = BOOTSTRAP_TOKENS.filter((t) => !container.has(t)).map(tokenName);
-    // Both are Angular classes the headless host provides: the scheduler needs the Angular Router,
-    // and VersionService is `providedIn: "root"`.
-    expect(missing.sort()).toEqual(["EncryptedMigrationsSchedulerService", "VersionService"]);
+    expect(missing).toEqual([]);
+    expect(new Set(container.tokens()).size).toBe(container.tokens().length);
   });
 
   it("only repeats a token inside one list where it already did (last one wins, as in Angular)", () => {
@@ -66,7 +61,7 @@ describe("createWebServices", () => {
         seen.add(def.provide);
       }
     }
-    expect([...repeated]).toEqual(["ActionsService"]);
+    expect([...repeated]).toEqual([]);
   });
 
   it("applies web overrides over the shared list, and layers over both", () => {
@@ -82,26 +77,9 @@ describe("createWebServices", () => {
     expect(container.get(LazyServiceResolver)).toBe(container);
   });
 
-  it("keeps the Angular bridge from re-entering the container for host-owned tokens", () => {
-    const hostOwned = new Set(container.hostResolvedProviders().map((d) => d.provide));
-    expect(hostOwned.size).toBeGreaterThan(0);
-    const providers = bridgeContainerProviders(container) as {
-      provide: unknown;
-      useFactory?: unknown;
-    }[];
-    for (const p of providers) {
-      if (hostOwned.has(p.provide)) {
-        expect(p.useFactory).toBeUndefined();
-      }
-    }
-    expect(providers.filter((p) => p.useFactory).length).toBe(
-      container.tokens().length - hostOwned.size,
-    );
-  });
-
-  it("does not provide the Angular-only CL services itself", () => {
-    expect(container.has(DialogService)).toBe(false);
-    expect(container.has(ToastService)).toBe(false);
+  it("owns the React dialog and toast services", () => {
+    expect(container.get(DialogService)).toBeInstanceOf(ReactDialogService);
+    expect(container.get(ToastService)).toBeInstanceOf(ReactToastService);
   });
 
   it("is a ServiceContainer with the bit layer composing on top", () => {

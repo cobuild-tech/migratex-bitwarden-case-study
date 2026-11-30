@@ -1,17 +1,19 @@
 import { Injector } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
 import { act, fireEvent, screen } from "@testing-library/react";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { PopoverAnchor } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { AccessIntelligenceCoachmarkStepId } from "./access-intelligence-coachmark-step";
 import { AccessIntelligenceCoachmark } from "./access-intelligence-coachmark.react";
 import { AccessIntelligenceCoachmarkService } from "./access-intelligence-coachmark.service";
 import { mockComputedStyle } from "./dialog-test-utils.react";
 import { OnboardingService } from "./services/onboarding.service";
+
+let testInjector: TestInjector;
 
 const Step = AccessIntelligenceCoachmarkStepId;
 
@@ -21,14 +23,12 @@ async function setup(stepId: AccessIntelligenceCoachmarkStepId) {
     isAICoachmarkTourCompleted: jest.fn().mockResolvedValue(false),
     setAICoachmarkTourCompleted: jest.fn().mockResolvedValue(undefined),
   };
-  TestBed.configureTestingModule({
-    providers: [
-      AccessIntelligenceCoachmarkService,
-      { provide: OnboardingService, useValue: onboarding },
-      { provide: I18nService, useValue: { t: (key: string) => key } },
-    ],
-  });
-  const service = TestBed.inject(AccessIntelligenceCoachmarkService);
+  testInjector = new TestInjector([
+    AccessIntelligenceCoachmarkService,
+    { provide: OnboardingService, useValue: onboarding },
+    { provide: I18nService, useValue: { t: (key: string) => key } },
+  ]);
+  const service = testInjector.get(AccessIntelligenceCoachmarkService);
   await service.startTour("org" as OrganizationId);
   service.activeStepId.set(stepId);
 
@@ -45,9 +45,9 @@ async function setup(stepId: AccessIntelligenceCoachmarkStepId) {
   }
   renderWithServices(<Host />, [
     [AccessIntelligenceCoachmarkService, service],
-    [Injector, TestBed.inject(Injector)],
+    [Injector, testInjector.injector],
   ]);
-  await act(async () => TestBed.tick());
+  await act(async () => testInjector.flushEffects());
   return { service, onboarding };
 }
 
@@ -70,7 +70,7 @@ describe("AccessIntelligenceCoachmark", () => {
     const { service } = await setup(Step.MonitorActivity);
     expect(screen.queryByRole("button", { name: "back" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "next" }));
-    await act(async () => TestBed.tick());
+    await act(async () => testInjector.flushEffects());
     expect(service.activeStepId()).toBe(Step.PrioritizeRisks);
   });
 
@@ -78,14 +78,14 @@ describe("AccessIntelligenceCoachmark", () => {
     const { service } = await setup(Step.CriticalApplications);
     expect(screen.getByText("coachmarkStepIndicator:3:5")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "back" }));
-    await act(async () => TestBed.tick());
+    await act(async () => testInjector.flushEffects());
     expect(service.activeStepId()).toBe(Step.PrioritizeRisks);
   });
 
   it("shows done on the last step and completes the tour", async () => {
     const { service, onboarding } = await setup(Step.RunReport);
     fireEvent.click(screen.getByRole("button", { name: "done" }));
-    await act(async () => TestBed.tick());
+    await act(async () => testInjector.flushEffects());
     expect(service.isRunning()).toBe(false);
     expect(onboarding.setAICoachmarkTourCompleted).toHaveBeenCalled();
   });
@@ -93,7 +93,7 @@ describe("AccessIntelligenceCoachmark", () => {
   it("the close button skips the tour", async () => {
     const { service, onboarding } = await setup(Step.HelpMembers);
     fireEvent.click(screen.getByRole("button", { name: "close" }));
-    await act(async () => TestBed.tick());
+    await act(async () => testInjector.flushEffects());
     expect(service.isRunning()).toBe(false);
     expect(onboarding.setAICoachmarkTourCompleted).toHaveBeenCalled();
   });

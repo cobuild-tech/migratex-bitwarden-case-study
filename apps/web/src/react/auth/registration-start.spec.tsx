@@ -15,11 +15,11 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
+import { ToastService } from "@bitwarden/react-components";
 import {
   ANON_LAYOUT_DEFAULTS,
   AnonLayoutWrapperDataService,
   DialogService,
-  ToastService,
 } from "@bitwarden/components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 

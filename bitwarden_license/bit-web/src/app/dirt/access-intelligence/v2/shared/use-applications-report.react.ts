@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Observable, ObservedValueOf, Observer, Subscription } from "rxjs";
 
-import {
-  AccessIntelligenceDataService,
-  DrawerStateService,
-} from "@bitwarden/bit-common/dirt/access-intelligence";
+import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/access-intelligence-data.service";
+import { DrawerStateService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/drawer-state.service";
 import { TableDataSource } from "@bitwarden/react-components";
 import { useService } from "@bitwarden/react-core";
 

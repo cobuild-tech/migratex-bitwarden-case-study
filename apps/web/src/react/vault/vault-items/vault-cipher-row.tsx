@@ -1,4 +1,4 @@
-import { MouseEvent as ReactMouseEvent, useMemo, useRef } from "react";
+import { ComponentType, MouseEvent as ReactMouseEvent, useMemo, useRef } from "react";
 import { firstValueFrom, Observable, of } from "rxjs";
 
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
@@ -25,20 +25,15 @@ import {
   Tooltip,
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/react-core";
-import { ShareItemService, ShareLinkService } from "@bitwarden/tools-share";
-import {
-  OrganizationNameBadge,
-  PremiumBadge,
-  VaultIcon,
-  VaultItemCopyActions,
-  vfo1IconClass,
-  vfo1Key,
-} from "@bitwarden/vault-react";
+import { ShareItemService } from "@bitwarden/tools-share/services/share-item.service";
+import { ShareLinkService } from "@bitwarden/tools-share/services/share-link.service";
+import { OrganizationNameBadge, VaultItemCopyActions } from "@bitwarden/vault-react";
+import { PremiumBadge, VaultIcon } from "@bitwarden/vault/react/vault-icon";
+import { vfo1IconClass, vfo1Key } from "@bitwarden/vault/react/collection-folder-dialogs-data";
 
 import type { VaultItemEvent } from "../../../app/vault/components/vault-items/vault-item-event";
 import type { VaultRowLeaseBadge } from "../../../app/vault/components/vault-items/vault-row-lease-badge.token";
 import { CollectionNameBadge } from "../../admin-console/collections/collection-badges";
-import { AngularComponentHost } from "../../angular-component-host";
 
 import { openRowMenu, RowCell, stopProp } from "./vault-collection-row";
 import {
@@ -103,6 +98,7 @@ export function VaultCipherRow<C extends CipherViewLike>(props: VaultCipherRowPr
     onEvent,
     vfo1,
   } = props;
+  const LeaseBadge = leaseBadge as unknown as ComponentType<{ cipher: C }> | null | undefined;
   const { t } = useI18n();
   const i18n = useService(I18nService);
   const navigate = useNavigate();
@@ -277,7 +273,7 @@ export function VaultCipherRow<C extends CipherViewLike>(props: VaultCipherRowPr
       )}
       {showControlledAccess && (
         <RowCell className="tw-hidden lg:tw-table-cell" onContextMenu={onContextMenu}>
-          {leaseBadge && <AngularComponentHost component={leaseBadge} inputs={{ cipher }} />}
+          {LeaseBadge && <LeaseBadge cipher={cipher} />}
         </RowCell>
       )}
       <RowCell className="tw-text-right" onContextMenu={onContextMenu}>

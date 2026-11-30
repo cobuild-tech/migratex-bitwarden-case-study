@@ -10,7 +10,7 @@ import {
 } from "@bitwarden/admin-console/common";
 import { DefaultLoginViaWebAuthnComponentService } from "@bitwarden/angular/auth/login-via-webauthn/default-login-via-webauthn-component.service";
 import { LoginViaWebAuthnComponentService } from "@bitwarden/angular/auth/login-via-webauthn/login-via-webauthn-component.service";
-import { ChangePasswordService } from "@bitwarden/angular/auth/password-management/change-password";
+import { ChangePasswordService } from "@bitwarden/angular/auth/password-management/change-password/change-password.service.abstraction";
 import { SetInitialPasswordService } from "@bitwarden/angular/auth/password-management/set-initial-password/set-initial-password.service.abstraction";
 import { PremiumInterestStateService } from "@bitwarden/angular/billing/services/premium-interest/premium-interest-state.service.abstraction";
 import { SafeProvider, safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
@@ -26,12 +26,10 @@ import {
   SYSTEM_LANGUAGE,
   WINDOW,
 } from "@bitwarden/angular/services/injection-tokens";
-import {
-  LoginDecryptionOptionsService,
-  RegistrationFinishService as RegistrationFinishServiceAbstraction,
-  SsoComponentService,
-  TwoFactorAuthDuoComponentService,
-} from "@bitwarden/auth/angular";
+import { LoginDecryptionOptionsService } from "@bitwarden/auth/angular/login-decryption-options/login-decryption-options.service";
+import { RegistrationFinishService as RegistrationFinishServiceAbstraction } from "@bitwarden/auth/angular/registration/registration-finish/registration-finish.service";
+import { SsoComponentService } from "@bitwarden/auth/angular/sso/sso-component.service";
+import { TwoFactorAuthDuoComponentService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-duo/two-factor-auth-duo-component.service";
 import {
   InternalUserDecryptionOptionsServiceAbstraction,
   LoginEmailService,
@@ -90,6 +88,7 @@ import {
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService as I18nServiceAbstraction } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { RegisterSdkService } from "@bitwarden/common/platform/abstractions/sdk/register-sdk.service";
 import { SdkClientFactory } from "@bitwarden/common/platform/abstractions/sdk/sdk-client-factory";
@@ -118,19 +117,18 @@ import {
   DefaultThemeStateService,
   ThemeStateService,
 } from "@bitwarden/common/platform/theming/theme-state.service";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import {
   BiometricsService,
   KdfConfigService,
   KeyService as KeyServiceAbstraction,
 } from "@bitwarden/key-management";
-import {
-  LockComponentService,
-  WebAuthnPrfUnlockService,
-  DefaultWebAuthnPrfUnlockService,
-  SessionTimeoutSettingsComponentService,
-} from "@bitwarden/key-management-ui";
+import { DefaultWebAuthnPrfUnlockService } from "@bitwarden/key-management-ui/lock/services/default-webauthn-prf-unlock.service";
+import { LockComponentService } from "@bitwarden/key-management-ui/lock/services/lock-component.service";
+import { WebAuthnPrfUnlockService } from "@bitwarden/key-management-ui/lock/services/webauthn-prf-unlock.service";
+import { SessionTimeoutSettingsComponentService } from "@bitwarden/key-management-ui/session-timeout/services/session-timeout-settings-component.service";
 // eslint-disable-next-line no-restricted-imports
 import {
   CryptoFunctionService,
@@ -146,43 +144,40 @@ import {
   ShareItemDrawerPresenter,
 } from "@bitwarden/tools-share";
 import { LockService, UnlockService } from "@bitwarden/unlock";
+import { CipherFormGenerationService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-generation.service";
+import { VFO1_FILTERS_STEP } from "@bitwarden/vault/components/coachmark/tours/vfo1-walkthrough-tour";
+import { DefaultSshImportPromptService } from "@bitwarden/vault/services/default-ssh-import-prompt.service";
+import { DefaultVaultNavService } from "@bitwarden/vault/services/default-vault-nav.service";
+import { PasswordRepromptService } from "@bitwarden/vault/services/password-reprompt.service";
+import { SHARE_ITEM_ENTRY_POINT } from "@bitwarden/vault/tokens/share-item-entry-point.token";
+import { SshImportPromptService } from "@bitwarden/vault/services/ssh-import-prompt.service";
+import { VaultNavService } from "@bitwarden/vault/services/vault-nav.service";
 import {
-  CipherFormGenerationService,
-  DefaultSshImportPromptService,
-  DefaultVaultNavService,
-  PasswordRepromptService,
-  SHARE_ITEM_ENTRY_POINT,
-  SshImportPromptService,
-  VAULT_NAV_ORGANIZATION_OPTIONS,
-  VaultNavService,
-  VFO1_FILTERS_STEP,
   VFO1_SHARED_FOLDERS_STEP,
   VFO1_SWITCH_PRODUCTS_STEP,
   VFO1_VAULT_LIST_STEP,
   VFO1_WALKTHROUGH_STEPS,
-} from "@bitwarden/vault";
-import { OrganizationOptionsComponent } from "@bitwarden/web-vault/app/vault/individual-vault/vault-filter/components/organization-options.component";
+} from "@bitwarden/vault/components/coachmark/tours/vfo1-walkthrough-tour";
 import { WebCipherFormGenerationService } from "@bitwarden/web-vault/app/vault/services/web-cipher-form-generation.service";
+
 import { flagEnabled } from "../../utils/flags";
 import {
   ossPolicyEditRegister,
   POLICY_EDIT_REGISTER,
-} from "../admin-console/organizations/policies";
-import {
-  LinkSsoService,
-  WebChangePasswordService,
-  WebDeepLinkRedirectService,
-  WebLoginDecryptionOptionsService,
-  WebRegistrationFinishService,
-  WebSetInitialPasswordService,
-  WebTwoFactorAuthDuoComponentService,
-} from "../auth";
+} from "../../react/admin-console/policies/policy-register";
+import { LinkSsoService } from "../auth/core/services/link-sso.service";
+import { WebChangePasswordService } from "../auth/core/services/change-password/web-change-password.service";
+import { WebDeepLinkRedirectService } from "../auth/core/services/deep-link-redirect/web-deep-link-redirect.service";
+import { WebLoginDecryptionOptionsService } from "../auth/core/services/login-decryption-options/web-login-decryption-options.service";
+import { WebSetInitialPasswordService } from "../auth/core/services/password-management/set-initial-password/web-set-initial-password.service";
+import { WebRegistrationFinishService } from "../auth/core/services/registration/web-registration-finish.service";
+import { WebTwoFactorAuthDuoComponentService } from "../auth/core/services/two-factor-auth/web-two-factor-auth-duo-component.service";
 import { WebSsoComponentService } from "../auth/core/services/login/web-sso-component.service";
 import { WebPremiumInterestStateService } from "../billing/services/premium-interest/web-premium-interest-state.service";
 import { HtmlStorageService } from "../core/html-storage.service";
 import { I18nService } from "../core/i18n.service";
 import { WebFileDownloadService } from "../core/web-file-download.service";
-import { EventService } from "../dirt/event-logs";
+import { EventService } from "../dirt/event-logs/services/event.service";
 import { UserKeyRotationService } from "../key-management/key-rotation/user-key-rotation.service";
 import { WebLockComponentService } from "../key-management/lock/services/web-lock-component.service";
 import { WebProcessReloadService } from "../key-management/services/web-process-reload.service";
@@ -193,6 +188,8 @@ import { WebMigrationRunner } from "../platform/web-migration-runner";
 import { WebSdkLoadService } from "../platform/web-sdk-load.service";
 import { WebStorageServiceProvider } from "../platform/web-storage-service.provider";
 import { WebSystemService } from "../platform/web-system.service";
+import { WebBrowserInteractionService } from "../vault/services/web-browser-interaction.service";
+
 import { ENV_URLS } from "./injection-tokens";
 import { RouterService } from "./router.service";
 import { WebPlatformUtilsService } from "./web-platform-utils.service";
@@ -232,7 +229,11 @@ export const webSafeProviders: SafeProvider[] = [
       DeepLinkRedirectService,
     ],
   }),
-  safeProvider(EventService),
+  safeProvider({
+    provide: EventService,
+    useClass: EventService,
+    deps: [I18nServiceAbstraction, PolicyService, AccountService, ConfigService],
+  }),
   safeProvider({
     provide: POLICY_EDIT_REGISTER,
     useValue: ossPolicyEditRegister,
@@ -281,12 +282,12 @@ export const webSafeProviders: SafeProvider[] = [
   safeProvider({
     provide: PlatformUtilsService,
     useClass: WebPlatformUtilsService,
-    useAngularDecorators: true,
+    deps: [I18nServiceAbstraction, MessagingService, LogService],
   }),
   safeProvider({
     provide: FileDownloadService,
     useClass: WebFileDownloadService,
-    useAngularDecorators: true,
+    deps: [PlatformUtilsService],
   }),
   safeProvider({
     provide: WindowStorageService,
@@ -450,9 +451,14 @@ export const webSafeProviders: SafeProvider[] = [
     deps: [RouterService, OrganizationInviteService],
   }),
   safeProvider({
+    provide: WebBrowserInteractionService,
+    useClass: WebBrowserInteractionService,
+    deps: [],
+  }),
+  safeProvider({
     provide: IpcService,
     useClass: WebIpcService,
-    deps: [],
+    deps: [LogService, PlatformUtilsService, WebBrowserInteractionService],
   }),
   safeProvider({
     provide: SharedUnlockSettingsService,
@@ -511,10 +517,6 @@ export const webSafeProviders: SafeProvider[] = [
     provide: VaultNavService,
     useClass: DefaultVaultNavService,
     deps: [],
-  }),
-  safeProvider({
-    provide: VAULT_NAV_ORGANIZATION_OPTIONS,
-    useValue: OrganizationOptionsComponent,
   }),
   safeProvider({
     provide: PremiumInterestStateService,

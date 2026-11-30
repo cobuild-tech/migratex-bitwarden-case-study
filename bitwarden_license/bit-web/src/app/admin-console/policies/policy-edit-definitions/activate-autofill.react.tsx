@@ -3,8 +3,8 @@ import { useI18n } from "@bitwarden/react-core";
 import {
   EnabledSwitch,
   enabledOnlyValues,
-  ReactPolicyEditor,
-} from "@bitwarden/web-vault/react/admin-console/policies";
+} from "@bitwarden/web-vault/react/admin-console/policies/editors/simple-toggle";
+import { ReactPolicyEditor } from "@bitwarden/web-vault/react/admin-console/policies/policy-editor";
 
 /** React port of `ActivateAutofillPolicyComponent`. */
 export const activateAutofillPolicyEditor: ReactPolicyEditor<null> = {

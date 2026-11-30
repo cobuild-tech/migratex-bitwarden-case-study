@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from "@angular/core";
 
 import { ClientType } from "@bitwarden/common/enums";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogRef, DialogService } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/components/dialog/dialog.contract";
 
 import {
   Cancel,

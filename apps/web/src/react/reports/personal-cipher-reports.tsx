@@ -27,10 +27,9 @@ import {
   VirtualTable,
 } from "@bitwarden/react-components";
 import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-core";
-import { IconComponent as VaultIconComponent } from "@bitwarden/angular/vault/components/icon.component";
-import { VaultItemDialogResult } from "@bitwarden/vault-react";
+import { VaultIcon } from "@bitwarden/vault/react/vault-icon";
+import { VaultItemDialogResult } from "@bitwarden/vault/react/vault-item-dialog-data";
 
-import { AngularComponentHost } from "../angular-component-host";
 import { WebHeader } from "../web-header";
 
 import {
@@ -345,10 +344,7 @@ function CipherReportPage<T extends CipherView>({
                   {(row) => (
                     <>
                       <TableCell>
-                        <AngularComponentHost
-                          component={VaultIconComponent}
-                          inputs={{ cipher: row }}
-                        />
+                        <VaultIcon cipher={row} />
                       </TableCell>
                       <TableCell className="tw-truncate tw-max-w-0">
                         <CipherName

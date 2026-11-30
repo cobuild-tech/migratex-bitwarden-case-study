@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { mock } from "jest-mock-extended";
 import { Subject } from "rxjs";
@@ -67,14 +66,11 @@ function setup(
     state[banner] = false;
   });
   const messages$ = new Subject<{ command: string }>();
-  const router = mock<Router>();
-  router.navigate.mockResolvedValue(true);
   const result = renderWithServices(
     <VaultBanners organizations={organizations} service={service} />,
     [
       [AccountService, mockAccountServiceWith(userId)],
       [MessageListener, { allMessages$: messages$ }],
-      [Router, router],
       [StateProvider, mock<StateProvider>()],
       [BillingAccountProfileStateService, mock<BillingAccountProfileStateService>()],
       [PlatformUtilsService, mock<PlatformUtilsService>()],
@@ -82,7 +78,7 @@ function setup(
       [AuthRequestServiceAbstraction, mock<AuthRequestServiceAbstraction>()],
     ],
   );
-  return { ...result, service, messages$, router };
+  return { ...result, service, messages$ };
 }
 
 const closeButton = (id: string) =>
@@ -144,13 +140,12 @@ describe("VaultBanners", () => {
 
   it("renders a free trial warning per organization and opens payment details", async () => {
     const orgs = [{ id: "o1" }, { id: "o2" }] as Organization[];
-    const { router } = setup({}, orgs);
+    const { navigate } = setup({}, orgs);
     expect(screen.getByTestId("trial-o1").textContent).toBe("true");
     expect(screen.getByTestId("trial-o2")).toBeTruthy();
     await act(async () => freeTrialClick!());
-    expect(router.navigate).toHaveBeenCalledWith(
-      ["organizations", "o2", "billing", "payment-details"],
-      { state: { launchPaymentModalAutomatically: true } },
-    );
+    expect(navigate).toHaveBeenCalledWith(["organizations", "o2", "billing", "payment-details"], {
+      state: { launchPaymentModalAutomatically: true },
+    });
   });
 });

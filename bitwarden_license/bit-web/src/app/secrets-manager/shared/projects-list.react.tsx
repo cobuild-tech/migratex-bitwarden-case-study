@@ -3,11 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import { NoResults } from "@bitwarden/assets/svg";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogService } from "@bitwarden/components";
 import {
   Button,
   Checkbox,
   cx,
+  DialogService,
   Icon,
   IconButton,
   Link,
@@ -26,7 +26,7 @@ import {
   ToastService,
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
-import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
+import { openEntityEventsDialog } from "@bitwarden/web-vault/react/reports/entity-events-dialog";
 
 import { formatMediumDate } from "./medium-date";
 import { ProjectListView } from "../models/view/project-list.view";

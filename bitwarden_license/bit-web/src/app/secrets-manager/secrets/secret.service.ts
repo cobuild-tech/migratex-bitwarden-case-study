@@ -21,7 +21,7 @@ import { SecretListView } from "../models/view/secret-list.view";
 import { SecretProjectView } from "../models/view/secret-project.view";
 import { SecretView } from "../models/view/secret.view";
 import { AccessPolicyService } from "../shared/access-policies/access-policy.service";
-import { BulkOperationStatus } from "../shared/dialogs/bulk-status-dialog.component";
+import { BulkOperationStatus } from "../shared/dialogs/bulk-status-dialog.types";
 
 import { SecretRequest } from "./requests/secret.request";
 import { SecretListItemResponse } from "./responses/secret-list-item.response";

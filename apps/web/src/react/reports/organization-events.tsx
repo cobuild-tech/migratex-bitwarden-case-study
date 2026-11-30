@@ -7,11 +7,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { formatDate } from "@angular/common";
 import { firstValueFrom, lastValueFrom, map, of, switchMap } from "rxjs";
 
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
 import {
@@ -32,21 +30,27 @@ import {
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
 import {
   Badge,
   Button,
   Callout,
-  DialogService as ReactDialogService,
+  DialogService,
   FormField,
   Input,
   Table,
   TableCell,
   TableRow,
 } from "@bitwarden/react-components";
-import { useI18n, useNavigate, useParams, useService } from "@bitwarden/react-core";
+import {
+  formatDate,
+  formatUserName,
+  useI18n,
+  useNavigate,
+  useParams,
+  useService,
+} from "@bitwarden/react-core";
 
-import { openEntityEventsDialog } from "../../app/dirt/event-logs/components/entity-events/entity-events.component";
 import { placeholderEvents } from "../../app/dirt/event-logs/components/placeholder-events";
 import {
   collectLinkableMemberIds,
@@ -66,6 +70,7 @@ import {
   ChangePlanDialogResultType,
   openReactChangePlanDialog,
 } from "../billing/change-plan-dialog";
+import { openEntityEventsDialog } from "./entity-events-dialog";
 
 const EVENT_SYSTEM_USER_TO_TRANSLATION: Record<EventSystemUser, string | null> = {
   [EventSystemUser.SCIM]: null,
@@ -195,7 +200,6 @@ function OrganizationEvents({ organizationId }: { organizationId: string }) {
   const fileDownload = useService(FileDownloadService);
   const toast = useService(ToastService);
   const dialogs = useService(DialogService);
-  const reactDialogs = useService(ReactDialogService);
   const log = useService(LogService);
 
   const [defaults] = useState(() => eventService.getDefaultDateFilters());
@@ -306,11 +310,10 @@ function OrganizationEvents({ organizationId }: { organizationId: string }) {
 
   const load = useCallback(
     async (org: Organization) => {
-      const pipe = new UserNamePipe();
       const response = await organizationUsers.getAllMiniUserDetails(org.id);
       response.data.forEach((u) => {
         members.current.set(u.userId, {
-          name: pipe.transform(u),
+          name: formatUserName(u),
           email: u.email,
           organizationUserId: u.id,
         });
@@ -329,7 +332,7 @@ function OrganizationEvents({ organizationId }: { organizationId: string }) {
           );
           providerUsers?.data.forEach((u) => {
             members.current.set(u.userId, {
-              name: `${pipe.transform(u)} (${org.providerName})`,
+              name: `${formatUserName(u)} (${org.providerName})`,
               email: u.email,
             });
           });
@@ -426,7 +429,7 @@ function OrganizationEvents({ organizationId }: { organizationId: string }) {
   };
   const changePlan = async () => {
     if (organization == null) return;
-    const ref = openReactChangePlanDialog(reactDialogs, {
+    const ref = openReactChangePlanDialog(dialogs, {
       organizationId,
       subscription: subscription.current!,
       productTierType: organization.productTierType,

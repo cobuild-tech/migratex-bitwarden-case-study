@@ -26,7 +26,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
-import { ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";

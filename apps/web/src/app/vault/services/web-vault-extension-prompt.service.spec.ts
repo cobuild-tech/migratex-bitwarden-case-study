@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { BehaviorSubject } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -7,6 +6,7 @@ import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
 import { StateProvider } from "@bitwarden/state";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { WebVaultExtensionPromptDialogComponent } from "../components/web-vault-extension-prompt/web-vault-extension-prompt-dialog.component";
 
@@ -14,6 +14,11 @@ import { WebBrowserInteractionService } from "./web-browser-interaction.service"
 import { WebVaultExtensionPromptService } from "./web-vault-extension-prompt.service";
 
 describe("WebVaultExtensionPromptService", () => {
+  let testInjector: TestInjector;
+
+  afterEach(() => {
+    testInjector?.destroy();
+  });
   let service: WebVaultExtensionPromptService;
 
   const mockUserId = "user-123" as UserId;
@@ -37,44 +42,42 @@ describe("WebVaultExtensionPromptService", () => {
     activeAccountSubject.next({ id: mockUserId, creationDate: mockAccountCreationDate });
     serverSettings$ = new BehaviorSubject<ServerSettings | null>(new ServerSettings());
 
-    TestBed.configureTestingModule({
-      providers: [
-        WebVaultExtensionPromptService,
-        {
-          provide: StateProvider,
-          useValue: {
-            getUser,
-          },
+    testInjector = new TestInjector([
+      WebVaultExtensionPromptService,
+      {
+        provide: StateProvider,
+        useValue: {
+          getUser,
         },
-        {
-          provide: WebBrowserInteractionService,
-          useValue: {
-            extensionInstalled$: extensionInstalled$.asObservable(),
-          },
+      },
+      {
+        provide: WebBrowserInteractionService,
+        useValue: {
+          extensionInstalled$: extensionInstalled$.asObservable(),
         },
-        {
-          provide: AccountService,
-          useValue: {
-            activeAccount$: activeAccountSubject.asObservable(),
-          },
+      },
+      {
+        provide: AccountService,
+        useValue: {
+          activeAccount$: activeAccountSubject.asObservable(),
         },
-        {
-          provide: ConfigService,
-          useValue: {
-            getFeatureFlag,
-            serverSettings$: serverSettings$.asObservable(),
-          },
+      },
+      {
+        provide: ConfigService,
+        useValue: {
+          getFeatureFlag,
+          serverSettings$: serverSettings$.asObservable(),
         },
-        {
-          provide: DialogService,
-          useValue: {
-            open: jest.fn(),
-          },
+      },
+      {
+        provide: DialogService,
+        useValue: {
+          open: jest.fn(),
         },
-      ],
-    });
+      },
+    ]);
 
-    service = TestBed.inject(WebVaultExtensionPromptService);
+    service = testInjector.get(WebVaultExtensionPromptService);
   });
 
   describe("conditionallyPromptUserForExtension", () => {

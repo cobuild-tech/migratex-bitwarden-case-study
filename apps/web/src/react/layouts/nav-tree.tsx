@@ -8,7 +8,7 @@ import {
   useSideNav,
 } from "@bitwarden/react-components";
 import { useActiveFlags, useI18n, useRouteHref } from "@bitwarden/react-core";
-import { useCoachmarkAnchor } from "@bitwarden/vault-react";
+import { useCoachmarkAnchor } from "@bitwarden/vault/react/vault-coachmark";
 
 import { CoachmarkStep, NavEntry } from "./layout-models";
 

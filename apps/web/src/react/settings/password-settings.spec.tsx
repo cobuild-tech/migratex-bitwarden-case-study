@@ -21,7 +21,11 @@ import {
   WebauthnLoginSettings,
 } from "./password-settings";
 
-jest.mock("../angular-component-host", () => ({ AngularComponentHost: () => null }));
+// The change-password form has its own spec; this page only hosts it.
+jest.mock("../auth/change-password", () => ({
+  ChangePasswordPage: () => <div>change-password-form</div>,
+}));
+
 jest.mock("../auth/user-verification-form-input", () => ({
   UserVerificationFormInput: ({
     onChange,

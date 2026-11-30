@@ -1,9 +1,7 @@
 import { ReactElement, useEffect } from "react";
 
-import {
-  DrawerType,
-  AccessIntelligenceDataService,
-} from "@bitwarden/bit-common/dirt/access-intelligence";
+import { DrawerType } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/drawer-state.service";
+import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/access-intelligence-data.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogService, PopoverAnchor } from "@bitwarden/react-components";
 import { useI18n, useObservable, useService } from "@bitwarden/react-core";

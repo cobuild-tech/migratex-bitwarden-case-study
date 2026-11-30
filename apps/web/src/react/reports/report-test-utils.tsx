@@ -12,6 +12,8 @@ import {
   ServicesProvider,
 } from "@bitwarden/react-core";
 
+import { withWebHeaderTestServices } from "../web-header-test-services";
+
 /** Test-only harness shared by the Unit 15 RTL specs (same shape as `reports.spec.tsx`). */
 export const reportI18n = {
   t: (key: string, p1?: string | number, p2?: string | number) =>
@@ -45,6 +47,7 @@ export function renderReport(
 ) {
   services.set(I18nService, i18n);
   if (!services.has(ConfigService)) services.set(ConfigService, reportConfig(vfo1));
+  withWebHeaderTestServices(services);
   const locator: ServiceLocator = {
     get: <T,>(token: abstract new (...args: never[]) => T) => {
       const service = services.get(token);

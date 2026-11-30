@@ -8,7 +8,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogRef, DialogScope, DialogService, ToastService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 
@@ -62,7 +61,6 @@ describe("TrashPage", () => {
       [
         [SecretService, { secret$: new BehaviorSubject(null), getTrashedSecrets }],
         [DialogService, { open, closeAll }],
-        [AngularDialogService, { open: jest.fn() }],
         [PlatformUtilsService, {}],
         [I18nService, { t: (key: string) => key, translationLocale: "en-US" }],
         [ConfigService, { getFeatureFlag$: () => of(false) }],

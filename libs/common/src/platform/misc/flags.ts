@@ -17,8 +17,6 @@ export type SharedDevFlags = {
   testPhishingUrls: string[];
   /** Nested settings object standing in for a device-management profile the host cannot supply. */
   managedSettingsDevSource?: Record<string, unknown>;
-  /** Ids of routes served by their React port instead of Angular (Angular → React migration). */
-  reactRoutes?: string[];
 };
 
 function getFlags<T>(envFlags: string | T): T {

@@ -3,17 +3,19 @@ import { distinctUntilChanged, map } from "rxjs/operators";
 
 import { CipherId, OrganizationId } from "@bitwarden/common/types/guid";
 
-import { getAtRiskApplicationList, getAtRiskMemberList } from "../../helpers";
+import {
+  getAtRiskApplicationList,
+  getAtRiskMemberList,
+} from "../../helpers/risk-insights-data-mappers";
+import { DrawerDetails, DrawerType } from "../../models/drawer-models.types";
+import { RiskInsightsEnrichedData } from "../../models/report-data-service.types";
 import {
   ReportState,
-  DrawerDetails,
-  DrawerType,
-  RiskInsightsEnrichedData,
   ReportStatus,
   ReportProgress,
   ApplicationHealthReportDetail,
   OrganizationReportApplication,
-} from "../../models";
+} from "../../models/report-models";
 import { RiskInsightsOrchestratorService } from "../domain/risk-insights-orchestrator.service";
 
 export class RiskInsightsDataService {

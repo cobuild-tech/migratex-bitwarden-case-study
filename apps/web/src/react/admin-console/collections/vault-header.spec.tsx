@@ -1,4 +1,3 @@
-import { Router, UrlTree } from "@angular/router";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
@@ -16,7 +15,7 @@ import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
-import { DialogService as AngularDialogService, DialogRef } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/react-components";
 import { All, RoutedVaultFilterModel } from "@bitwarden/vault";
 
 import { CollectionDialogTabType } from "../../../app/admin-console/organizations/shared/components/collection-dialog";
@@ -44,7 +43,8 @@ type MenuProps = {
   onAddItemDialog: () => void;
 };
 let lastHost: MenuProps | undefined;
-jest.mock("@bitwarden/vault-react", () => ({
+jest.mock("@bitwarden/vault/react/new-item-menu", () => ({
+  ...jest.requireActual("@bitwarden/vault/react/new-item-menu"),
   NewCipherMenu: (props: MenuProps) => {
     lastHost = props;
     return <div data-testid="new-cipher-menu" />;
@@ -291,23 +291,22 @@ describe("org VaultHeader (React)", () => {
   });
 
   describe("component", () => {
-    let dialogs: MockProxy<AngularDialogService>;
+    let dialogs: MockProxy<DialogService>;
     let collectionAdmin: MockProxy<CollectionAdminService>;
     let accounts: ReturnType<typeof mockAccountServiceWith>;
-    let router: MockProxy<Router>;
+    let createHref: jest.Mock;
     let vfo1: boolean;
 
     beforeEach(() => {
       lastHost = undefined;
       vfo1 = false;
-      dialogs = mock<AngularDialogService>();
+      dialogs = mock<DialogService>();
       collectionAdmin = mock<CollectionAdminService>();
       accounts = mockAccountServiceWith(userId);
-      router = mock<Router>();
-      router.createUrlTree.mockImplementation(
-        (_c, extras) => JSON.stringify(extras?.queryParams) as unknown as UrlTree,
+      createHref = jest.fn(
+        (_c: unknown, options?: { queryParams?: unknown }) =>
+          `#/vault?${JSON.stringify(options?.queryParams)}`,
       );
-      router.serializeUrl.mockImplementation((tree) => `/vault?${tree as unknown as string}`);
     });
 
     const renderHeader = (props: Partial<VaultHeaderProps> = {}) => {
@@ -316,11 +315,13 @@ describe("org VaultHeader (React)", () => {
         <VaultHeader filter={rootFilter} organization={makeOrg()} {...props} />,
         [
           [ConfigService, config],
-          [AngularDialogService, dialogs],
+          [DialogService, dialogs],
           [CollectionAdminService, collectionAdmin],
           [AccountService, accounts],
-          [Router, router],
         ],
+        {},
+        {},
+        { createHref },
       );
     };
 
@@ -346,7 +347,7 @@ describe("org VaultHeader (React)", () => {
         ["Root", '#/vault?{"collectionId":"root","sharedFolderId":null}'],
       ]);
       expect(document.querySelector("bit-breadcrumbs button:not([aria-label])")).toBeNull();
-      expect(router.createUrlTree).toHaveBeenCalledWith(
+      expect(createHref).toHaveBeenCalledWith(
         [],
         expect.objectContaining({ queryParamsHandling: "merge" }),
       );

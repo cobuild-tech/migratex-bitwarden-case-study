@@ -14,7 +14,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { CipherId, UserId } from "@bitwarden/common/types/guid";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { cipherInScope, VaultScope } from "@bitwarden/vault";
+import { cipherInScope, VaultScope } from "@bitwarden/vault/models/vault-scope";
 
 import { ItemDeepLink, ItemDeepLinkAction } from "../../utils/item-deep-link";
 

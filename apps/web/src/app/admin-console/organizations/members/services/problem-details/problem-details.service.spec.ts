@@ -1,8 +1,8 @@
-import { TestBed } from "@angular/core/testing";
 import { FormBuilder } from "@angular/forms";
 
 import { ProblemDetailsErrorResponse } from "@bitwarden/common/models/response/problem-details-error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { ProblemDetailsService } from "./problem-details.service";
 
@@ -20,6 +20,8 @@ const EMAIL_FIELD_MAP = {
   },
 };
 
+let testInjector: TestInjector;
+
 describe("ProblemDetailsService", () => {
   let service: ProblemDetailsService;
   let i18nService: jest.Mocked<I18nService>;
@@ -28,11 +30,12 @@ describe("ProblemDetailsService", () => {
   beforeEach(() => {
     i18nService = { t: jest.fn((key: string) => key) } as any;
 
-    TestBed.configureTestingModule({
-      providers: [ProblemDetailsService, { provide: I18nService, useValue: i18nService }],
-    });
+    testInjector = new TestInjector([
+      ProblemDetailsService,
+      { provide: I18nService, useValue: i18nService },
+    ]);
 
-    service = TestBed.inject(ProblemDetailsService);
+    service = testInjector.get(ProblemDetailsService);
     fb = new FormBuilder();
   });
 

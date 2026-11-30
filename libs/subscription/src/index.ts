@@ -8,3 +8,4 @@ export * from "./components/storage-card/storage-card.component";
 export * from "./types/bitwarden-subscription";
 export * from "./types/storage";
 export * from "./types/subscription-preview";
+export * from "./types/card-actions";

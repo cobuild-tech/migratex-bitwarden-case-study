@@ -10,8 +10,14 @@ import {
 } from "react";
 import { firstValueFrom, lastValueFrom, map, Observable, switchMap } from "rxjs";
 
-import { TwoFactorIconComponent } from "@bitwarden/angular/auth/components/two-factor-icon.component";
-import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
+import {
+  BitSvg,
+  EmailCodeSentIcon,
+  TwoFactorAuthAuthenticatorIcon,
+  TwoFactorAuthDuoIcon,
+  TwoFactorAuthWebAuthnIcon,
+  TwoFactorAuthYubicoIcon,
+} from "@bitwarden/assets/svg";
 import {
   getOrganizationById,
   OrganizationService,
@@ -80,6 +86,7 @@ import {
   ItemGroup,
   Link,
   Spinner,
+  Svg,
   ToastService,
   Typography,
   Validators,
@@ -89,10 +96,16 @@ import {
   useDialogRef,
 } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useObservable, useParams, useService } from "@bitwarden/react-core";
+import { PremiumBadge } from "@bitwarden/vault/react/vault-icon";
 
 import { UserVerificationFormInput } from "../auth/user-verification-form-input";
-import { AngularComponentHost } from "../angular-component-host";
 import { WebHeader } from "../web-header";
+
+type QRiousConstructor = new (options: {
+  element: HTMLElement;
+  value: string;
+  size: number;
+}) => unknown;
 
 type ProviderRow = {
   type: TwoFactorProviderType;
@@ -101,6 +114,15 @@ type ProviderRow = {
   enabled: boolean;
   premium: boolean;
   sort: number;
+};
+
+const TWO_FACTOR_ICONS: Partial<Record<TwoFactorProviderType, BitSvg>> = {
+  [TwoFactorProviderType.Authenticator]: TwoFactorAuthAuthenticatorIcon,
+  [TwoFactorProviderType.Duo]: TwoFactorAuthDuoIcon,
+  [TwoFactorProviderType.Email]: EmailCodeSentIcon,
+  [TwoFactorProviderType.OrganizationDuo]: TwoFactorAuthDuoIcon,
+  [TwoFactorProviderType.WebAuthn]: TwoFactorAuthWebAuthnIcon,
+  [TwoFactorProviderType.Yubikey]: TwoFactorAuthYubicoIcon,
 };
 
 type VerifyDialogData = { type: TwoFactorProviderType; organizationId?: string };
@@ -420,7 +442,9 @@ export function TwoFactorAuthenticatorDialog() {
     let current = true;
     const draw = async () => {
       try {
-        if (typeof window.QRious === "undefined") {
+        if (
+          typeof (window as typeof window & { QRious?: QRiousConstructor }).QRious === "undefined"
+        ) {
           await new Promise<void>((resolve, reject) => {
             script.onload = () => resolve();
             script.onerror = () => reject(new Error(t("twoStepAuthenticatorQRCanvasError")));
@@ -428,7 +452,8 @@ export function TwoFactorAuthenticatorDialog() {
         }
         const email = await firstValueFrom(accounts.activeAccount$.pipe(map((a) => a?.email)));
         if (!current || !canvas.current) return;
-        new window.QRious({
+        const QRious = (window as typeof window & { QRious: QRiousConstructor }).QRious;
+        new QRious({
           element: canvas.current,
           value: `otpauth://totp/Bitwarden:${Utils.encodeRFC3986URIComponent(email)}?secret=${encodeURIComponent(key)}&issuer=Bitwarden`,
           size: 160,
@@ -1338,10 +1363,9 @@ function TwoFactorProviderList({
           }
         >
           <div slot="start" className="tw-min-w-[120px] tw-flex tw-justify-center">
-            <AngularComponentHost
-              component={TwoFactorIconComponent}
-              inputs={{ provider: provider.type, name: provider.name }}
-            />
+            {TWO_FACTOR_ICONS[provider.type] && (
+              <Svg content={TWO_FACTOR_ICONS[provider.type]!} ariaLabel={provider.name} />
+            )}
           </div>
           <div bit-item-content="" className="tw-px-4">
             <h3 className="tw-mb-0">
@@ -1358,9 +1382,7 @@ function TwoFactorProviderList({
                   ariaLabel={t("enabled")}
                 />
               )}
-              {provider.premium && (
-                <AngularComponentHost component={PremiumBadgeComponent} className="tw-ml-2" />
-              )}
+              {provider.premium && <PremiumBadge />}
             </h3>
             <div className="tw-mt-2 tw-text-wrap">{provider.description}</div>
           </div>

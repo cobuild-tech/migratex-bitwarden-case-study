@@ -12,7 +12,15 @@ import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { AriaDisableDirective } from "../a11y";
 import { ariaDisableElement } from "../utils";
 
-import { AvatarColor, AvatarDefaultColors, getAvatarDefaultColor } from "./avatar-color";
+import {
+  AvatarColor,
+  defaultAvatarColors,
+  defaultAvatarHoverColors,
+  getAvatarDefaultColor,
+  isAvatarColor,
+} from "./avatar-color";
+
+export { defaultAvatarColors, defaultAvatarHoverColors, isAvatarColor };
 
 export type AvatarSize = "2xl" | "xl" | "lg" | "base" | "sm";
 
@@ -24,40 +32,6 @@ const sizeClasses: Record<AvatarSize, string[]> = {
   sm: ["tw-size-6", "tw-min-w-6"],
 };
 
-/**
- * Palette avatar color options. Prefer using these over custom colors. These are chosen for
- * cohesion with the rest of our Bitwarden color palette and for accessibility color contrast.
- * We reference color variables defined in tw-theme.css to ensure the avatar color handles light and
- * dark mode.
- */
-export const defaultAvatarColors: Record<AvatarColor, string> = {
-  teal: "#007c95",
-  coral: "#c71800",
-  brand: "#175ddc",
-  green: "#008236",
-  purple: "#8200db",
-};
-
-/**
- * Hover colors for each default avatar color, for use when the avatar is interactive. We reference
- * color variables defined in tw-theme.css to ensure the avatar color handles light and
- * dark mode.
- */
-export const defaultAvatarHoverColors: Record<AvatarColor, string> = {
-  teal: "#006278",
-  coral: "#a81400",
-  brand: "#0d43af",
-  green: "#016630",
-  purple: "#6e11b0",
-};
-
-// Typeguard to check if a given color is an AvatarColor
-export function isAvatarColor(color: string | undefined): color is AvatarColor {
-  if (color === undefined) {
-    return false;
-  }
-  return AvatarDefaultColors.includes(color as AvatarColor);
-}
 
 /**
  * The avatar component is a visual representation of a user profile. Color variations help users

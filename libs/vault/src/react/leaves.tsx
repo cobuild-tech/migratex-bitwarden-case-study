@@ -36,7 +36,7 @@ import {
   useService,
 } from "@bitwarden/react-core";
 
-import { getOrgIconForTier, OrgIconSize } from "../components/org-icon.directive";
+import { getOrgIconForTier, OrgIconSize } from "../components/org-icon";
 import { truncateFilename } from "../components/truncated-filename/truncate-filename";
 
 // ---------------------------------------------------------------------------------------------

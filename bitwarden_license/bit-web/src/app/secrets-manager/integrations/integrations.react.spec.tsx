@@ -19,8 +19,9 @@ beforeAll(() => {
 });
 
 jest.mock("../shared/new-menu.react", () => ({ NewMenu: () => <button>newMenu</button> }));
-jest.mock("@bitwarden/web-vault/react/angular-router-outlet", () => ({
-  AngularRouterOutlet: () => <div>routerOutlet</div>,
+jest.mock("react-router", () => ({
+  ...jest.requireActual("react-router"),
+  Outlet: () => <div>routerOutlet</div>,
 }));
 jest.mock("@bitwarden/web-vault/react/web-header", () => ({
   WebHeader: ({

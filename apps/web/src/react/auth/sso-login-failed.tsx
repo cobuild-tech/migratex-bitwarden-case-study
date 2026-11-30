@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { AnonLayoutWrapperDataService } from "@bitwarden/components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/react-core";
 import { Button, Typography } from "@bitwarden/react-components";
 import { useI18n, useNavigate, useQueryParams, useService } from "@bitwarden/react-core";
 

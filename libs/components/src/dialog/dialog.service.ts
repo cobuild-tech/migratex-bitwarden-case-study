@@ -17,6 +17,7 @@ import { LogService } from "@bitwarden/logging";
 import { isAtOrLargerThanBreakpoint } from "../utils/responsive-utils";
 
 import { CdkDialogRef, DialogConfig, DialogRef, DrawerRef } from "./dialog-ref";
+import { DialogService } from "./dialog.contract";
 import { DrawerService } from "./drawer.service";
 import { SimpleConfigurableDialogComponent } from "./simple-dialog/simple-configurable-dialog/simple-configurable-dialog.component";
 import { SimpleDialogOptions } from "./simple-dialog/types";
@@ -104,8 +105,9 @@ export class CenterPositionStrategy extends GlobalPositionStrategy {
   }
 }
 
+/** CDK implementation of the `DialogService` contract, registered by `DialogModule`. */
 @Injectable()
-export class DialogService {
+export class DefaultDialogService extends DialogService {
   private dialog = inject(CdkDialog);
   private drawerService = inject(DrawerService);
   private injector = inject(Injector);
@@ -117,6 +119,7 @@ export class DialogService {
   private defaultScrollStrategy = new CustomBlockScrollStrategy();
 
   constructor() {
+    super();
     /**
      * TODO: This logic should exist outside of `libs/components`.
      * @see https://bitwarden.atlassian.net/browse/CL-657
@@ -325,3 +328,5 @@ export class DialogService {
     });
   }
 }
+
+export { DialogService };

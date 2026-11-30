@@ -1,8 +1,8 @@
 /**
  * Every web vault route group from the migration's route map (.migration/plan.md), tagged with
- * the unit that ports it, and what the Angular vault does there when logged out. The logged-out
- * expectations were recorded from the Angular build with `SMOKE_DISCOVER=1`
- * (.migration/units/u03-characterization-e2e.md); a React port must match them.
+ * the unit that ports it, and what the web vault does there when logged out. The expectations were
+ * recorded from the Angular build with `SMOKE_DISCOVER=1` (.migration/units/u03-characterization-e2e.md);
+ * since u32 the React build is the only baseline, and the intended u31 differences are folded in.
  *
  * Ids in paths are placeholders. Logged out, no guard reads them. Logged in, they are replaced
  * with SMOKE_ORG_ID and SMOKE_PROVIDER_ID (see `resolveHash`).
@@ -191,9 +191,13 @@ export const ROUTES: SmokeRoute[] = [
   page("u18-auth-registration", "#/organization-invite-link-invalid", {
     heading: "Unable to join",
   }),
-  // Quirk: `recover` redirects to "recover-2fa" relative to the frontend layout's children,
-  // where it doesn't exist, so it falls through to the wildcard and on to the login page.
-  ...bouncesToLogin("u18-auth-registration", ["#/recover"]),
+  // `recover` redirects to "recover-2fa". The React router resolves the relative redirect
+  // against the parent URL, so it reaches that page (u31; Angular fell through to the login page).
+  ...bouncesToLogin("u18-auth-registration", ["#/recover"]).map((route) => ({
+    ...route,
+    landsOn: "#/recover-2fa",
+    heading: "Recover account two-step login",
+  })),
   ...bouncesToLogin("u18-auth-registration", [
     "#/verify-recover-delete",
     "#/verify-recover-delete-org",
@@ -226,11 +230,10 @@ export const ROUTES: SmokeRoute[] = [
   }),
 
   // u20: lock and keys
-  // Quirk: the route has no guard. Logged out, the component throws on the missing account and
-  // the app stays on its boot spinner.
+  // Quirk: the route has no guard. Logged out, the page throws on the missing account; the shell
+  // has already rendered, so the app still boots (u31; Angular hung on its boot spinner).
   page("u20-lock-and-keys", "#/confirm-key-connector-domain", {
-    boots: false,
-    knownErrors: [/Unhandled error in angular Error: Null or undefined account/],
+    knownErrors: [/Error: Null or undefined account/],
   }),
   ...bouncesToLogin("u20-lock-and-keys", ["#/login-initiated"]),
   // In the anon layout, outside deepLinkGuard: no link is saved.

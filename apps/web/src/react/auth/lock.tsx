@@ -16,7 +16,8 @@ import { SyncService } from "@bitwarden/common/platform/sync";
 import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
-import { AnonLayoutWrapperDataService, DialogService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/react-core";
 import {
   BiometricsService,
   BiometricsStatus,
@@ -27,11 +28,12 @@ import {
 import {
   LockComponentService,
   UnlockOptions,
-  WebAuthnPrfUnlockService,
-} from "@bitwarden/key-management-ui";
+} from "@bitwarden/key-management-ui/lock/services/lock-component.service";
+import { WebAuthnPrfUnlockService } from "@bitwarden/key-management-ui/lock/services/webauthn-prf-unlock.service";
 import {
   Button,
   BUTTON_SPINNER_DELAY_MS,
+  DialogService,
   FormField,
   Input,
   PasswordInputToggle,

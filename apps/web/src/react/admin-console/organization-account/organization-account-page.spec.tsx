@@ -12,14 +12,13 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { DialogScope, DialogService, ToastService } from "@bitwarden/react-components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 
-import { PurgeVaultComponent } from "../../../app/vault/settings/purge-vault.component";
 import { ApiKeyDialog } from "../../key-management/security-keys";
+import { PurgeVaultDialog } from "../../settings/purge-vault-dialog";
 import {
   buildOrganizationContentSummary,
   DeleteOrganizationDialog,
@@ -37,9 +36,8 @@ jest.mock("../../auth/user-verification-form-input", () => ({
     </button>
   ),
 }));
-jest.mock("../../angular-component-host", () => ({ AngularComponentHost: () => null }));
-jest.mock("../../../app/vault/settings/purge-vault.component", () => ({
-  PurgeVaultComponent: { open: jest.fn(() => ({ closed: of(undefined) })) },
+jest.mock("../../web-header", () => ({
+  WebHeader: ({ title }: { title: string }) => createElement("h1", {}, title),
 }));
 
 const t = (key: string, ...args: unknown[]) =>
@@ -89,7 +87,6 @@ function setup(
     delete: jest.fn().mockResolvedValue(undefined),
   };
   const dialogs = { open: jest.fn(() => ({ closed: of(dialogResult) })) };
-  const angularDialogs = {};
   const toast = { showToast: jest.fn() };
   const keys = { orgKeys$: jest.fn(() => of({ "org-1": "share-key" })) };
   const legacyKeys = {
@@ -107,7 +104,6 @@ function setup(
     [PlatformUtilsService, { isSelfHost: () => selfHosted }],
     [ConfigService, { getFeatureFlag$: () => of(vfo1) }],
     [DialogService, dialogs],
-    [AngularDialogService, angularDialogs],
     [ToastService, toast],
     [KeyService, keys],
     [LegacyCompatKeyService, legacyKeys],
@@ -250,7 +246,7 @@ describe("OrganizationAccountPage", () => {
 
     fireEvent.click(screen.getByText("purgeVault"));
     await waitFor(() =>
-      expect(PurgeVaultComponent.open).toHaveBeenCalledWith(expect.anything(), {
+      expect(dialogs.open).toHaveBeenCalledWith(PurgeVaultDialog, {
         data: { organizationId: "org-1" },
       }),
     );

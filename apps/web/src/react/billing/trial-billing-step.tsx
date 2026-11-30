@@ -1,4 +1,3 @@
-import { formatCurrency } from "@angular/common";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BehaviorSubject,
@@ -15,16 +14,18 @@ import {
 
 import { DiscountTierType } from "@bitwarden/common/billing/enums/discount-tier-type.enum";
 import { SubscriptionDiscount } from "@bitwarden/common/billing/models/response/subscription-discount.response";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { Discount, DiscountBadgeComponent } from "@bitwarden/pricing";
+import { Discount, getLabel } from "@bitwarden/pricing/types/discount";
 import {
+  Badge,
   Button,
   FormControlGroup,
   RadioButton,
   SubmitForm,
   ToastService,
 } from "@bitwarden/react-components";
-import { useI18n, useObservable, useService } from "@bitwarden/react-core";
+import { formatCurrency, useI18n, useObservable, useService } from "@bitwarden/react-core";
 
 import { SubscriptionDiscountService } from "../../app/billing/services/subscription-discount.service";
 import {
@@ -34,7 +35,6 @@ import {
   Trial,
   TrialBillingStepService,
 } from "../../app/billing/trial-initiation/trial-billing-step/trial-billing-step.service";
-import { AngularComponentHost } from "../angular-component-host";
 
 import { formatDollars } from "./billing-format";
 import {
@@ -89,6 +89,7 @@ export function TrialBillingStep({
 }) {
   const { t } = useI18n();
   const toast = useService(ToastService);
+  const i18n = useService(I18nService);
   const log = useService(LogService);
   const trialBillingStep = useService(TrialBillingStepService);
   const discounts = useService(SubscriptionDiscountService);
@@ -230,13 +231,11 @@ export function TrialBillingStep({
           <div className="tw-mb-3 tw-flex tw-items-center">
             <h2 className="!tw-m-0 tw-text-base tw-font-medium">{t("billingPlanLabel")}</h2>
             <div className="tw-flex tw-gap-1 tw-ml-2" data-testid="discount-badges">
-              {cartDiscounts.map((discount, index) => (
-                <AngularComponentHost
-                  key={index}
-                  component={DiscountBadgeComponent}
-                  inputs={{ discount }}
-                />
-              ))}
+              {cartDiscounts
+                .filter((discount) => discount.value > 0)
+                .map((discount, index) => (
+                  <Badge key={index}>{getLabel(i18n, discount)}</Badge>
+                ))}
             </div>
           </div>
           <FormControlGroup

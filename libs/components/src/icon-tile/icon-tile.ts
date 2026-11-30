@@ -1,6 +1,6 @@
 import { BitwardenIcon } from "../shared/icon";
 
-import { IconTileEmphasis, IconTileVariant } from "./icon-tile.component";
+import type { IconTileEmphasis, IconTileVariant } from "./icon-tile.component";
 
 /**
  * Configuration for rendering a `bit-icon-tile` inside a list row, such as a select option.

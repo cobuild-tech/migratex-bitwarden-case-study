@@ -11,13 +11,15 @@ import {
   ServicesProvider,
   ServiceLocator,
   WebRouteRuntime,
+  webRouteDataStrategy,
 } from "@bitwarden/react-core";
-import ossTree from "@bitwarden/web-vault/app/web-route-tree.oss.json";
 import { App } from "@bitwarden/web-vault/react/shell-flip/app-shell/app";
 import {
   createWebRouteRuntime,
   webRouteDeactivators,
 } from "@bitwarden/web-vault/react/shell-flip/route-security";
+import { useVaultFilterMemoryRecorder } from "@bitwarden/web-vault/react/shell-flip/route-security/use-vault-filter-memory-recorder";
+import { WEB_ROUTES_OSS } from "@bitwarden/web-vault/react/routes/web-routes.oss";
 import { WebRouterRef } from "@bitwarden/web-vault/react/shell-flip/router-seams/web-router-ref";
 import { WEB_ROUTE_SCOPES } from "@bitwarden/web-vault/react/shell-flip/route-scopes";
 import { startWebServices } from "@bitwarden/web-vault/react/shell-flip/start-web-services";
@@ -30,7 +32,7 @@ import "./styles.css";
 
 /** What the commercial build adds on top of the OSS app (see bitwarden_license/bit-web). */
 export interface BitReactShell {
-  /** `web-route-tree.bit.json`: the OSS tree plus the licensed modules, in `AppModule` order. */
+  /** `WEB_ROUTES_BIT`: the OSS tree plus the licensed modules, in `AppModule` order. */
   tree: readonly RouteTreeNode[];
   /** Licensed pages and layouts. */
   loaders: PageLoaders;
@@ -53,15 +55,25 @@ export interface StartWebReactOptions {
 /**
  * Angular's silent `false` from a guard keeps the user where they are. A React Router loader has
  * no such outcome, so a rejection arrives here as a `GuardRejectedError`: step back to the page
- * the navigation started from. Anything else is a real failure.
+ * the navigation started from. On the first page load there is no such page (going back would
+ * leave the vault), so go to `/` instead, where Angular's `authBlocked` handler sends the user.
+ * Anything else is a real failure.
+ *
+ * This boundary sits below `Root`, so the app shell and its message listeners stay mounted.
  */
-function ShellError(): ReactElement | null {
+export function ShellError(): ReactElement | null {
   const error = useRouteError();
   const navigate = useNavigate();
   const rejected = error instanceof GuardRejectedError;
   useEffect(() => {
-    if (rejected) {
+    if (!rejected) {
+      return;
+    }
+    const historyIndex = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (historyIndex > 0) {
       void navigate(-1);
+    } else {
+      void navigate("/", { replace: true });
     }
   }, [navigate, rejected]);
   if (rejected) {
@@ -71,6 +83,7 @@ function ShellError(): ReactElement | null {
 }
 
 function Root() {
+  useVaultFilterMemoryRecorder();
   return (
     <ReactRouterNavigationProvider>
       <App />
@@ -94,7 +107,7 @@ export async function startWebReact(options: StartWebReactOptions): Promise<void
   const { services } = await startWebServices({ layers: bit?.serviceLayers });
 
   const sources = createWebRouteSources(
-    bit?.tree ?? (ossTree as RouteTreeNode[]),
+    bit?.tree ?? WEB_ROUTES_OSS,
     { ...WEB_PAGE_LOADERS, ...WEB_LAYOUT_LOADERS, ...bit?.loaders },
     { ...WEB_ROUTE_SCOPES, ...bit?.scopes },
   );
@@ -103,17 +116,30 @@ export async function startWebReact(options: StartWebReactOptions): Promise<void
     ...runtime,
     deactivators: bit?.deactivators ?? webRouteDeactivators,
   };
-  const router = createHashRouter([
-    {
-      id: "root",
-      element: <Root />,
-      errorElement: <ShellError />,
-      children: createWebRouteTable(sources, withDeactivators),
-    },
-  ]);
+  const router = createHashRouter(
+    [
+      {
+        id: "root",
+        element: <Root />,
+        children: [
+          {
+            id: "guarded",
+            errorElement: <ShellError />,
+            children: createWebRouteTable(sources, withDeactivators),
+          },
+        ],
+      },
+    ],
+    { dataStrategy: webRouteDataStrategy },
+  );
   services.get(WebRouterRef).bind(router);
 
-  createRoot(document.getElementById("root")!).render(
+  const root = document.getElementById("root")!;
+  // The Angular smoke harness used `<router-outlet>` as its proof that bootstrap completed.
+  // Keep an equally explicit, framework-neutral marker on the React mount point so route smoke
+  // tests do not mistake the static loading shell in index.html for a booted application.
+  root.dataset.appShell = "react";
+  createRoot(root).render(
     <StrictMode>
       <ServicesProvider locator={services}>
         <RouterProvider router={router} />

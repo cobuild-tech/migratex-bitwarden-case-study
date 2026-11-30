@@ -2,7 +2,7 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { UserKey } from "@bitwarden/common/types/key";
 import { CipherEncryptionService } from "@bitwarden/common/vault/abstractions/cipher-encryption.service";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptionType, EncryptService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 

@@ -1,6 +1,6 @@
 import { Callout, IconTile, Typography } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
-import { useDarkTheme } from "@bitwarden/vault-react";
+import { useDarkTheme } from "@bitwarden/vault/react/leaves";
 
 export type AssignTasksViewProps = {
   criticalApplicationsCount: number;

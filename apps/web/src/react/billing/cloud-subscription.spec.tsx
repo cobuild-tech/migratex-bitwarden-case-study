@@ -10,14 +10,10 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogScope, DialogService, ToastService } from "@bitwarden/react-components";
 
 import { AccountBillingClient } from "../../app/billing/clients/account-billing.client";
-import { PremiumOrgUpgradeDialogComponent } from "../../app/billing/individual/upgrade/premium-org-upgrade-dialog/premium-org-upgrade-dialog.component";
-import { UnifiedUpgradeDialogComponent } from "../../app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
 import { SubscriptionPreviewService } from "../../app/billing/services/subscription-preview.service";
-import { openOffboardingSurvey } from "../../app/billing/shared/offboarding-survey.component";
 
 import { AdjustStorageDialog, maxStorageAdjustment } from "./adjust-storage-dialog";
 import { renderWithServices, t } from "./billing-test-utils";
@@ -27,38 +23,11 @@ import {
   subscriptionFlags,
 } from "./cloud-subscription";
 import { storageCardState, subscriptionBadge, subscriptionCallout } from "./subscription-cards";
-
-type HostProps = { component: { name: string }; inputs: Record<string, unknown> };
-const hosted: HostProps[] = [];
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: (props: HostProps) => {
-    hosted.push(props);
-    return createElement("div", { "data-testid": props.component.name });
-  },
-}));
-jest.mock("./subscription-cart-summary.component", () => ({
-  SubscriptionCartSummaryComponent: class SubscriptionCartSummaryComponent {},
-}));
-jest.mock(
-  "../../app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component",
-  () => ({
-    UnifiedUpgradeDialogComponent: { open: jest.fn() },
-    UnifiedUpgradeDialogStatus: { UpgradedToPremium: "upgradedToPremium", Closed: "closed" },
-    UnifiedUpgradeDialogStep: { Payment: "payment" },
-  }),
-);
-jest.mock(
-  "../../app/billing/individual/upgrade/premium-org-upgrade-dialog/premium-org-upgrade-dialog.component",
-  () => ({ PremiumOrgUpgradeDialogComponent: { open: jest.fn() } }),
-);
-jest.mock("../../app/billing/shared/offboarding-survey.component", () => ({
-  openOffboardingSurvey: jest.fn(),
-  OffboardingSurveyDialogResultType: { Closed: "closed", Submitted: "submitted" },
-}));
-
-const unifiedOpen = UnifiedUpgradeDialogComponent.open as jest.Mock;
-const premiumOrgOpen = PremiumOrgUpgradeDialogComponent.open as jest.Mock;
-const offboardingOpen = openOffboardingSurvey as jest.Mock;
+import {
+  OffboardingSurveyDialog,
+  OffboardingSurveyDialogResultType,
+} from "./offboarding-survey-dialog";
+import { PremiumOrgUpgradeDialog, UnifiedUpgradeDialog } from "./upgrade-dialogs";
 
 const cart = (additionalStorage?: number) =>
   ({
@@ -87,7 +56,6 @@ function setup(
     upgradeFlag?: boolean;
   } = {},
 ) {
-  hosted.length = 0;
   const account$ = new BehaviorSubject(
     opts.account === undefined ? { id: "user-1", email: "u@example.com" } : opts.account,
   );
@@ -122,7 +90,6 @@ function setup(
     [SubscriptionPreviewService, preview],
     [ConfigService, config],
     [DialogService, dialogs],
-    [AngularDialogService, {}],
     [ToastService, toast],
     [FileDownloadService, fileDownload],
     [
@@ -150,19 +117,13 @@ function setup(
 
 const loaded = () => screen.findByText("youHavePremium");
 
-beforeEach(() => {
-  unifiedOpen.mockReset();
-  premiumOrgOpen.mockReset();
-  offboardingOpen.mockReset();
-});
-
 describe("CloudHostedAccountSubscriptionPage: loading (ported spec)", () => {
   it("loads the legacy subscription when the preview-driven cart flag is off", async () => {
     const { billing, preview } = setup();
     await loaded();
     expect(billing.getSubscription).toHaveBeenCalled();
     expect(preview.getAccountSubscriptionPreview).not.toHaveBeenCalled();
-    expect(hosted.at(-1)!.inputs.subscription).toBe(active);
+    expect(screen.getByText("premiumMembership")).toBeTruthy();
   });
 
   it("loads the subscription preview when the preview-driven cart flag is on", async () => {
@@ -263,13 +224,13 @@ describe("CloudHostedAccountSubscriptionPage: actions", () => {
 
   it("resubscribes through the unified dialog and reloads on an upgrade", async () => {
     const closed = new Subject<unknown>();
-    unifiedOpen.mockReturnValue({ closed });
-    const { billing } = setup({
+    const { billing, dialogs } = setup({
       subscription: { ...active, status: "canceled", canceled: new Date(2026, 0, 1) },
     });
+    dialogs.open.mockReturnValue({ closed });
     await loaded();
     fireEvent.click(screen.getByText("resubscribe"));
-    expect(unifiedOpen.mock.calls[0][1]).toEqual({
+    expect(dialogs.open).toHaveBeenCalledWith(UnifiedUpgradeDialog, {
       data: {
         account: { id: "user-1", email: "u@example.com" },
         initialStep: "payment",
@@ -284,11 +245,11 @@ describe("CloudHostedAccountSubscriptionPage: actions", () => {
   });
 
   it("shows the upgrade callout only with personal premium and PM29593", async () => {
-    premiumOrgOpen.mockReturnValue({ closed: of(undefined) });
-    setup({ upgradeFlag: true });
+    const { dialogs } = setup({ upgradeFlag: true });
+    dialogs.open.mockReturnValue({ closed: of(undefined) });
     await loaded();
     fireEvent.click(screen.getByText("upgradeNow"));
-    expect(premiumOrgOpen.mock.calls[0][1]).toEqual({
+    expect(dialogs.open).toHaveBeenCalledWith(PremiumOrgUpgradeDialog, {
       data: { account: { id: "user-1", email: "u@example.com" }, redirectOnCompletion: true },
     });
   });
@@ -312,16 +273,19 @@ describe("CloudHostedAccountSubscriptionPage: actions", () => {
   });
 
   it("reloads after the offboarding survey unless it was closed", async () => {
-    offboardingOpen.mockReturnValueOnce({ closed: of("closed") });
-    offboardingOpen.mockReturnValueOnce({ closed: of("submitted") });
-    const { billing } = setup();
+    const { billing, dialogs } = setup();
+    dialogs.open
+      .mockReturnValueOnce({ closed: of(OffboardingSurveyDialogResultType.Closed) })
+      .mockReturnValueOnce({ closed: of(OffboardingSurveyDialogResultType.Submitted) });
     await loaded();
     fireEvent.click(screen.getByText("cancelSubscription"));
     await act(async () => {});
     expect(billing.getSubscription).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText("cancelSubscription"));
     await waitFor(() => expect(billing.getSubscription).toHaveBeenCalledTimes(2));
-    expect(offboardingOpen.mock.calls[0][1]).toEqual({ data: { type: "User" } });
+    expect(dialogs.open).toHaveBeenNthCalledWith(1, OffboardingSurveyDialog, {
+      data: { type: "User" },
+    });
   });
 
   it("opens the React storage dialog and reloads when submitted", async () => {

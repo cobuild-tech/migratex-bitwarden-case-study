@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom } from "rxjs";
 
@@ -68,7 +67,6 @@ describe("DefaultAccessSecurityTasksService", () => {
       report$,
     } as unknown as AccessIntelligenceDataService;
 
-    TestBed.configureTestingModule({});
     service = new DefaultAccessSecurityTasksService(
       adminTaskServiceMock,
       securityTasksApiServiceMock,

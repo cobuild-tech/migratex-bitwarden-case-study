@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { ReactElement, useEffect, useRef, useState } from "react";
 
 import {
@@ -21,6 +20,7 @@ import {
   ToastService,
 } from "@bitwarden/react-components";
 import {
+  formatDate,
   useI18n,
   useNavigate,
   useObservable,

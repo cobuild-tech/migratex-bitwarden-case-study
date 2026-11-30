@@ -50,10 +50,6 @@ export const WEB_PAGE_LOADERS: Readonly<Record<string, () => Promise<RoutePageMo
     import("@bitwarden/web-vault/react/reports/breach-report").then((module) => ({
       Component: module.BreachReportPage,
     })),
-  BridgeCheckPage: () =>
-    import("@bitwarden/web-vault/react/bridge-check-page").then((module) => ({
-      Component: module.BridgeCheckPage,
-    })),
   BrowserExtensionPromptInstallPage: () =>
     import("@bitwarden/web-vault/react/static-pages/static-pages").then((module) => ({
       Component: module.BrowserExtensionPromptInstallPage,

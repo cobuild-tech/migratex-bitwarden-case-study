@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { firstValueFrom, of } from "rxjs";
 
@@ -6,8 +5,11 @@ import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common"
 import { UserId } from "@bitwarden/common/types/guid";
 import { BiometricsStatus } from "@bitwarden/key-management";
 import { WebAuthnPrfUnlockService } from "@bitwarden/key-management-ui";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { WebLockComponentService } from "./web-lock-component.service";
+
+let testInjector: TestInjector;
 
 describe("WebLockComponentService", () => {
   let service: WebLockComponentService;
@@ -19,21 +21,19 @@ describe("WebLockComponentService", () => {
     userDecryptionOptionsService = mock<UserDecryptionOptionsServiceAbstraction>();
     webAuthnPrfUnlockService = mock<WebAuthnPrfUnlockService>();
 
-    TestBed.configureTestingModule({
-      providers: [
-        WebLockComponentService,
-        {
-          provide: UserDecryptionOptionsServiceAbstraction,
-          useValue: userDecryptionOptionsService,
-        },
-        {
-          provide: WebAuthnPrfUnlockService,
-          useValue: webAuthnPrfUnlockService,
-        },
-      ],
-    });
+    testInjector = new TestInjector([
+      WebLockComponentService,
+      {
+        provide: UserDecryptionOptionsServiceAbstraction,
+        useValue: userDecryptionOptionsService,
+      },
+      {
+        provide: WebAuthnPrfUnlockService,
+        useValue: webAuthnPrfUnlockService,
+      },
+    ]);
 
-    service = TestBed.inject(WebLockComponentService);
+    service = testInjector.get(WebLockComponentService);
   });
 
   it("instantiates", () => {

@@ -23,22 +23,26 @@ import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import { DialogService, ToastService } from "@bitwarden/react-components";
 import { useService } from "@bitwarden/react-core";
-import { CipherFormConfig, CipherFormConfigService, VaultFilter } from "@bitwarden/vault";
 import {
-  AttachmentDialogResult,
+  CipherFormConfig,
+  CipherFormConfigService,
+} from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
+import { VaultFilter } from "@bitwarden/vault/models/vault-filter.model";
+import { AttachmentDialogResult } from "@bitwarden/vault/react/cipher-form-login-data";
+import {
   BulkDeleteDialogResult,
   CollectionAssignmentResult,
-  openBulkDeleteDialog,
-  VaultDialogs,
+} from "@bitwarden/vault/react/collection-folder-dialogs-data";
+import { openBulkDeleteDialog, VaultDialogs } from "@bitwarden/vault-react";
+import {
   VaultItemDialogMode,
   VaultItemDialogResult,
-} from "@bitwarden/vault-react";
+} from "@bitwarden/vault/react/vault-item-dialog-data";
 
 import { ACRoutedVaultFilterModel } from "../../../app/admin-console/organizations/collections/models/ac-routed-vault-filter.model";
-import { openEntityEventsDialog } from "../../../app/dirt/event-logs/components/entity-events/entity-events.component";
+import { openEntityEventsDialog } from "../../reports/entity-events-dialog";
 import { useWebVaultDialogs } from "../../vault/web-vault-item-dialog";
 
 /**
@@ -60,8 +64,6 @@ export type VaultCipherActionsDeps = {
   totp: Pick<TotpService, "getCode$">;
   events: Pick<EventCollectionService, "collect">;
   dialogs: Pick<DialogService, "openSimpleDialog" | "open">;
-  /** Entity events stay Angular (shared with reporting). */
-  angularDialogs: AngularDialogService;
   toast: Pick<ToastService, "showToast">;
   log: Pick<LogService, "error">;
   messaging: Pick<MessagingService, "send">;
@@ -82,7 +84,7 @@ export type VaultCipherActionsDeps = {
  * Framework-free port of `VaultCipherActionsService` for the React org vault. The logic is the
  * Angular service's, line for line; only the dialog openers differ (the u29 React dialogs through
  * `VaultDialogs`, plus the React bulk delete dialog). The Angular service is unchanged and still
- * backs the Angular page, so flag off keeps the Angular dialogs.
+ * backs the legacy page while React owns all dialogs in the shell.
  */
 export function createVaultCipherActions(deps: VaultCipherActionsDeps) {
   const refreshSubject = new Subject<void>();
@@ -461,7 +463,7 @@ export function createVaultCipherActions(deps: VaultCipherActionsDeps) {
 
   const viewEvents = async (cipher: CipherView): Promise<void> => {
     const organization = await firstValueFrom(deps.organization$);
-    openEntityEventsDialog(deps.angularDialogs, {
+    openEntityEventsDialog(deps.dialogs, {
       data: {
         name: cipher.name,
         organizationId: organization.id,
@@ -517,7 +519,6 @@ export function useVaultCipherActions(options: UseVaultCipherActionsOptions): Va
   const totp = useService(TotpService);
   const events = useService(EventCollectionService);
   const dialogs = useService(DialogService);
-  const angularDialogs = useService(AngularDialogService);
   const toast = useService(ToastService);
   const log = useService(LogService);
   const messaging = useService(MessagingService);
@@ -534,7 +535,6 @@ export function useVaultCipherActions(options: UseVaultCipherActionsOptions): Va
         totp,
         events,
         dialogs,
-        angularDialogs,
         toast,
         log,
         messaging,
@@ -553,7 +553,6 @@ export function useVaultCipherActions(options: UseVaultCipherActionsOptions): Va
       totp,
       events,
       dialogs,
-      angularDialogs,
       toast,
       log,
       messaging,

@@ -1,4 +1,3 @@
-import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, of } from "rxjs";
@@ -10,6 +9,7 @@ import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogRef, DialogService } from "@bitwarden/components";
 import { StateProvider } from "@bitwarden/state";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import {
   UnifiedUpgradeDialogResult,
@@ -52,19 +52,17 @@ describe("UpgradeFlowService", () => {
     mockPlatformUtilsService.isSelfHost.mockReturnValue(false);
     mockStateProvider.getUserState$.mockReturnValue(of(null));
 
-    TestBed.configureTestingModule({
-      providers: [
-        UpgradeFlowService,
-        { provide: DialogService, useValue: mockDialogService },
-        { provide: AccountService, useValue: mockAccountService },
-        { provide: SyncService, useValue: mockSyncService },
-        { provide: Router, useValue: mockRouter },
-        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
-        { provide: StateProvider, useValue: mockStateProvider },
-      ],
-    });
+    const injector = new TestInjector([
+      UpgradeFlowService,
+      { provide: DialogService, useValue: mockDialogService },
+      { provide: AccountService, useValue: mockAccountService },
+      { provide: SyncService, useValue: mockSyncService },
+      { provide: Router, useValue: mockRouter },
+      { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
+      { provide: StateProvider, useValue: mockStateProvider },
+    ]);
 
-    service = TestBed.inject(UpgradeFlowService);
+    service = injector.get(UpgradeFlowService);
   });
 
   describe("when self-hosted", () => {

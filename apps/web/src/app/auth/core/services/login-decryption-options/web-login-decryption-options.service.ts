@@ -1,9 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import {
-  LoginDecryptionOptionsService,
-  DefaultLoginDecryptionOptionsService,
-} from "@bitwarden/auth/angular";
+import { DefaultLoginDecryptionOptionsService } from "@bitwarden/auth/angular/login-decryption-options/default-login-decryption-options.service";
+import { LoginDecryptionOptionsService } from "@bitwarden/auth/angular/login-decryption-options/login-decryption-options.service";
 import { OrganizationInviteService } from "@bitwarden/common/auth/organization-invite";
 
 import { RouterService } from "../../../../core/router.service";

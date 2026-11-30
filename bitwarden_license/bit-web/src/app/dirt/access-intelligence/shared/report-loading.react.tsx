@@ -1,4 +1,4 @@
-import { ReportProgress } from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import { ReportProgress } from "@bitwarden/bit-common/dirt/reports/risk-insights/models/report-models";
 import { ProgressBar } from "@bitwarden/react-components";
 import { useI18n } from "@bitwarden/react-core";
 

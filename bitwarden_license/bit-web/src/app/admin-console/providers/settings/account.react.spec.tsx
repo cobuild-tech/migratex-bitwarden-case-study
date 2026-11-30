@@ -2,13 +2,12 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { of } from "rxjs";
 
-import { UserVerificationDialogComponent } from "@bitwarden/auth/angular";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { ProviderApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/provider/provider-api.service.abstraction";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService as AngularDialogService, ToastService } from "@bitwarden/components";
+import { DialogService, ToastService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 
 import { ProviderAccountPage } from "./account.react";
@@ -16,11 +15,10 @@ import { ProviderAccountPage } from "./account.react";
 jest.mock("@bitwarden/web-vault/react/web-header", () => ({
   WebHeader: ({ title }: { title: string }) => createElement("h1", {}, title),
 }));
-jest.mock("@bitwarden/auth/angular", () => ({
-  UserVerificationDialogComponent: { open: jest.fn() },
+const verifyOpen = jest.fn();
+jest.mock("@bitwarden/web-vault/react/auth/user-verification-dialog", () => ({
+  openUserVerificationDialog: (...args: unknown[]) => verifyOpen(...args),
 }));
-
-const verifyOpen = UserVerificationDialogComponent.open as jest.Mock;
 
 function setup(clients: unknown[] = [], deleteFails = false) {
   const providerApi = {
@@ -46,7 +44,7 @@ function setup(clients: unknown[] = [], deleteFails = false) {
       [SyncService, sync],
       [LogService, log],
       [ToastService, toast],
-      [AngularDialogService, dialogs],
+      [DialogService, dialogs],
       [ConfigService, { getFeatureFlag$: () => of(false) }],
     ],
     {},

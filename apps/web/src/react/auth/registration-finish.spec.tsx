@@ -25,7 +25,8 @@ import { ErrorResponse } from "@bitwarden/common/models/response/error.response"
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/react-components";
+import { AnonLayoutWrapperDataService } from "@bitwarden/components";
 import { NavigationProvider, ServiceLocator, ServicesProvider } from "@bitwarden/react-core";
 
 import { RegistrationFinishPage } from "./registration-finish";
@@ -35,9 +36,10 @@ type HostProps = {
   outputs: { onPasswordFormSubmit: (result: PasswordInputResult) => void };
 };
 let hostProps: HostProps | null = null;
-jest.mock("../angular-component-host", () => ({
-  AngularComponentHost: (props: HostProps): null => {
-    hostProps = props;
+jest.mock("./input-password", () => ({
+  InputPassword: (props: HostProps["inputs"] & HostProps["outputs"]): null => {
+    const { onPasswordFormSubmit, ...inputs } = props;
+    hostProps = { inputs, outputs: { onPasswordFormSubmit } };
     return null;
   },
 }));

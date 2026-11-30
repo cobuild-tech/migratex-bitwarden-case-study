@@ -1,7 +1,6 @@
 // Polyfill for Symbol.dispose required by the service's use of `using`
 import "core-js/proposals/explicit-resource-management";
 
-import { TestBed } from "@angular/core/testing";
 import { MockProxy, mock } from "jest-mock-extended";
 import { firstValueFrom, of, throwError } from "rxjs";
 
@@ -25,24 +24,35 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
+import { DialogService as ReactDialogService } from "@bitwarden/react-components";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { OrganizationUserBulkResponse, OrganizationUserId } from "@bitwarden/sdk-internal";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
-import { MemberDialogManagerService } from "../member-dialog-manager/member-dialog-manager.service";
+import {
+  BulkProgressDialog,
+  BulkReinviteFailureDialog,
+} from "../../../../../../react/admin-console/members/bulk-dialogs";
 
 import { MemberActionsService } from "./member-actions.service";
 import { REQUESTS_PER_BATCH } from "./member-actions.types";
+
+let testInjector: TestInjector;
 
 describe("MemberActionsService", () => {
   let service: MemberActionsService;
   let organizationUserApiService: MockProxy<OrganizationUserApiService>;
   let organizationUserService: MockProxy<OrganizationUserService>;
   let organizationMetadataService: MockProxy<OrganizationMetadataServiceAbstraction>;
-  let memberDialogManager: MockProxy<MemberDialogManagerService>;
+  let reactDialogService: MockProxy<ReactDialogService>;
+  /** What each successive BulkReinviteFailureDialog closes with (the users to resend). */
+  let resendQueue: OrganizationUserView[][];
+  const openedWith = (component: unknown) =>
+    reactDialogService.open.mock.calls.filter(([c]) => c === component);
   let sdkService: MockProxy<SdkService>;
   let membersClient: {
     send_staged_invites: jest.Mock;
@@ -62,7 +72,11 @@ describe("MemberActionsService", () => {
     organizationUserApiService = mock<OrganizationUserApiService>();
     organizationUserService = mock<OrganizationUserService>();
     organizationMetadataService = mock<OrganizationMetadataServiceAbstraction>();
-    memberDialogManager = mock<MemberDialogManagerService>();
+    reactDialogService = mock<ReactDialogService>();
+    resendQueue = [];
+    reactDialogService.open.mockImplementation(((component: unknown) => ({
+      closed: of(component === BulkReinviteFailureDialog ? (resendQueue.shift() ?? []) : undefined),
+    })) as any);
 
     membersClient = {
       send_staged_invites: jest.fn(),
@@ -93,36 +107,34 @@ describe("MemberActionsService", () => {
       resetPasswordEnrolled: true,
     } as OrganizationUserView;
 
-    TestBed.configureTestingModule({
-      providers: [
-        MemberActionsService,
-        { provide: OrganizationUserApiService, useValue: organizationUserApiService },
-        { provide: OrganizationUserService, useValue: organizationUserService },
-        {
-          provide: OrganizationMetadataServiceAbstraction,
-          useValue: organizationMetadataService,
-        },
-        { provide: ApiService, useValue: mock<ApiService>() },
-        { provide: DialogService, useValue: mock<DialogService>() },
-        { provide: KeyService, useValue: mock<KeyService>() },
-        { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
-        { provide: LogService, useValue: mock<LogService>() },
-        {
-          provide: OrganizationManagementPreferencesService,
-          useValue: mock<OrganizationManagementPreferencesService>(),
-        },
-        { provide: UserNamePipe, useValue: mock<UserNamePipe>() },
-        { provide: MemberDialogManagerService, useValue: memberDialogManager },
-        { provide: I18nService, useValue: mock<I18nService>() },
-        { provide: SdkService, useValue: sdkService },
-        {
-          provide: AccountService,
-          useValue: { activeAccount$: of({ id: activeUserId }) } as unknown as AccountService,
-        },
-      ],
-    });
+    testInjector = new TestInjector([
+      MemberActionsService,
+      { provide: OrganizationUserApiService, useValue: organizationUserApiService },
+      { provide: OrganizationUserService, useValue: organizationUserService },
+      {
+        provide: OrganizationMetadataServiceAbstraction,
+        useValue: organizationMetadataService,
+      },
+      { provide: ApiService, useValue: mock<ApiService>() },
+      { provide: DialogService, useValue: mock<DialogService>() },
+      { provide: KeyService, useValue: mock<KeyService>() },
+      { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
+      { provide: LogService, useValue: mock<LogService>() },
+      {
+        provide: OrganizationManagementPreferencesService,
+        useValue: mock<OrganizationManagementPreferencesService>(),
+      },
+      { provide: UserNamePipe, useValue: mock<UserNamePipe>() },
+      { provide: ReactDialogService, useValue: reactDialogService },
+      { provide: I18nService, useValue: mock<I18nService>() },
+      { provide: SdkService, useValue: sdkService },
+      {
+        provide: AccountService,
+        useValue: { activeAccount$: of({ id: activeUserId }) } as unknown as AccountService,
+      },
+    ]);
 
-    service = TestBed.inject(MemberActionsService);
+    service = testInjector.get(MemberActionsService);
   });
 
   describe("invite", () => {
@@ -455,8 +467,6 @@ describe("MemberActionsService", () => {
     const allSent = (ids: string[]) => ids.map((id) => memberOutcome(id));
 
     beforeEach(() => {
-      memberDialogManager.openBulkProgressDialog.mockReturnValue({ closed: of(undefined) } as any);
-      memberDialogManager.openBulkReinviteFailureDialog.mockReturnValue(of([]));
     });
 
     it("should process users in a single batch when count equals REQUESTS_PER_BATCH", async () => {
@@ -586,11 +596,13 @@ describe("MemberActionsService", () => {
 
       await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
-      expect(memberDialogManager.openBulkReinviteFailureDialog).not.toHaveBeenCalled();
-      expect(memberDialogManager.openBulkProgressDialog).toHaveBeenCalledWith(
-        expect.anything(),
-        ids.length,
-      );
+      expect(openedWith(BulkReinviteFailureDialog)).toHaveLength(0);
+      expect(openedWith(BulkProgressDialog)).toEqual([
+        [
+          BulkProgressDialog,
+          { data: { progress$: expect.anything(), allCount: ids.length } },
+        ],
+      ]);
     });
 
     it("should not open progress dialog when user count is or below REQUESTS_PER_BATCH", async () => {
@@ -599,8 +611,8 @@ describe("MemberActionsService", () => {
 
       await firstValueFrom(service.bulkReinvite(mockOrganization, asUsers(ids)));
 
-      expect(memberDialogManager.openBulkReinviteFailureDialog).not.toHaveBeenCalled();
-      expect(memberDialogManager.openBulkProgressDialog).not.toHaveBeenCalled();
+      expect(openedWith(BulkReinviteFailureDialog)).toHaveLength(0);
+      expect(openedWith(BulkProgressDialog)).toHaveLength(0);
     });
 
     it("should open failure dialog when there are failures", async () => {
@@ -610,11 +622,9 @@ describe("MemberActionsService", () => {
 
       const result = await firstValueFrom(service.bulkReinvite(mockOrganization, users));
 
-      expect(memberDialogManager.openBulkReinviteFailureDialog).toHaveBeenCalledWith(
-        mockOrganization,
-        users,
-        result,
-      );
+      expect(reactDialogService.open).toHaveBeenCalledWith(BulkReinviteFailureDialog, {
+        data: { organization: mockOrganization, users, result },
+      });
       expect(result.failed.length).toBeGreaterThan(0);
     });
 
@@ -630,7 +640,7 @@ describe("MemberActionsService", () => {
         .mockResolvedValueOnce(allSent([secondId, thirdId]));
 
       const resendUsers = users.filter((u) => u.id === secondId || u.id === thirdId);
-      memberDialogManager.openBulkReinviteFailureDialog.mockReturnValueOnce(of(resendUsers));
+      resendQueue.push(resendUsers);
 
       const result = await firstValueFrom(service.bulkReinvite(mockOrganization, users));
 
@@ -653,7 +663,7 @@ describe("MemberActionsService", () => {
         .mockResolvedValueOnce([memberOutcome(secondId, "Invalid email")]);
 
       const resendUsers = users.filter((u) => u.id === secondId);
-      memberDialogManager.openBulkReinviteFailureDialog.mockReturnValueOnce(of(resendUsers));
+      resendQueue.push(resendUsers);
 
       const result = await firstValueFrom(service.bulkReinvite(mockOrganization, users));
 

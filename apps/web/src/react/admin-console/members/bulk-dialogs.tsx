@@ -29,12 +29,11 @@ import {
 import { useI18n, useObservable, useService } from "@bitwarden/react-core";
 
 import { OrganizationUserView } from "../../../app/admin-console/organizations/core/views/organization-user.view";
-import { InviteLinkCalloutDialogResult } from "../../../app/admin-console/organizations/members/components/invite-link-callout-dialog/invite-link-callout-dialog.component";
 import { BulkActionResult } from "../../../app/admin-console/organizations/members/services/member-actions/member-actions.types";
 
 import { memberName, resolveAvatarId } from "./member-helpers";
 
-/** Shape of `BulkUserDetails` (Angular `bulk-status.component.ts`). */
+/** Shape of `BulkUserDetails` (`bulk-status.types.ts`). */
 export type BulkMember = {
   id: string;
   userId?: string;
@@ -291,7 +290,12 @@ export function BulkReinviteFailureDialog() {
   );
 }
 
-export { InviteLinkCalloutDialogResult };
+export const InviteLinkCalloutDialogResult = Object.freeze({
+  Skip: "skip",
+  ShowMeHow: "showMeHow",
+} as const);
+export type InviteLinkCalloutDialogResult =
+  (typeof InviteLinkCalloutDialogResult)[keyof typeof InviteLinkCalloutDialogResult];
 
 /** React port of `InviteLinkCalloutDialogComponent`; open with `disableClose: true`. */
 export function InviteLinkCalloutDialog() {

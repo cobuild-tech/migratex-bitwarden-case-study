@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { map, take } from "rxjs";
 
-import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence";
+import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence/services/abstractions/access-intelligence-data.service";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { SecurityTaskStatus } from "@bitwarden/common/vault/tasks";
@@ -11,7 +11,7 @@ import { useI18n, useObservable, useService } from "@bitwarden/react-core";
 import { AccessSecurityTasksService } from "../../services/abstractions/access-security-tasks.service";
 import { useUntilDestroyed } from "../../shared/use-applications-report.react";
 
-import { PasswordChangeView } from "./password-change-metric-v2.component";
+import { PasswordChangeView } from "../../../shared/password-change-view";
 
 export type PasswordChangeMetricV2Props = {
   organizationId: OrganizationId;

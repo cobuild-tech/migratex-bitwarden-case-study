@@ -22,7 +22,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService as AngularDialogService } from "@bitwarden/components";
 import {
   Badge,
   BaseCard,
@@ -51,28 +50,28 @@ import {
 import {
   SubscriptionCardAction,
   SubscriptionCardActions,
-  SubscriptionPreview,
-} from "@bitwarden/subscription";
+} from "@bitwarden/subscription/types/card-actions";
+import { SubscriptionPreview } from "@bitwarden/subscription/types/subscription-preview";
 
 import { OrganizationSubscriptionDataService } from "../../app/billing/organizations/organization-subscription-data.service";
 import {
   OrgSubscriptionAccess,
   resolveOrgSubscriptionAccess,
 } from "../../app/billing/organizations/resolve-org-subscription-access";
-import { SecretsManagerSubscriptionOptions } from "../../app/billing/organizations/sm-adjust-subscription.component";
+import { SecretsManagerSubscriptionOptions } from "../../app/billing/organizations/sm-adjust-subscription.types";
 import {
   OrganizationBillingClient,
   ChurnMitigationOfferResponseModel,
-} from "../../app/billing/clients";
-import {
-  OffboardingSurveyDialogResultType,
-  openOffboardingSurvey,
-} from "../../app/billing/shared/offboarding-survey.component";
+} from "../../app/billing/clients/organization-billing.client";
 import { WebHeader } from "../web-header";
 
 import { formatBillingDate, formatDollars } from "./billing-format";
 import { OrganizationScheduledPriceIncreaseWarning } from "./billing-warnings";
 import { ChangePlanDialogResultType, openReactChangePlanDialog } from "./change-plan-dialog";
+import {
+  OffboardingSurveyDialogResultType,
+  openOffboardingSurvey,
+} from "./offboarding-survey-dialog";
 import {
   BillingSyncApiKeyDialog,
   DownloadLicenseDialog,
@@ -852,7 +851,6 @@ export function OrganizationCloudSubscriptionPage() {
   const api = useService(OrganizationApiServiceAbstraction);
   const accountApi = useService(ApiService);
   const billing = useService(OrganizationBillingClient);
-  const angularDialogs = useService(AngularDialogService);
   const dialogs = useService(DialogService);
   const toast = useService(ToastService);
   const log = useService(LogService);
@@ -955,7 +953,7 @@ export function OrganizationCloudSubscriptionPage() {
 
   const reinstate = async () => {
     if (
-      !(await angularDialogs.openSimpleDialog({
+      !(await dialogs.openSimpleDialog({
         title: { key: previewDriven ? "keepSubscription" : "reinstateSubscription" },
         content: {
           key: previewDriven ? "undoCancellationRequestConfirmation" : "reinstateConfirmation",
@@ -999,13 +997,11 @@ export function OrganizationCloudSubscriptionPage() {
       if (result !== ChurnResult.Declined) return;
     }
     const result = await lastValueFrom(
-      openOffboardingSurvey(angularDialogs, {
-        data: {
-          type: "Organization",
-          id: organizationId,
-          plan: response.plan.type,
-          productTier: response.plan.productTier,
-        },
+      openOffboardingSurvey(dialogs, {
+        type: "Organization",
+        id: organizationId,
+        plan: response.plan.type,
+        productTier: response.plan.productTier,
       }).closed,
     );
     if (result !== OffboardingSurveyDialogResultType.Closed) refreshAll();
@@ -1026,7 +1022,7 @@ export function OrganizationCloudSubscriptionPage() {
   };
   const removeSponsorship = async () => {
     if (
-      !(await angularDialogs.openSimpleDialog({
+      !(await dialogs.openSimpleDialog({
         title: { key: "removeSponsorship" },
         content: { key: "removeSponsorshipConfirmation" },
         acceptButtonText: { key: "remove" },

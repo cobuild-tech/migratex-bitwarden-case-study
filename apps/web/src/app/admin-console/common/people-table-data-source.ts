@@ -10,7 +10,8 @@ import {
 } from "@bitwarden/common/admin-console/enums";
 import { ProviderUserUserDetailsResponse } from "@bitwarden/common/admin-console/models/response/provider/provider-user.response";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { FilterFn, TableDataSource } from "@bitwarden/components";
+import type { FilterFn } from "@bitwarden/components";
+import { TableDataSource } from "@bitwarden/components/table/table-data-source";
 
 import { OrganizationUserView } from "../organizations/core/views/organization-user.view";
 

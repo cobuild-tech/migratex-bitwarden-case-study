@@ -1,12 +1,11 @@
 # Web vault route smoke suite
 
-Characterization tests for the Angular → React migration (`.migration/plan.md`, unit
-`u03-characterization-e2e`). They record what the **Angular** vault does on every route
-group, so each React port can be checked against the same expectations with its
-`reactRoutes` flag off and on.
+Characterization tests for the web-vault migration (`.migration/plan.md`, unit
+`u03-characterization-e2e`). They record the route-level expectations shared by the
+React web-vault builds.
 
-The suite runs against a **built** vault served over HTTPS, not the dev server, because
-`reactRoutes` is fixed at build time. There is no Bitwarden server: `support/fixtures.ts`
+The suite runs against a **built** vault served over HTTPS, not the dev server. There is
+no Bitwarden server: `support/fixtures.ts`
 stubs `/api/config` (every server feature flag off) and answers every other server call
 with 404.
 
@@ -24,6 +23,7 @@ newer, transitive `playwright` that has no matching browser and doesn't find thi
 | ----------------------------------- | ------------------------------------------------------------------------------------------- |
 | `SMOKE_BUILD`                       | Build under `dist/apps/web` to serve. Default `commercial-dev`; `oss-dev` for the OSS build |
 | `SMOKE_PORT`                        | Local HTTPS port. Default 8091                                                              |
+| `SMOKE_STATIC_ROUTING=1`            | Serve the build through Playwright routing (for runners that cannot bind a local port)      |
 | `SMOKE_DISCOVER=1`                  | Also record every route's behavior to `observed/<build>.json` (see below)                   |
 | `SMOKE_BASE_URL`                    | Drive a deployed vault and its real server instead; no local server, no stubs               |
 | `SMOKE_EMAIL`, `SMOKE_PASSWORD`     | With `SMOKE_BASE_URL`, run the logged-in suite. Test accounts only                          |
@@ -62,9 +62,11 @@ heavy load, pages miss the 60 s test timeout.
 tagged with the unit that ports it.
 
 - **Logged out** (`tests/logged-out.smoke.ts`, runs by default): each route lands where
-  Angular sends it, saves the same deep link (which tells a guarded route apart from a
-  missing one, since both end on the login page), boots, shows the same heading and
-  title, and logs no errors beyond the ones Angular already logs.
+  the manifest says, saves the expected deep link (which tells a guarded route apart from a
+  missing one, since both end on the login page), boots, shows the expected heading and
+  title, and logs no errors beyond the known ones. The expectations started as the Angular
+  baseline; the intended React differences (u31) are folded in, and the React build is
+  the only baseline since u32.
 - **Logged in** (`tests/logged-in.smoke.ts`, skipped without a server): each guarded
   route renders for a logged-in user instead of bouncing to the login or lock page.
 
@@ -72,8 +74,8 @@ tagged with the unit that ports it.
 
 `SMOKE_DISCOVER=1` records, per route: where it lands, whether it boots, the deep link,
 the visible headings and title, the test ids it renders, the server calls it makes, and
-its errors. Record the flag-off and flag-on builds and diff them to see every behavior
-change a React port introduced:
+its errors. Record two builds (for example before and after a change) and diff them to
+see every behavior change:
 
 ```
 SMOKE_DISCOVER=1 npm run test:smoke --workspace @bitwarden/web-vault -- discover

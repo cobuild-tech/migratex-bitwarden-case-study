@@ -1,4 +1,7 @@
-import { DrawerDetails, DrawerType } from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import {
+  DrawerDetails,
+  DrawerType,
+} from "@bitwarden/bit-common/dirt/reports/risk-insights/models/drawer-models.types";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { LogService } from "@bitwarden/logging";
 import { Dialog, Link, Typography, useDialogData } from "@bitwarden/react-components";

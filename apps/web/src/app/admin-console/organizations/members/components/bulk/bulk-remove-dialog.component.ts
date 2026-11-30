@@ -23,7 +23,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { AvatarIdPipe } from "../../pipes/avatar-id.pipe";
 
 import { BaseBulkRemoveComponent } from "./base-bulk-remove.component";
-import { BulkUserDetails } from "./bulk-status.component";
+import { BulkUserDetails } from "./bulk-status.types";
 
 type BulkRemoveDialogParams = {
   organizationId: string;

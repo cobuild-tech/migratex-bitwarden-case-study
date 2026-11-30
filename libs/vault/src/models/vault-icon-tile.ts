@@ -1,12 +1,8 @@
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import {
-  defaultAvatarColors,
-  IconTileOptions,
-  IconTileVariant,
-  isAvatarColor,
-} from "@bitwarden/components";
+import type { IconTileOptions, IconTileVariant } from "@bitwarden/components";
+import { defaultAvatarColors, isAvatarColor } from "@bitwarden/components/avatar/avatar-color";
 
-import { getOrgIconForTier } from "../components/org-icon.directive";
+import { getOrgIconForTier } from "../components/org-icon";
 
 import {
   VaultNavColor,

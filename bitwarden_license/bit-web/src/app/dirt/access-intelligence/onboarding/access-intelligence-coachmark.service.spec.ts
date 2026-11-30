@@ -1,13 +1,13 @@
-import { TestBed, fakeAsync, tick } from "@angular/core/testing";
-
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
+import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { ACCESS_INTELLIGENCE_COACHMARK_STEPS } from "./access-intelligence-coachmark-step";
 import { AccessIntelligenceCoachmarkService } from "./access-intelligence-coachmark.service";
 import { OnboardingService } from "./services/onboarding.service";
 
 describe("AccessIntelligenceCoachmarkService", () => {
+  let testInjector: TestInjector;
   let service: AccessIntelligenceCoachmarkService;
 
   const mockOrgId = "org-123" as OrganizationId;
@@ -17,19 +17,23 @@ describe("AccessIntelligenceCoachmarkService", () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    jest.useFakeTimers();
 
-    TestBed.configureTestingModule({
-      providers: [
-        AccessIntelligenceCoachmarkService,
-        {
-          provide: OnboardingService,
-          useValue: { isAICoachmarkTourCompleted, setAICoachmarkTourCompleted },
-        },
-        { provide: I18nService, useValue: { t } },
-      ],
-    });
+    testInjector = new TestInjector([
+      AccessIntelligenceCoachmarkService,
+      {
+        provide: OnboardingService,
+        useValue: { isAICoachmarkTourCompleted, setAICoachmarkTourCompleted },
+      },
+      { provide: I18nService, useValue: { t } },
+    ]);
 
-    service = TestBed.inject(AccessIntelligenceCoachmarkService);
+    service = testInjector.get(AccessIntelligenceCoachmarkService);
+  });
+
+  afterEach(() => {
+    testInjector.destroy();
+    jest.useRealTimers();
   });
 
   describe("initial state", () => {
@@ -55,187 +59,187 @@ describe("AccessIntelligenceCoachmarkService", () => {
   });
 
   describe("startTour", () => {
-    it("sets first step and starts running", fakeAsync(async () => {
+    it("sets first step and starts running", async () => {
       await service.startTour(mockOrgId);
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.isRunning()).toBe(true);
       expect(service.activeStepId()).toBe("monitorActivity");
       expect(service.currentStepNumber()).toBe(1);
-    }));
+    });
 
-    it("does not restart or reset progress if already running", fakeAsync(async () => {
+    it("does not restart or reset progress if already running", async () => {
       await service.startTour(mockOrgId);
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       await service.goToNextStep();
-      tick(); // advance to step 2 so a reset would be observable
+      await jest.advanceTimersByTimeAsync(0); // advance to step 2 so a reset would be observable
 
       await service.startTour(mockOrgId);
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
 
       expect(service.activeStepId()).toBe("prioritizeRisks");
       expect(service.currentStepNumber()).toBe(2);
-    }));
+    });
 
-    it("does not start if tour already completed", fakeAsync(async () => {
+    it("does not start if tour already completed", async () => {
       isAICoachmarkTourCompleted.mockResolvedValue(true);
       await service.startTour(mockOrgId);
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.isRunning()).toBe(false);
-    }));
+    });
 
-    it("sets requiredTabIndex to 0 on start", fakeAsync(async () => {
+    it("sets requiredTabIndex to 0 on start", async () => {
       await service.startTour(mockOrgId);
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.requiredTabIndex()).toBe(0);
-    }));
+    });
   });
 
   describe("goToNextStep", () => {
-    beforeEach(fakeAsync(async () => {
+    beforeEach(async () => {
       await service.startTour(mockOrgId);
-      tick();
-    }));
+      await jest.advanceTimersByTimeAsync(0);
+    });
 
-    it("advances to step 2", fakeAsync(async () => {
+    it("advances to step 2", async () => {
       await service.goToNextStep();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.activeStepId()).toBe("prioritizeRisks");
       expect(service.currentStepNumber()).toBe(2);
-    }));
+    });
 
-    it("advances through all steps", fakeAsync(async () => {
+    it("advances through all steps", async () => {
       await service.goToNextStep();
-      tick(); // step 2
+      await jest.advanceTimersByTimeAsync(0); // step 2
       await service.goToNextStep();
-      tick(); // step 3
+      await jest.advanceTimersByTimeAsync(0); // step 3
       await service.goToNextStep();
-      tick(); // step 4
+      await jest.advanceTimersByTimeAsync(0); // step 4
       expect(service.activeStepId()).toBe("helpMembers");
       expect(service.currentStepNumber()).toBe(4);
-    }));
+    });
 
-    it("calls completeTour on last step", fakeAsync(async () => {
+    it("calls completeTour on last step", async () => {
       await service.goToNextStep();
-      tick(); // step 2
+      await jest.advanceTimersByTimeAsync(0); // step 2
       await service.goToNextStep();
-      tick(); // step 3
+      await jest.advanceTimersByTimeAsync(0); // step 3
       await service.goToNextStep();
-      tick(); // step 4
+      await jest.advanceTimersByTimeAsync(0); // step 4
       await service.goToNextStep();
-      tick(); // step 5 (runReport)
+      await jest.advanceTimersByTimeAsync(0); // step 5 (runReport)
       await service.goToNextStep();
-      tick(); // Done — triggers completeTour
+      await jest.advanceTimersByTimeAsync(0); // Done — triggers completeTour
       expect(service.isRunning()).toBe(false);
       expect(setAICoachmarkTourCompleted).toHaveBeenCalled();
-    }));
+    });
 
-    it("emits tourCompleted$ on last step", fakeAsync(async () => {
+    it("emits tourCompleted$ on last step", async () => {
       const completed = jest.fn();
       service.tourCompleted$.subscribe(completed);
 
       for (let i = 0; i < ACCESS_INTELLIGENCE_COACHMARK_STEPS.length; i++) {
         await service.goToNextStep();
-        tick();
+        await jest.advanceTimersByTimeAsync(0);
       }
 
       expect(completed).toHaveBeenCalledWith(true);
-    }));
+    });
 
-    it("does nothing when tour is not running", fakeAsync(async () => {
+    it("does nothing when tour is not running", async () => {
       await service.completeTour();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       const stepBefore = service.activeStepId();
       await service.goToNextStep();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.activeStepId()).toBe(stepBefore);
-    }));
+    });
   });
 
   describe("goToPreviousStep", () => {
-    beforeEach(fakeAsync(async () => {
+    beforeEach(async () => {
       await service.startTour(mockOrgId);
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       await service.goToNextStep();
-      tick(); // now on step 2
-    }));
+      await jest.advanceTimersByTimeAsync(0); // now on step 2
+    });
 
-    it("goes back to step 1", fakeAsync(async () => {
+    it("goes back to step 1", async () => {
       service.goToPreviousStep();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.activeStepId()).toBe("monitorActivity");
       expect(service.currentStepNumber()).toBe(1);
-    }));
+    });
 
-    it("does not go before step 1", fakeAsync(async () => {
+    it("does not go before step 1", async () => {
       service.goToPreviousStep();
-      tick(); // back to step 1
+      await jest.advanceTimersByTimeAsync(0); // back to step 1
       service.goToPreviousStep();
-      tick(); // no-op
+      await jest.advanceTimersByTimeAsync(0); // no-op
       expect(service.currentStepNumber()).toBe(1);
-    }));
+    });
 
-    it("does nothing when tour is not running", fakeAsync(async () => {
+    it("does nothing when tour is not running", async () => {
       await service.skipTour();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       service.goToPreviousStep();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.isRunning()).toBe(false);
-    }));
+    });
   });
 
   describe("skipTour", () => {
-    beforeEach(fakeAsync(async () => {
+    beforeEach(async () => {
       await service.startTour(mockOrgId);
-      tick();
-    }));
+      await jest.advanceTimersByTimeAsync(0);
+    });
 
-    it("stops the tour", fakeAsync(async () => {
+    it("stops the tour", async () => {
       await service.skipTour();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.isRunning()).toBe(false);
       expect(service.activeStepId()).toBeNull();
-    }));
+    });
 
-    it("persists completion", fakeAsync(async () => {
+    it("persists completion", async () => {
       await service.skipTour();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(setAICoachmarkTourCompleted).toHaveBeenCalled();
-    }));
+    });
 
-    it("does not emit tourCompleted$", fakeAsync(async () => {
+    it("does not emit tourCompleted$", async () => {
       const completed = jest.fn();
       service.tourCompleted$.subscribe(completed);
       await service.skipTour();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(completed).not.toHaveBeenCalledWith(true);
-    }));
+    });
   });
 
   describe("completeTour", () => {
-    beforeEach(fakeAsync(async () => {
+    beforeEach(async () => {
       await service.startTour(mockOrgId);
-      tick();
-    }));
+      await jest.advanceTimersByTimeAsync(0);
+    });
 
-    it("stops the tour", fakeAsync(async () => {
+    it("stops the tour", async () => {
       await service.completeTour();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.isRunning()).toBe(false);
-    }));
+    });
 
-    it("persists completion", fakeAsync(async () => {
+    it("persists completion", async () => {
       await service.completeTour();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(setAICoachmarkTourCompleted).toHaveBeenCalled();
-    }));
+    });
 
-    it("emits tourCompleted$", fakeAsync(async () => {
+    it("emits tourCompleted$", async () => {
       const completed = jest.fn();
       service.tourCompleted$.subscribe(completed);
       await service.completeTour();
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(completed).toHaveBeenLastCalledWith(true);
-    }));
+    });
   });
 
   describe("getStepConfig", () => {
@@ -261,31 +265,31 @@ describe("AccessIntelligenceCoachmarkService", () => {
   });
 
   describe("requiredTabIndex signal", () => {
-    it("returns 0 for step 1", fakeAsync(async () => {
+    it("returns 0 for step 1", async () => {
       await service.startTour(mockOrgId);
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       expect(service.requiredTabIndex()).toBe(0);
-    }));
+    });
 
-    it("returns 2 when step is criticalApplications", fakeAsync(async () => {
+    it("returns 2 when step is criticalApplications", async () => {
       await service.startTour(mockOrgId);
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       await service.goToNextStep();
-      tick(); // step 2
+      await jest.advanceTimersByTimeAsync(0); // step 2
       await service.goToNextStep();
-      tick(); // step 3 = criticalApplications
+      await jest.advanceTimersByTimeAsync(0); // step 3 = criticalApplications
       expect(service.requiredTabIndex()).toBe(2);
-    }));
+    });
 
-    it("returns 0 for step 5 (runReport)", fakeAsync(async () => {
+    it("returns 0 for step 5 (runReport)", async () => {
       await service.startTour(mockOrgId);
-      tick();
+      await jest.advanceTimersByTimeAsync(0);
       for (let i = 0; i < 4; i++) {
         await service.goToNextStep();
-        tick();
+        await jest.advanceTimersByTimeAsync(0);
       }
       expect(service.activeStepId()).toBe("runReport");
       expect(service.requiredTabIndex()).toBe(0);
-    }));
+    });
   });
 });

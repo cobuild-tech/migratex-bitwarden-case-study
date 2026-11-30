@@ -1,45 +1,20 @@
 const path = require("path");
-const { buildConfig } = require(path.resolve(__dirname, "../../apps/web/webpack.base"));
 
-module.exports = (webpackConfig, context) => {
-  const isNxBuild = context && context.options;
+const { buildReactConfig } = require(
+  path.resolve(__dirname, "../../apps/web-react/webpack/react-build"),
+);
 
-  if (isNxBuild) {
-    return buildConfig({
-      configName: "Commercial",
-      app: {
-        entry: context.options.main
-          ? path.resolve(context.context.root, context.options.main)
-          : path.resolve(__dirname, "src/main.ts"),
-        entryModule: "bitwarden_license/bit-web/src/app/app.module#AppModule",
+// Commercial web vault. Select with `nx build web -c commercial` / `commercial-dev`, or `npm run build:bit`.
+module.exports = (webpackConfig, context) =>
+  buildReactConfig({
+    configName: "Commercial",
+    entry: path.resolve(__dirname, "src/main.tsx"),
+    tsConfig: "bitwarden_license/bit-web/tsconfig.react.json",
+    importAliases: [
+      {
+        name: "@bitwarden/sdk-internal",
+        alias: "@bitwarden/commercial-sdk-internal",
       },
-      tsConfig: "bitwarden_license/bit-web/tsconfig.build.json",
-      outputPath:
-        context.context && context.context.root
-          ? path.resolve(context.context.root, context.options.outputPath)
-          : context.options.outputPath,
-      importAliases: [
-        {
-          name: "@bitwarden/sdk-internal",
-          alias: "@bitwarden/commercial-sdk-internal",
-        },
-      ],
-      env: context.options.env,
-    });
-  } else {
-    return buildConfig({
-      configName: "Commercial",
-      app: {
-        entry: path.resolve(__dirname, "src/main.ts"),
-        entryModule: "bitwarden_license/bit-web/src/app/app.module#AppModule",
-      },
-      tsConfig: path.resolve(__dirname, "tsconfig.build.json"),
-      importAliases: [
-        {
-          name: "@bitwarden/sdk-internal",
-          alias: "@bitwarden/commercial-sdk-internal",
-        },
-      ],
-    });
-  }
-};
+    ],
+    context,
+  });

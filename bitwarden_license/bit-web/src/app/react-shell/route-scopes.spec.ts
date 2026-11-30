@@ -1,23 +1,14 @@
-import * as fs from "fs";
-import * as path from "path";
-
 import { RouteTreeNode, wrappedPageId } from "@bitwarden/react-core";
 import { WEB_ROUTE_SCOPES } from "@bitwarden/web-vault/react/shell-flip/route-scopes";
 
 import { BIT_ROUTE_SCOPES } from "./route-scopes";
+import { WEB_ROUTES_BIT } from "./web-routes.bit";
 
 // date-fns is not installed in every checkout.
 jest.mock("chartjs-adapter-date-fns", () => ({}));
 
-const root = path.resolve(__dirname, "../../../../..");
-
 describe("BIT_ROUTE_SCOPES completeness", () => {
-  const tree = JSON.parse(
-    fs.readFileSync(
-      path.join(root, "bitwarden_license/bit-web/src/app/web-route-tree.bit.json"),
-      "utf8",
-    ),
-  ) as RouteTreeNode[];
+  const tree = WEB_ROUTES_BIT;
 
   function pagesWithProviders(): string[] {
     const ids = new Set<string>();

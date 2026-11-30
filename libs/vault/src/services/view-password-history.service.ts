@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 
 import { ViewPasswordHistoryService } from "@bitwarden/common/vault/abstractions/view-password-history.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 
 import { openPasswordHistoryDialog } from "../components/password-history/password-history.component";
 

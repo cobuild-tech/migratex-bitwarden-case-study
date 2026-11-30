@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 
 import { LogService } from "@bitwarden/logging";
 
-import { isAccessReportSummaryView } from "../../../../../reports/risk-insights/helpers";
+import { isAccessReportSummaryView } from "../../../../../reports/risk-insights/helpers/type-guards/risk-insights-type-guards";
 import { AccessReportSummaryView } from "../../../../models";
 import {
   UnsupportedVersionError,

@@ -27,7 +27,7 @@ import { formatMediumDate } from "../../shared/medium-date";
 import { SecretVersionView } from "../../models/view/secret-version.view";
 import { SecretVersionService } from "../secret-version.service";
 import { SecretService } from "../secret.service";
-import { SecretVersionDialogParams } from "./secret-version.component";
+import { SecretVersionDialogParams } from "./secret-version.types";
 
 const MASKED_VALUE = "•".repeat(16);
 

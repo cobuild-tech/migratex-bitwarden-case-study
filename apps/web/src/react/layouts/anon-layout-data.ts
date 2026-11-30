@@ -1,4 +1,5 @@
-import { ANON_LAYOUT_DEFAULTS, AnonLayoutWrapperData } from "@bitwarden/components";
+import { ANON_LAYOUT_DEFAULTS } from "@bitwarden/components/anon-layout/anon-layout-defaults";
+import type { AnonLayoutWrapperData } from "@bitwarden/components";
 
 export type Translatable = string | { key: string; placeholders?: (string | number)[] };
 

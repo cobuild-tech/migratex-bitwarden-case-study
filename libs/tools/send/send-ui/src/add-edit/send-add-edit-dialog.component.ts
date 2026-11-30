@@ -31,6 +31,9 @@ import { CipherFormGeneratorComponent } from "@bitwarden/vault";
 
 import { SendFormComponent, SendFormConfig, SendFormModule, SendFormService } from "../send-form";
 import { SendPolicyService } from "../services/send-policy.service";
+import { SendItemDialogResult } from "./send-item-dialog-result";
+
+export { SendItemDialogResult } from "./send-item-dialog-result";
 
 export interface SendItemDialogParams {
   /**
@@ -45,21 +48,6 @@ export interface SendItemDialogParams {
   closePredicate?: () => Promise<boolean>;
 }
 
-/** A result of the Send add/edit dialog. */
-export const SendItemDialogResult = Object.freeze({
-  /** The Send item was created*/
-  Created: "created",
-  /** The Send item was updated */
-  Updated: "updated",
-  /** The Send item was deleted. */
-  Deleted: "deleted",
-} as const);
-
-/** A result of the Send add/edit dialog. */
-export type SendItemDialogResult = {
-  result: (typeof SendItemDialogResult)[keyof typeof SendItemDialogResult];
-  send?: SendView;
-};
 /**
  * Component for adding or editing a send item.
  */

@@ -1,10 +1,8 @@
 import { BehaviorSubject, combineLatest, Observable } from "rxjs";
 import { map, shareReplay } from "rxjs/operators";
 
-import {
-  RiskInsightsDataService,
-  SecurityTasksApiService,
-} from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/risk-insights-data.service";
+import { SecurityTasksApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/api/security-tasks-api.service";
 import { CipherId, OrganizationId } from "@bitwarden/common/types/guid";
 import { SecurityTask, SecurityTaskStatus, SecurityTaskType } from "@bitwarden/common/vault/tasks";
 

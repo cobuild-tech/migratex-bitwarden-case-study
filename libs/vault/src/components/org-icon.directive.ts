@@ -1,23 +1,13 @@
 import { Directive, ElementRef, HostBinding, Input, Renderer2 } from "@angular/core";
 
-import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { BitwardenIcon } from "@bitwarden/components";
+import type { ProductTierType } from "@bitwarden/common/billing/enums";
+import type { BitwardenIcon } from "@bitwarden/components";
 
-export function getOrgIconForTier(tier: ProductTierType): BitwardenIcon {
-  switch (tier) {
-    case ProductTierType.Free:
-    case ProductTierType.Families:
-      return "bwi-family";
-    case ProductTierType.Teams:
-    case ProductTierType.TeamsStarter:
-    case ProductTierType.Enterprise:
-      return "bwi-business";
-    default:
-      return "bwi-business";
-  }
-}
+import { getOrgIconForTier } from "./org-icon";
+import type { OrgIconSize } from "./org-icon";
 
-export type OrgIconSize = "default" | "small" | "large";
+export { getOrgIconForTier };
+export type { OrgIconSize };
 
 @Directive({
   selector: "[appOrgIcon]",

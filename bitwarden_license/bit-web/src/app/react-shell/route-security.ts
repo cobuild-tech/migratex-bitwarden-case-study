@@ -24,17 +24,17 @@ import {
   WebResolver,
   WebRouteRuntime,
 } from "@bitwarden/react-core";
+import { buildPath } from "@bitwarden/web-vault/react/shell-flip/route-security/route-request";
 import {
-  buildPath,
   createWebGuards,
   createWebResolvers,
-  createWebMatchers,
-  featureFlagGuardTable,
-  isEnterpriseOrgGuard,
   organizationPermissionGuardTable,
-  OSS_ORGANIZATION_PERMISSIONS,
-  webRouteDeactivators,
 } from "@bitwarden/web-vault/react/shell-flip/route-security";
+import { createWebMatchers } from "@bitwarden/web-vault/react/shell-flip/route-security/matchers";
+import { featureFlagGuardTable } from "@bitwarden/web-vault/react/shell-flip/route-security/feature-flag-guards";
+import { isEnterpriseOrgGuard } from "@bitwarden/web-vault/react/shell-flip/route-security/organization-tier-guards";
+import { OSS_ORGANIZATION_PERMISSIONS } from "@bitwarden/web-vault/react/shell-flip/route-security/organization-permission-guards";
+import { webRouteDeactivators } from "@bitwarden/web-vault/react/shell-flip/route-security/deactivators";
 import type {
   DeactivatorFactory,
   OrganizationPermission,
