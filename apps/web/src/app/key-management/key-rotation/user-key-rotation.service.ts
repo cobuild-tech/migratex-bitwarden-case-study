@@ -20,11 +20,9 @@ import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.serv
 import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { KdfConfigService, KeyService } from "@bitwarden/key-management";
-import {
-  AccountRecoveryTrustComponent,
-  EmergencyAccessTrustComponent,
-  KeyRotationTrustInfoComponent,
-} from "@bitwarden/key-management-ui";
+import { KeyRotationTrustInfoComponent } from "@bitwarden/key-management-ui/key-rotation/key-rotation-trust-info.component";
+import { AccountRecoveryTrustComponent } from "@bitwarden/key-management-ui/trust/account-recovery-trust.component";
+import { EmergencyAccessTrustComponent } from "@bitwarden/key-management-ui/trust/emergency-access-trust.component";
 // eslint-disable-next-line no-restricted-imports
 import {
   CryptoFunctionService,

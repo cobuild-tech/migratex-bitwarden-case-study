@@ -4,7 +4,7 @@ import {
   OrganizationUserApiService,
   OrganizationUserResetPasswordEnrollmentRequest,
 } from "@bitwarden/admin-console/common";
-import { UserVerificationDialogComponent } from "@bitwarden/auth/angular";
+import { UserVerificationDialogComponent } from "@bitwarden/auth/angular/user-verification/user-verification-dialog.component";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -14,9 +14,10 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { KeyService } from "@bitwarden/key-management";
-import { AccountRecoveryTrustComponent } from "@bitwarden/key-management-ui";
+import { AccountRecoveryTrustComponent } from "@bitwarden/key-management-ui/trust/account-recovery-trust.component";
 
 import { OrganizationUserResetPasswordService } from "../members/services/organization-user-reset-password/organization-user-reset-password.service";
 

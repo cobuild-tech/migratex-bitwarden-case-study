@@ -33,11 +33,13 @@ import {
   UserMigrationInfo,
 } from "../abstractions/vault-items-transfer.service";
 import {
-  TransferItemsDialogComponent,
-  TransferItemsDialogResult,
   LeaveConfirmationDialogComponent,
   LeaveConfirmationDialogResult,
-} from "../components/vault-items-transfer";
+} from "../components/vault-items-transfer/leave-confirmation-dialog.component";
+import {
+  TransferItemsDialogComponent,
+  TransferItemsDialogResult,
+} from "../components/vault-items-transfer/transfer-items-dialog.component";
 
 @Injectable()
 export class DefaultVaultItemsTransferService implements VaultItemsTransferService {

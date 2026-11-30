@@ -8,8 +8,10 @@ import { DialogRef, DialogService } from "@bitwarden/components/dialog/dialog.co
 import { OtpResult, OobResult } from "../../importers/lastpass/access/models";
 import { Ui } from "../../importers/lastpass/access/ui";
 
-import { LastPassMultifactorPromptComponent } from "./dialog";
-import { LastPassMultifactorPromptVariant } from "./dialog/lastpass-multifactor-prompt.component";
+import {
+  LastPassMultifactorPromptComponent,
+  LastPassMultifactorPromptVariant,
+} from "./dialog/lastpass-multifactor-prompt.component";
 
 type OtpDialogVariant = Extract<LastPassMultifactorPromptVariant, "otp" | "yubikey">;
 type OobDialogVariant = Extract<LastPassMultifactorPromptVariant, "oob">;
