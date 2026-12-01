@@ -273,6 +273,62 @@ describe("ByLinkTab", () => {
     expect(screen.queryByRole("switch")).toBeNull();
   });
 
+  it("hides admin confirmation until a link exists", async () => {
+    setupLink();
+    await waitFor(() => expect(linkField("allowedDomains")).toBeTruthy());
+    expect(document.querySelector("bit-switch input")).toBeNull();
+  });
+
+  it.each([
+    [true, false],
+    [false, true],
+  ])(
+    "renders admin confirmation from the link (supportsConfirmation %s → checked %s) without calling the server",
+    async (supportsConfirmation, checked) => {
+      const { service } = setupLink({ link: makeLink(supportsConfirmation) });
+      await waitFor(() =>
+        expect((document.querySelector("bit-switch input") as HTMLInputElement).checked).toBe(
+          checked,
+        ),
+      );
+      expect(service.setInviteConfirmation).not.toHaveBeenCalled();
+    },
+  );
+
+  it("creates the first link without confirmation support when the flag is off", async () => {
+    const { service } = setupLink({ autoConfirm: false });
+    fireEvent.change(linkField("allowedDomains"), { target: { value: "example.com" } });
+    fireEvent.click(screen.getByTestId("saveDomains").closest("button")!);
+    await waitFor(() =>
+      expect(service.create).toHaveBeenCalledWith(userId, organizationId, ["example.com"], false),
+    );
+  });
+
+  it("reports a rejected save through the validation path", async () => {
+    const { service, showError } = setupLink();
+    const failure = new Error("At least one allowed domain is required.");
+    service.create.mockRejectedValue(failure);
+    fireEvent.change(linkField("allowedDomains"), { target: { value: "example.com" } });
+    fireEvent.click(screen.getByTestId("saveDomains").closest("button")!);
+    await waitFor(() => expect(showError).toHaveBeenCalledWith(failure));
+  });
+
+  it.each([
+    [true, true, true],
+    [false, true, false],
+    [true, false, false],
+  ])(
+    "regenerates a link (supportsConfirmation %s, flag %s) with confirmation %s",
+    async (supportsConfirmation, autoConfirm, expected) => {
+      const { service } = setupLink({ link: makeLink(supportsConfirmation), autoConfirm });
+      await waitFor(() => expect(linkField("inviteLink")).toBeTruthy());
+      fireEvent.click(screen.getByLabelText("regenerateInviteLink"));
+      await waitFor(() =>
+        expect(service.refresh).toHaveBeenCalledWith(userId, organizationId, expected),
+      );
+    },
+  );
+
   it("copies with telemetry and regenerates with the current confirmation flow", async () => {
     const { service, copyToClipboard, collect } = setupLink({ link: makeLink(false) });
     await waitFor(() => expect(linkField("inviteLink")).toBeTruthy());
