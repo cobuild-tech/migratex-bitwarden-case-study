@@ -19,8 +19,8 @@ import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/react-components";
-import { openRequirePaymentMethodDialog } from "@bitwarden/web-vault/react/billing/payment-dialogs";
 import { TaxIdWarningType } from "@bitwarden/web-vault/app/billing/warnings/types";
+import { openRequirePaymentMethodDialog } from "@bitwarden/web-vault/react/billing/payment-dialogs";
 
 import { ProviderWarningsResponse } from "../types/provider-warnings";
 

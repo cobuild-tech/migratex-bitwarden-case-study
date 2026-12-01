@@ -244,22 +244,21 @@ export function UpgradeAccount({
   const { t } = useI18n();
   const pricing = useService(SubscriptionPricingServiceAbstraction);
   const toast = useService(ToastService);
-  const [plans, setPlans] = useState<PersonalSubscriptionPricingTier[] | null>(null);
-
-  useEffect(() => {
-    const subscription = pricing
-      .getPersonalSubscriptionPricingTiers$()
-      .pipe(
-        catchError(() => {
-          toast.showToast({ variant: "error", title: "", message: t("unexpectedError") });
-          return of([] as PersonalSubscriptionPricingTier[]);
-        }),
-      )
-      .subscribe(setPlans);
-    return () => subscription.unsubscribe();
-    // `ngOnInit`: one subscription for the component's lifetime.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pricing]);
+  // `ngOnInit`: one subscription for the component's lifetime.
+  const plans = useObservable<PersonalSubscriptionPricingTier[] | null>(
+    useMemo(
+      () =>
+        pricing.getPersonalSubscriptionPricingTiers$().pipe(
+          catchError(() => {
+            toast.showToast({ variant: "error", title: "", message: t("unexpectedError") });
+            return of([] as PersonalSubscriptionPricingTier[]);
+          }),
+        ),
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [pricing],
+    ),
+    null,
+  );
 
   const cardDetails = (
     tier: PersonalSubscriptionPricingTier,
@@ -285,7 +284,9 @@ export function UpgradeAccount({
     return null;
   }
   const premiumTier = plans.find((tier) => tier.id === PersonalSubscriptionPricingTierIds.Premium);
-  const familiesTier = plans.find((tier) => tier.id === PersonalSubscriptionPricingTierIds.Families);
+  const familiesTier = plans.find(
+    (tier) => tier.id === PersonalSubscriptionPricingTierIds.Families,
+  );
   const cards: [PersonalSubscriptionPricingTierId, CardDetails][] = [];
   if (premiumTier) {
     cards.push([PersonalSubscriptionPricingTierIds.Premium, cardDetails(premiumTier, "primary")]);
@@ -393,7 +394,6 @@ export function UpgradePayment({
   const [organizationName, setOrganizationName] = useState("");
   const [paymentFields, setPaymentFields] = useState<PaymentMethodFields>(emptyPaymentMethod);
   const [address, setAddress] = useState<BillingAddressFields>(emptyBillingAddress);
-  const [selectedPlan, setSelectedPlan] = useState<PlanDetails | null>(null);
   const [previewCart, setPreviewCart] = useState<Cart | null>(null);
   const [previewFailed, setPreviewFailed] = useState(false);
   const [estimatedTax, setEstimatedTax] = useState(0);
@@ -447,33 +447,39 @@ export function UpgradePayment({
   );
 
   // `ngOnInit`: resolve the selected tier, or close when it no longer exists.
+  const plans = useObservable<PersonalSubscriptionPricingTier[] | null>(
+    useMemo(
+      () =>
+        pricing.getPersonalSubscriptionPricingTiers$().pipe(
+          catchError(() => {
+            toast.showToast({ variant: "error", title: t("error"), message: t("unexpectedError") });
+            return of([] as PersonalSubscriptionPricingTier[]);
+          }),
+        ),
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [pricing],
+    ),
+    null,
+  );
+  const selectedPlan = useMemo<PlanDetails | null>(() => {
+    const details = plans?.find((plan) => plan.id === selectedPlanId);
+    return details ? { tier: selectedPlanId, details } : null;
+  }, [plans, selectedPlanId]);
   useEffect(() => {
-    const subscription = pricing
-      .getPersonalSubscriptionPricingTiers$()
-      .pipe(
-        catchError(() => {
-          toast.showToast({ variant: "error", title: t("error"), message: t("unexpectedError") });
-          return of([] as PersonalSubscriptionPricingTier[]);
-        }),
-      )
-      .subscribe((plans) => {
-        const details = plans.find((plan) => plan.id === selectedPlanId);
-        if (details) {
-          setSelectedPlan({ tier: selectedPlanId, details });
-        } else {
-          onComplete({ status: UpgradePaymentStatus.Closed, organizationId: null });
-        }
-      });
-    return () => subscription.unsubscribe();
+    if (plans != null && selectedPlan == null) {
+      onComplete({ status: UpgradePaymentStatus.Closed, organizationId: null });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pricing, selectedPlanId]);
+  }, [plans, selectedPlan]);
 
   const formValid =
     (!isFamiliesPlan || organizationName !== "") &&
     paymentFieldsValid(paymentFields) &&
     addressValid(address);
   const latest = useRef({ formValid, selectedPlan, couponIds });
-  latest.current = { formValid, selectedPlan, couponIds };
+  useEffect(() => {
+    latest.current = { formValid, selectedPlan, couponIds };
+  }, [formValid, selectedPlan, couponIds]);
 
   // `estimatedTax$`: billing address or discounts change, debounced, then either the
   // preview-driven cart or the legacy sales-tax preview.

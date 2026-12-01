@@ -122,7 +122,6 @@ describe("WebVaultPremiumUpgradePromptService", () => {
       },
     });
     expect(dialogServiceMock.openSimpleDialog).not.toHaveBeenCalled();
-
   });
 
   it("does not navigate or close dialog if upgrade is no action is taken", async () => {

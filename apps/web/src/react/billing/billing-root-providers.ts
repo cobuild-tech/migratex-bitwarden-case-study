@@ -118,4 +118,3 @@ export const BILLING_ROOT_SERVICES: readonly ScopedClassProvider[] = [
   },
   { provide: OrganizationSubscriptionDataService, useClass: OrganizationSubscriptionDataService },
 ];
-

@@ -170,7 +170,9 @@ export function TrialPaymentDialog() {
   const [paymentFields, setPaymentFields] = useState<PaymentMethodFields>(emptyPaymentMethod);
   const [address, setAddress] = useState<BillingAddressFields>(emptyBillingAddress);
   const addressRef = useRef(address);
-  addressRef.current = address;
+  useEffect(() => {
+    addressRef.current = address;
+  }, [address]);
   const paymentRef = useRef<EnterPaymentMethodHandle>(null);
   const currentPlanName = t(PLAN_NAME_KEYS[data.productTierType] ?? "planNameFree");
 
@@ -219,8 +221,7 @@ export function TrialPaymentDialog() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const sub =
-        data.subscription ?? (await organizationApi.getSubscription(data.organizationId));
+      const sub = data.subscription ?? (await organizationApi.getSubscription(data.organizationId));
       if (sub?.plan == null) {
         throw new Error("Subscription plan is required");
       }

@@ -8,8 +8,8 @@ import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderId } from "@bitwarden/common/types/guid";
 import { DialogRef, DialogService } from "@bitwarden/react-components";
-import { RequirePaymentMethodDialog } from "@bitwarden/web-vault/react/billing/payment-dialogs";
 import { TaxIdWarningTypes } from "@bitwarden/web-vault/app/billing/warnings/types";
+import { RequirePaymentMethodDialog } from "@bitwarden/web-vault/react/billing/payment-dialogs";
 
 import { ProviderWarningsResponse } from "../types/provider-warnings";
 

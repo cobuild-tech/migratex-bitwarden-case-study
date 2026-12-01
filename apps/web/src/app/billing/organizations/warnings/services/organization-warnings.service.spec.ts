@@ -19,12 +19,11 @@ import {
   TRIAL_PAYMENT_MODAL_DISMISSED_ORGS_KEY,
 } from "@bitwarden/web-vault/app/billing/organizations/warnings/services/organization-warnings.service";
 import { OrganizationWarningsResponse } from "@bitwarden/web-vault/app/billing/organizations/warnings/types";
+import { TaxIdWarningTypes } from "@bitwarden/web-vault/app/billing/warnings/types";
 import {
   TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE,
   TrialPaymentDialog,
-  TrialPaymentDialogResultType,
 } from "@bitwarden/web-vault/react/billing/trial-payment-dialog";
-import { TaxIdWarningTypes } from "@bitwarden/web-vault/app/billing/warnings/types";
 import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { ChangePlanDialog } from "../../../../../react/billing/change-plan-dialog";

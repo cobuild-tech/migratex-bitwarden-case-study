@@ -247,12 +247,7 @@ export function RequirePaymentMethodDialog() {
         <Callout type={data.callout.type} title={data.callout.title}>
           {data.callout.message}
         </Callout>
-        <EnterPaymentMethod
-          ref={input}
-          value={fields}
-          onChange={setFields}
-          includeBillingAddress
-        />
+        <EnterPaymentMethod ref={input} value={fields} onChange={setFields} includeBillingAddress />
       </Dialog>
     </SubmitForm>
   );

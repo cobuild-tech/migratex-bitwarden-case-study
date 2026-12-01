@@ -12,7 +12,10 @@ export {
   UnifiedUpgradeDialogStatus,
   UnifiedUpgradeDialogStep,
 } from "./unified-upgrade-dialog";
-export type { UnifiedUpgradeDialogData, UnifiedUpgradeDialogResult } from "./unified-upgrade-dialog";
+export type {
+  UnifiedUpgradeDialogData,
+  UnifiedUpgradeDialogResult,
+} from "./unified-upgrade-dialog";
 
 export const PremiumOrgUpgradeDialogStatus = {
   Closed: "closed",

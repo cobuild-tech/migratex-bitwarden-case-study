@@ -32,7 +32,13 @@ export function cartTotal(cart: Cart): number {
       (sum, discount) => sum + (discount.amount ?? getAmount(discount, extendedCost(item))),
       0,
     ) ?? 0;
-  const items = [pm.seats, pm.additionalStorage, sm?.seats, sm?.additionalServiceAccounts, pc?.seats];
+  const items = [
+    pm.seats,
+    pm.additionalStorage,
+    sm?.seats,
+    sm?.additionalServiceAccounts,
+    pc?.seats,
+  ];
   const proration = [
     ...(pm.prorationCharges ?? []),
     ...(sm?.prorationCharges ?? []),
