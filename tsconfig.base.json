@@ -100,7 +100,8 @@
       "@bitwarden/tools-share": ["./libs/tools/share/src/index.ts"],
       "@bitwarden/tools-share/*": ["./libs/tools/share/src/*"],
       "@bitwarden/react-core": ["./libs/react-core/src/index.ts"],
-      "@bitwarden/react-components": ["./libs/react-components/src/index.ts"]
+      "@bitwarden/react-components": ["./libs/react-components/src/index.ts"],
+      "@bitwarden/react-components/*": ["./libs/react-components/src/*"]
     },
     "plugins": [
       {

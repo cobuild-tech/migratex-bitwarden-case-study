@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { ReactiveFormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
 import { MockProxy, mock } from "jest-mock-extended";
 import { of, BehaviorSubject } from "rxjs";
@@ -64,7 +64,7 @@ describe("SendV2Component", () => {
       latestSearchText$: of(""),
     });
 
-    sendListFiltersService = new SendListFiltersService(mock(), new FormBuilder());
+    sendListFiltersService = new SendListFiltersService(mock());
 
     sendListFiltersService.filters$ = sendListFiltersServiceFilters$;
     sendItemsService.emptyList$ = sendItemsServiceEmptyList$;

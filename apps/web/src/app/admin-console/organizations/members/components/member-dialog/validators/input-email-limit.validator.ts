@@ -1,7 +1,6 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from "@angular/forms";
-
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
+import { ValidationErrors, ValidatorControl, ValidatorFn } from "@bitwarden/react-components/form-field/validators";
 
 import { parseCommaSeparatedEmails } from "./parse-comma-separated-emails";
 
@@ -62,7 +61,7 @@ export function isSeatConstrainedEmailBatch(
   return getEmailBatchLimit(organization, occupiedSeatCount) < emailBatchLimit;
 }
 
-function getUniqueInputEmails(control: AbstractControl, existingEmails: string[] = []): string[] {
+function getUniqueInputEmails(control: ValidatorControl<any>, existingEmails: string[] = []): string[] {
   const emails = parseCommaSeparatedEmails(control.value);
   const uniqueEmails: string[] = Array.from(new Set(emails));
 
@@ -81,14 +80,14 @@ function getUniqueInputEmails(control: AbstractControl, existingEmails: string[]
  * @param existingEmails Optional list of already-member email addresses to exclude from the count.
  *   Emails belonging to existing members do not consume additional seats, so they should not
  *   count toward the batch limit.
- * @returns A function that validates an `AbstractControl` and returns `ValidationErrors` or `null`
+ * @returns A function that validates a control and returns `ValidationErrors` or `null`
  */
 export function inputEmailLimitValidator(
   maxEmailsCount: number,
   getErrorMessage: (maxEmailsCount: number) => string,
   existingEmails: string[] = [],
 ): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
+  return (control: ValidatorControl<any>): ValidationErrors | null => {
     if (!control.value?.trim()) {
       return null;
     }

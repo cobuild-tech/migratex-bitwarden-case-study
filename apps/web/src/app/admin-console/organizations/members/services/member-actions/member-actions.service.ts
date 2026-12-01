@@ -51,7 +51,7 @@ import {
   OrganizationUsersManagementClient,
   OrganizationUserStatusType,
 } from "@bitwarden/sdk-internal";
-import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
+import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-filter";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import {

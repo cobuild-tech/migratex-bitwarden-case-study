@@ -22,7 +22,7 @@ import {
   useDialogRef,
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
-import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
+import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-filter";
 import { memberName } from "@bitwarden/web-vault/react/admin-console/members/member-helpers";
 
 import { AddEditMemberDialogResultType } from "./add-edit-member-dialog.component";

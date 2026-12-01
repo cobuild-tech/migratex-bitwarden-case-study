@@ -1,4 +1,4 @@
-import { formatCurrency, formatDate } from "@angular/common";
+import { formatLocaleCurrency, formatLocaleDate } from "@bitwarden/react-core";
 
 /**
  * Angular `DatePipe.transform(value, format)` with the app locale. The pipe returns `null` for
@@ -13,9 +13,9 @@ export function formatBillingDate(
     return "";
   }
   try {
-    return formatDate(value, format, locale || "en-US");
+    return formatLocaleDate(value, format, locale || "en-US");
   } catch {
-    return formatDate(value, format, "en-US");
+    return formatLocaleDate(value, format, "en-US");
   }
 }
 
@@ -32,8 +32,8 @@ export function formatDollars(
     return "";
   }
   try {
-    return formatCurrency(value, locale || "en-US", "$", "$", digitsInfo);
+    return formatLocaleCurrency(value, locale || "en-US", "$", "$", digitsInfo);
   } catch {
-    return formatCurrency(value, "en-US", "$", "$", digitsInfo);
+    return formatLocaleCurrency(value, "en-US", "$", "$", digitsInfo);
   }
 }

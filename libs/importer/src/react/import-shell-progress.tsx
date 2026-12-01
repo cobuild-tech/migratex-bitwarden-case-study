@@ -1,8 +1,7 @@
-import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { useEffect, useRef } from "react";
 
 import { ScrollLayoutService } from "@bitwarden/components/layout/scroll-layout.service";
-import { ProgressBar, Typography } from "@bitwarden/react-components";
+import { announce as announceLive, ProgressBar, Typography } from "@bitwarden/react-components";
 import { useI18n, useParams, useQueryParams, useService } from "@bitwarden/react-core";
 
 /** React port of `ImportShellProgressComponent` (`importer-shell-progress`). */
@@ -25,7 +24,6 @@ export function ImportShellProgress({ step }: { step: 1 | 2 }) {
   const { t } = useI18n();
   const heading = t(step === 2 ? "importData" : "importSourceBreadcrumb");
   const stepText = t("importSourceStepCount", step, 2);
-  const liveAnnouncer = useService(LiveAnnouncer);
   const scrollLayout = useService(ScrollLayoutService);
   const params = useParams();
   const queryParams = useQueryParams();
@@ -33,7 +31,7 @@ export function ImportShellProgress({ step }: { step: 1 | 2 }) {
   const announcedUrlKey = useRef<string | undefined>(undefined);
 
   useEffect(() => {
-    const announce = (): void => void liveAnnouncer.announce(`${heading}, ${stepText}`, "polite");
+    const announce = (): void => void announceLive(`${heading}, ${stepText}`, "polite");
     const scrollToTop = (): void =>
       scrollLayout.scrollableRef()?.nativeElement.scrollTo({ top: 0, behavior: "instant" });
 
@@ -58,7 +56,7 @@ export function ImportShellProgress({ step }: { step: 1 | 2 }) {
       scrollToTop();
     }
     lastShellNavigationId = navigationId;
-  }, [urlKey, heading, stepText, liveAnnouncer, scrollLayout]);
+  }, [urlKey, heading, stepText, scrollLayout]);
   return (
     <>
       <Typography as="h2" variant="h5" noMargin className="tw-mb-2 !tw-text-fg-heading">

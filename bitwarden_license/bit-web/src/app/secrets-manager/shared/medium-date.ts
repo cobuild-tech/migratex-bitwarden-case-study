@@ -1,9 +1,9 @@
-import { formatDate } from "@angular/common";
+import { formatLocaleDate } from "@bitwarden/react-core";
 
 /**
  * Angular `date: "medium"` with the app `LOCALE_ID` (`i18nService.translationLocale`). Browser
  * `Intl` differs from Angular's bundled CLDR data (for `en`, a normal space before AM/PM instead of
- * U+202F), so the React lists use the pipe's own formatter. The pipe renders an empty value as
+ * U+202F), so the React lists use the port of the pipe's formatter (`formatLocaleDate`). The pipe renders an empty value as
  * nothing; this returns `""`.
  */
 export function formatMediumDate(
@@ -14,8 +14,8 @@ export function formatMediumDate(
     return "";
   }
   try {
-    return formatDate(value, "medium", locale || "en-US");
+    return formatLocaleDate(value, "medium", locale || "en-US");
   } catch {
-    return formatDate(value, "medium", "en-US");
+    return formatLocaleDate(value, "medium", "en-US");
   }
 }

@@ -9,7 +9,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import {
   MaxCheckedCount,
   peopleFilter,
-} from "../../../app/admin-console/common/people-table-data-source";
+} from "../../../app/admin-console/common/people-filter";
 import { OrganizationUserView } from "../../../app/admin-console/organizations/core/views/organization-user.view";
 
 export { MaxCheckedCount, peopleFilter };

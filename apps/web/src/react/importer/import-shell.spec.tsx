@@ -1,4 +1,3 @@
-import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { act, render } from "@testing-library/react";
 import { BehaviorSubject, of } from "rxjs";
 import type { ReactElement } from "react";
@@ -23,6 +22,12 @@ import {
 
 jest.mock("../web-header", () => ({
   WebHeader: ({ title }: { title: string }) => <header data-testid="web-header">{title}</header>,
+}));
+
+const mockAnnounce = jest.fn();
+jest.mock("@bitwarden/react-components", () => ({
+  ...jest.requireActual("@bitwarden/react-components"),
+  announce: (...args: unknown[]) => mockAnnounce(...args),
 }));
 
 const controlsProps: { current?: Record<string, unknown> } = {};
@@ -54,12 +59,11 @@ let organizationsList: unknown[] = [];
 let scrollTo: jest.Mock;
 
 function services(): ServiceLocator {
-  announce = jest.fn().mockResolvedValue(undefined);
+  announce = mockAnnounce.mockReset().mockResolvedValue(undefined);
   scrollTo = jest.fn();
   const scrollElement = { scrollTo } as unknown as HTMLElement;
   const table = new Map<unknown, unknown>([
     [I18nService, { t: (key: string) => key }],
-    [LiveAnnouncer, { announce }],
     [ScrollLayoutService, { scrollableRef: () => ({ nativeElement: scrollElement }) }],
     [AbstractThemingService, { theme$: new BehaviorSubject(ThemeTypes.Light) }],
     [DialogService, { open: jest.fn() }],

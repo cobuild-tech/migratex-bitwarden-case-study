@@ -1,4 +1,4 @@
-import { SelectionModel } from "@angular/cdk/collections";
+import { SelectionModel } from "./selection-model";
 import { computed, inject, Injectable, Signal, signal } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import {

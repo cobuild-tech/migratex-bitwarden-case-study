@@ -1,5 +1,4 @@
 import { EnvironmentInjector, runInInjectionContext } from "@angular/core";
-import { AbstractControl } from "@angular/forms";
 import { useEffect, useRef, useState } from "react";
 import { firstValueFrom } from "rxjs";
 
@@ -42,13 +41,6 @@ import { useSignalValue } from "./use-signal-value";
 
 /** The current phase of a direct importer flow. */
 export type DirectStep = "intro" | "credentials";
-
-/** Adapts one of the Angular email validators (which only read `control.value`). */
-function adapt(
-  validator: (control: AbstractControl) => Record<string, unknown> | null,
-): ValidatorFn {
-  return ({ value }) => validator({ value } as AbstractControl);
-}
 
 /** An email field with its validators and the login failure a runner can put on it, the way
  *  Angular's `setErrors` does: shown until the value changes or the form is re-validated. */
@@ -137,14 +129,14 @@ export function useDirectImport({
 
   // Custom validators first so their messages win; Validators.required kept so the asterisk renders.
   const [keeperValidators] = useState<ValidatorFn[]>(() => [
-    adapt(keeperEmailRequiredValidator(i18n)),
+    keeperEmailRequiredValidator(i18n),
     Validators.required,
-    adapt(keeperEmailFormatValidator(i18n)),
+    keeperEmailFormatValidator(i18n),
   ]);
   const [lastPassValidators] = useState<ValidatorFn[]>(() => [
-    adapt(lastPassEmailRequiredValidator(i18n)),
+    lastPassEmailRequiredValidator(i18n),
     Validators.required,
-    adapt(lastPassEmailFormatValidator(i18n)),
+    lastPassEmailFormatValidator(i18n),
   ]);
   const keeperEmail = useEmailField(keeperValidators, !(credentials && isKeeper));
   const lastPassEmail = useEmailField(lastPassValidators, !(credentials && isLastPass));
