@@ -179,6 +179,47 @@ describe("AccessSelector", () => {
       ]);
     });
 
+    it("keeps each row's permission when the items list re-emits", () => {
+      const onChange = jest.fn();
+      /** Re-creates `items` on demand, like the async item streams the dialogs feed in. */
+      function ReEmitting() {
+        const [items, setItems] = useState(() => collections.map((c) => ({ ...c })));
+        return createElement(
+          "div",
+          {},
+          createElement(
+            "button",
+            { type: "button", onClick: () => setItems(collections.map((c) => ({ ...c }))) },
+            "re-emit",
+          ),
+          createElement(Harness, {
+            items,
+            permissionMode: PermissionMode.Edit,
+            emptySelectionText: "nothing",
+            columnHeader: "header",
+            onChange,
+            initial: [
+              {
+                id: "c-1",
+                type: AccessItemType.Collection,
+                permission: CollectionPermission.Manage,
+              },
+            ],
+          } as never),
+        );
+      }
+      renderWithServices(createElement(ReEmitting), [
+        [ConfigService, { getFeatureFlag$: () => of(false) }],
+      ]);
+      const rowSelect = () => document.querySelector('bit-select[title="Beta permission"]')!;
+      expect(rowSelect().textContent).toContain("manageCollection");
+
+      fireEvent.click(screen.getByText("re-emit"));
+
+      expect(rowSelect().textContent).toContain("manageCollection");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
     it("adds new items with the selected initial permission", () => {
       const { onChange } = setup({
         items: collections,
