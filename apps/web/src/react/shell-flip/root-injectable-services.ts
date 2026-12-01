@@ -3,7 +3,6 @@ import {
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
 import { SearchPipe } from "@bitwarden/angular/pipes/search.pipe";
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import {
   NudgesService,
   PremiumUpsellService,
@@ -69,7 +68,6 @@ export const ROOT_INJECTABLE_SERVICE_PROVIDERS: ContainerProviderInput[] = conta
     { provide: SendPolicyService, useClass: SendPolicyService },
     { provide: OrganizationBillingClient, useClass: OrganizationBillingClient, deps: [ApiService] },
     { provide: SearchPipe, useClass: SearchPipe },
-    { provide: UserNamePipe, useClass: UserNamePipe },
     {
       provide: DeleteManagedMemberWarningService,
       useClass: DeleteManagedMemberWarningService,
