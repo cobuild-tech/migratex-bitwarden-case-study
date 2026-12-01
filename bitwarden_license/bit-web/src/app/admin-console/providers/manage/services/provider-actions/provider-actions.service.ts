@@ -10,7 +10,7 @@ import { ProviderId } from "@bitwarden/common/types/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
-import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
+import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-filter";
 import { MemberActionResult } from "@bitwarden/web-vault/app/admin-console/organizations/members/services/member-actions/member-actions.types";
 
 @Injectable()

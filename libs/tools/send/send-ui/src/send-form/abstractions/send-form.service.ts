@@ -1,11 +1,11 @@
 import { signal, Signal } from "@angular/core";
-import { FormGroup } from "@angular/forms";
+import type { FormGroup } from "@angular/forms";
 import { Observable } from "rxjs";
 
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 
-import { SendForm } from "../send-form-container";
+import type { SendForm } from "../send-form-container";
 
 import { SendFormConfig } from "./send-form-config.service";
 

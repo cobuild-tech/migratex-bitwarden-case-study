@@ -6,10 +6,7 @@ import {
 } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 
-import {
-  MaxCheckedCount,
-  peopleFilter,
-} from "../../../app/admin-console/common/people-table-data-source";
+import { MaxCheckedCount, peopleFilter } from "../../../app/admin-console/common/people-filter";
 import { OrganizationUserView } from "../../../app/admin-console/organizations/core/views/organization-user.view";
 
 export { MaxCheckedCount, peopleFilter };

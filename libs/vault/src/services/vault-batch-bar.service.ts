@@ -1,4 +1,3 @@
-import { SelectionModel } from "@angular/cdk/collections";
 import { computed, inject, Injectable, Signal, signal } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import {
@@ -59,6 +58,7 @@ import {
 import { PasswordRepromptService } from "./password-reprompt.service";
 import { RoutedVaultFilterBridgeService } from "./routed-vault-filter-bridge.service";
 import { RoutedVaultFilterService } from "./routed-vault-filter.service";
+import { SelectionModel } from "./selection-model";
 
 /**
  * A read-only view of another component's selection, registered via {@link VaultBatchBarService.registerSelection}.

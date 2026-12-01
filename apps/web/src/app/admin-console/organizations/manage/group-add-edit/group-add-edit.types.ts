@@ -1,11 +1,6 @@
-import { FormControl, FormGroup } from "@angular/forms";
-
 import { UserId } from "@bitwarden/common/types/guid";
 
-import {
-  AccessItemValue,
-  AccessItemView,
-} from "../../shared/components/access-selector/access-selector.models";
+import { AccessItemView } from "../../shared/components/access-selector/access-selector.models";
 
 /**
  * Indices for the available tabs in the group add/edit dialog
@@ -46,11 +41,3 @@ export interface GroupEditDialogParams {
 
 /** Access-selector view augmented with the `userId` we need to detect the current user */
 export type AccessMemberItemView = AccessItemView & { userId: UserId };
-
-/** Typed shape of the group form used by both add and edit dialogs */
-export type GroupFormGroup = FormGroup<{
-  name: FormControl<string | null>;
-  externalId: FormControl<string | null>;
-  members: FormControl<AccessItemValue[] | null>;
-  collections: FormControl<AccessItemValue[] | null>;
-}>;

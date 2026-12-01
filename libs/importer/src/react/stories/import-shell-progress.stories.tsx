@@ -1,4 +1,3 @@
-import { LiveAnnouncer } from "@angular/cdk/a11y";
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 
 import { ScrollLayoutService } from "@bitwarden/components";
@@ -14,10 +13,7 @@ const shellProgressStorySetup: ImporterStorySetup = {
     importData: "Import data",
     importSourceStepCount: (current, total) => `Step ${current} of ${total}`,
   },
-  react: [
-    [LiveAnnouncer, { announce: () => Promise.resolve() }],
-    [ScrollLayoutService, { scrollableRef: (): null => null }],
-  ],
+  react: [[ScrollLayoutService, { scrollableRef: (): null => null }]],
 };
 
 const withHost: Decorator = (Story) => (

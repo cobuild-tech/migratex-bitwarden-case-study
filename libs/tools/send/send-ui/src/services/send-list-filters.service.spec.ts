@@ -1,5 +1,4 @@
 import { TestBed } from "@angular/core/testing";
-import { FormBuilder } from "@angular/forms";
 import { BehaviorSubject } from "rxjs";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -35,7 +34,6 @@ describe("SendListFiltersService", () => {
           provide: PolicyService,
           useValue: policyService,
         },
-        { provide: FormBuilder, useClass: FormBuilder },
       ],
     });
 

@@ -1,10 +1,8 @@
 import {
-  AbstractControl,
-  FormArray,
-  FormControl,
   ValidationErrors,
+  ValidatorControl,
   ValidatorFn,
-} from "@angular/forms";
+} from "@bitwarden/react-components/form-field/validators";
 
 /**
  * Supplied by the caller rather than imported from the SDK, so this file runs without a booted
@@ -14,7 +12,7 @@ export type CidrPredicate = (value: string) => boolean;
 
 /** For individual row controls; a blank row passes. */
 export function cidrValidator(invalidMessage: string, isValid: CidrPredicate): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
+  return (control: ValidatorControl<string | null | undefined>): ValidationErrors | null => {
     const value: string = (control.value ?? "").trim();
     if (value === "") {
       return null;
@@ -40,24 +38,23 @@ export function duplicateCidrValues(values: readonly string[]): Set<string> {
   return duplicated;
 }
 
+/** For the row list: the control's value is every row's value, in order. */
 export function noDuplicateCidrsValidator(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    if (!(control instanceof FormArray)) {
+  return (control: ValidatorControl<unknown>): ValidationErrors | null => {
+    if (!Array.isArray(control.value)) {
       return null;
     }
-    const values = (control.controls as FormControl<string>[]).map((c) => c.value);
-    return duplicateCidrValues(values).size > 0 ? { duplicateCidrs: true } : null;
+    return duplicateCidrValues(control.value).size > 0 ? { duplicateCidrs: true } : null;
   };
 }
 
+/** For the row list: the control's value is every row's value, in order. */
 export function atLeastOneNonEmptyCidrValidator(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    if (!(control instanceof FormArray)) {
+  return (control: ValidatorControl<unknown>): ValidationErrors | null => {
+    if (!Array.isArray(control.value)) {
       return null;
     }
-    const hasNonEmpty = (control.controls as FormControl<string>[]).some(
-      (c) => c.value.trim() !== "",
-    );
+    const hasNonEmpty = (control.value as string[]).some((value) => value.trim() !== "");
     return hasNonEmpty ? null : { atLeastOneCidr: true };
   };
 }

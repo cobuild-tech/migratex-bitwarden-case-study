@@ -1,5 +1,3 @@
-import { FormArray, FormControl } from "@angular/forms";
-
 import {
   atLeastOneNonEmptyCidrValidator,
   cidrValidator,
@@ -13,7 +11,7 @@ const isValidCidr = (value: string): boolean => value === "10.0.0.0/8" || value 
 
 describe("cidrValidator", () => {
   const validate = (value: string) =>
-    cidrValidator("Enter a valid CIDR range.", isValidCidr)(new FormControl(value));
+    cidrValidator("Enter a valid CIDR range.", isValidCidr)({ value });
 
   it("returns null for a valid IPv4 CIDR", () => {
     expect(validate("10.0.0.0/8")).toBeNull();
@@ -55,8 +53,7 @@ describe("duplicateCidrValues", () => {
 });
 
 describe("noDuplicateCidrsValidator", () => {
-  const validate = (values: string[]) =>
-    noDuplicateCidrsValidator()(new FormArray(values.map((v) => new FormControl(v))));
+  const validate = (values: string[]) => noDuplicateCidrsValidator()({ value: values });
 
   it("returns null when all values are distinct", () => {
     expect(validate(["10.0.0.0/8", "192.168.0.0/16"])).toBeNull();
@@ -75,13 +72,12 @@ describe("noDuplicateCidrsValidator", () => {
   });
 
   it("returns null for a non-array control", () => {
-    expect(noDuplicateCidrsValidator()(new FormControl("10.0.0.0/8"))).toBeNull();
+    expect(noDuplicateCidrsValidator()({ value: "10.0.0.0/8" })).toBeNull();
   });
 });
 
 describe("atLeastOneNonEmptyCidrValidator", () => {
-  const validate = (values: string[]) =>
-    atLeastOneNonEmptyCidrValidator()(new FormArray(values.map((v) => new FormControl(v))));
+  const validate = (values: string[]) => atLeastOneNonEmptyCidrValidator()({ value: values });
 
   it("returns null when at least one row is non-empty", () => {
     expect(validate(["", "10.0.0.0/8"])).toBeNull();
@@ -96,6 +92,6 @@ describe("atLeastOneNonEmptyCidrValidator", () => {
   });
 
   it("returns null for a non-array control", () => {
-    expect(atLeastOneNonEmptyCidrValidator()(new FormControl(""))).toBeNull();
+    expect(atLeastOneNonEmptyCidrValidator()({ value: "" })).toBeNull();
   });
 });

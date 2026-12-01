@@ -1,4 +1,8 @@
-import { AbstractControl, ValidationErrors, Validators } from "@angular/forms";
+import {
+  ValidationErrors,
+  ValidatorControl,
+  Validators,
+} from "@bitwarden/react-components/form-field/validators";
 
 import { parseCommaSeparatedEmails } from "./parse-comma-separated-emails";
 
@@ -9,13 +13,11 @@ function validateEmails(emails: string) {
 
   return (
     entries.length > 0 &&
-    entries
-      .map((email) => Validators.email(<AbstractControl>{ value: email }))
-      .find((_) => _ !== null) === undefined
+    entries.map((email) => Validators.email({ value: email })).find((_) => _ !== null) === undefined
   );
 }
 
-export function commaSeparatedEmails(control: AbstractControl): ValidationErrors | null {
+export function commaSeparatedEmails(control: ValidatorControl<any>): ValidationErrors | null {
   if (control.value === "" || !control.value || validateEmails(control.value)) {
     return null;
   }
