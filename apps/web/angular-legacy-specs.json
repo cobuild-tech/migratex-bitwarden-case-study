@@ -1,11 +1,6 @@
 {
   "//": "TestBed specs for Angular components the React web build still ships (u32 i handoff: ported with their components in u32 l). They run in a separate Jest project on jest-preset-angular. Every other web/bit-web spec runs without TestBed (see apps/web/src/testing/test-injector.ts).",
   "web": [
-    "apps/web/src/app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component.spec.ts",
-    "apps/web/src/app/billing/individual/upgrade/upgrade-account/upgrade-account.component.spec.ts",
-    "apps/web/src/app/billing/individual/upgrade/upgrade-payment/upgrade-payment.component.spec.ts",
-    "apps/web/src/app/billing/organizations/change-plan-dialog.component.spec.ts",
-    "apps/web/src/app/billing/shared/offboarding-survey.component.spec.ts",
     "apps/web/src/app/layouts/header/account-menu.component.spec.ts",
     "apps/web/src/app/layouts/product-switcher/navigation-switcher/navigation-switcher.component.spec.ts",
     "apps/web/src/app/vault/components/vault-welcome-dialog/vault-welcome-dialog.component.spec.ts",
