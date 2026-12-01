@@ -1,4 +1,8 @@
-import { ValidationErrors, ValidatorControl, Validators } from "@bitwarden/react-components/form-field/validators";
+import {
+  ValidationErrors,
+  ValidatorControl,
+  Validators,
+} from "@bitwarden/react-components/form-field/validators";
 
 import { parseCommaSeparatedEmails } from "./parse-comma-separated-emails";
 
@@ -9,9 +13,7 @@ function validateEmails(emails: string) {
 
   return (
     entries.length > 0 &&
-    entries
-      .map((email) => Validators.email({ value: email }))
-      .find((_) => _ !== null) === undefined
+    entries.map((email) => Validators.email({ value: email })).find((_) => _ !== null) === undefined
   );
 }
 

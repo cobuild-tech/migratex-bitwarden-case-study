@@ -1,5 +1,9 @@
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
-import { ValidationErrors, ValidatorControl, ValidatorFn } from "@bitwarden/react-components/form-field/validators";
+import {
+  ValidationErrors,
+  ValidatorControl,
+  ValidatorFn,
+} from "@bitwarden/react-components/form-field/validators";
 
 import { OrganizationUserView } from "../../../../core/views/organization-user.view";
 

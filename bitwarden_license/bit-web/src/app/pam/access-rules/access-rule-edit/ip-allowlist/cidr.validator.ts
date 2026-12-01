@@ -1,4 +1,8 @@
-import { ValidationErrors, ValidatorControl, ValidatorFn } from "@bitwarden/react-components/form-field/validators";
+import {
+  ValidationErrors,
+  ValidatorControl,
+  ValidatorFn,
+} from "@bitwarden/react-components/form-field/validators";
 
 /**
  * Supplied by the caller rather than imported from the SDK, so this file runs without a booted

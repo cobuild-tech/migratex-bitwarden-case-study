@@ -1,9 +1,6 @@
 import { UserId } from "@bitwarden/common/types/guid";
 
-import {
-  AccessItemValue,
-  AccessItemView,
-} from "../../shared/components/access-selector/access-selector.models";
+import { AccessItemView } from "../../shared/components/access-selector/access-selector.models";
 
 /**
  * Indices for the available tabs in the group add/edit dialog

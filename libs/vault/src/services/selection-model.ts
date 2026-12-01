@@ -1,4 +1,4 @@
-import { Subject } from "rxjs";
+import { Observable, Subject } from "rxjs";
 
 /** `SelectionChange` from `@angular/cdk/collections`. */
 export interface SelectionChange<T> {
@@ -28,8 +28,10 @@ export class SelectionModel<T> {
     return this._selected;
   }
 
-  /** Event emitted when the value has changed. */
-  readonly changed = new Subject<SelectionChange<T>>();
+  private readonly _changed = new Subject<SelectionChange<T>>();
+
+  /** Event emitted when the value has changed (the CDK's public `Subject`, exposed read-only). */
+  readonly changed: Observable<SelectionChange<T>> = this._changed.asObservable();
 
   constructor(
     private _multiple = false,
@@ -122,7 +124,7 @@ export class SelectionModel<T> {
     // Clear the selected values so they can be re-cached.
     this._selected = null;
     if (this._selectedToEmit.length || this._deselectedToEmit.length) {
-      this.changed.next({
+      this._changed.next({
         source: this,
         added: this._selectedToEmit,
         removed: this._deselectedToEmit,

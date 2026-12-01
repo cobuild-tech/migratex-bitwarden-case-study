@@ -20,7 +20,9 @@ import { SendPolicyService } from "../services/send-policy.service";
 export class SendListFiltersComponent implements OnDestroy {
   /** The template's form, kept in step with the service's filter values in both directions. */
   protected filterForm = new FormGroup({
-    sendType: new FormControl<SendType | null>(this.sendListFiltersService.filterForm.value.sendType),
+    sendType: new FormControl<SendType | null>(
+      this.sendListFiltersService.filterForm.value.sendType,
+    ),
   });
   protected sendTypes = this.sendListFiltersService.sendTypes;
   readonly allowedSendTypes = toSignal(this.sendPolicyService.allowedSendTypes$, {

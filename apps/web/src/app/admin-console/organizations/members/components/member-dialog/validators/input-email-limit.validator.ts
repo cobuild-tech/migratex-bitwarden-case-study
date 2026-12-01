@@ -1,6 +1,10 @@
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { ValidationErrors, ValidatorControl, ValidatorFn } from "@bitwarden/react-components/form-field/validators";
+import {
+  ValidationErrors,
+  ValidatorControl,
+  ValidatorFn,
+} from "@bitwarden/react-components/form-field/validators";
 
 import { parseCommaSeparatedEmails } from "./parse-comma-separated-emails";
 
@@ -61,7 +65,10 @@ export function isSeatConstrainedEmailBatch(
   return getEmailBatchLimit(organization, occupiedSeatCount) < emailBatchLimit;
 }
 
-function getUniqueInputEmails(control: ValidatorControl<any>, existingEmails: string[] = []): string[] {
+function getUniqueInputEmails(
+  control: ValidatorControl<any>,
+  existingEmails: string[] = [],
+): string[] {
   const emails = parseCommaSeparatedEmails(control.value);
   const uniqueEmails: string[] = Array.from(new Set(emails));
 

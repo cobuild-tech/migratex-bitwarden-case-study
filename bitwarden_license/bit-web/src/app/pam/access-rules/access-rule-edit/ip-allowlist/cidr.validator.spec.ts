@@ -53,8 +53,7 @@ describe("duplicateCidrValues", () => {
 });
 
 describe("noDuplicateCidrsValidator", () => {
-  const validate = (values: string[]) =>
-    noDuplicateCidrsValidator()({ value: values });
+  const validate = (values: string[]) => noDuplicateCidrsValidator()({ value: values });
 
   it("returns null when all values are distinct", () => {
     expect(validate(["10.0.0.0/8", "192.168.0.0/16"])).toBeNull();
@@ -78,8 +77,7 @@ describe("noDuplicateCidrsValidator", () => {
 });
 
 describe("atLeastOneNonEmptyCidrValidator", () => {
-  const validate = (values: string[]) =>
-    atLeastOneNonEmptyCidrValidator()({ value: values });
+  const validate = (values: string[]) => atLeastOneNonEmptyCidrValidator()({ value: values });
 
   it("returns null when at least one row is non-empty", () => {
     expect(validate(["", "10.0.0.0/8"])).toBeNull();

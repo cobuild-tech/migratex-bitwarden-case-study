@@ -281,7 +281,12 @@ function lastDefined<T>(data: (T | undefined)[], index: number): T {
   throw new Error("Locale data API: locale data undefined");
 }
 
-function dateStrGetter(name: Translation, width: Width, _form: Form = Form.Format, extended = false) {
+function dateStrGetter(
+  name: Translation,
+  width: Width,
+  _form: Form = Form.Format,
+  extended = false,
+) {
   return (date: Date): string => {
     switch (name) {
       case Translation.Months:
@@ -448,9 +453,7 @@ const DATE_FORMATTERS: Record<string, DateFormatter> = {
 };
 
 function getDateFormatter(part: string): DateFormatter | null {
-  return Object.prototype.hasOwnProperty.call(DATE_FORMATTERS, part)
-    ? DATE_FORMATTERS[part]
-    : null;
+  return Object.prototype.hasOwnProperty.call(DATE_FORMATTERS, part) ? DATE_FORMATTERS[part] : null;
 }
 
 function timezoneToOffset(timezone: string, fallback: number): number {
@@ -564,10 +567,7 @@ export function formatLocaleCurrency(
   pattern.minFrac =
     currencyCode != null && currencyCode in CURRENCY_DIGITS ? CURRENCY_DIGITS[currencyCode] : 2;
   pattern.maxFrac = pattern.minFrac;
-  return formatNumber(value, pattern, digitsInfo)
-    .replace("¤", currency)
-    .replace("¤", "")
-    .trim();
+  return formatNumber(value, pattern, digitsInfo).replace("¤", currency).replace("¤", "").trim();
 }
 
 function parseNumberFormat(format: string): NumberPattern {

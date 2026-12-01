@@ -41,9 +41,8 @@ import {
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
-import { DialogService as ReactDialogService } from "@bitwarden/react-components";
-// eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { DialogService as ReactDialogService } from "@bitwarden/react-components";
 import {
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
@@ -53,11 +52,11 @@ import {
 } from "@bitwarden/sdk-internal";
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-filter";
 
-import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import {
   BulkProgressDialog,
   BulkReinviteFailureDialog,
 } from "../../../../../../react/admin-console/members/bulk-dialogs";
+import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { UserConfirmComponent } from "../../../manage/user-confirm.component";
 
 import {

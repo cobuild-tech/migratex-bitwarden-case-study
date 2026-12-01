@@ -13,9 +13,7 @@ const shellProgressStorySetup: ImporterStorySetup = {
     importData: "Import data",
     importSourceStepCount: (current, total) => `Step ${current} of ${total}`,
   },
-  react: [
-    [ScrollLayoutService, { scrollableRef: (): null => null }],
-  ],
+  react: [[ScrollLayoutService, { scrollableRef: (): null => null }]],
 };
 
 const withHost: Decorator = (Story) => (
