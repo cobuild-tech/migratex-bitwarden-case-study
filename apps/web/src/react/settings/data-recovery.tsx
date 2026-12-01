@@ -12,7 +12,7 @@ import { KeyService, UserAsymmetricKeysRegenerationService } from "@bitwarden/ke
 
 import { EncryptService } from "@bitwarden/legacy-crypto";
 import { buildFlightRecorderCsvExport, LogService } from "@bitwarden/logging";
-import { FlightRecorderService } from "@bitwarden/logging-angular";
+import { FlightRecorderService } from "@bitwarden/logging-angular/flight-recorder.service";
 import {
   Breadcrumb,
   Breadcrumbs,
@@ -25,7 +25,11 @@ import { useI18n, useNavigate, useObservable, useService } from "@bitwarden/reac
 
 import { LogRecorder } from "../../app/key-management/data-recovery/log-recorder";
 import { AttachmentStep } from "../../app/key-management/data-recovery/steps/attachment-step";
-import { CipherStep, FolderStep, PrivateKeyStep } from "../../app/key-management/data-recovery/steps";
+import {
+  CipherStep,
+  FolderStep,
+  PrivateKeyStep,
+} from "../../app/key-management/data-recovery/steps";
 import { SyncStep } from "../../app/key-management/data-recovery/steps/sync-step";
 import { UserInfoStep } from "../../app/key-management/data-recovery/steps/user-info-step";
 import {

@@ -28,7 +28,7 @@ import {
 import { allAppsSelected } from "../../../shared/app-table-row-scrollable-m11.react";
 import { APP_TABLE_ROW_SIZE } from "../../../shared/app-table-row-scrollable.react";
 
-import type { ApplicationTableRowV2 } from "./applications-table-v2.component";
+import type { ApplicationTableRowV2 } from "./applications-table-v2.types";
 
 export type ApplicationsTableV2Props = {
   dataSource: TableDataSource<ApplicationTableRowV2>;

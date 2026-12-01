@@ -8,7 +8,7 @@ import { useService } from "@bitwarden/react-core";
 
 import { useSignalValue } from "../../onboarding/use-signal.react";
 
-import type { ApplicationTableRowV2 } from "./applications-table-v2/applications-table-v2.component";
+import type { ApplicationTableRowV2 } from "./applications-table-v2/applications-table-v2.types";
 
 export type AccessReport = NonNullable<ObservedValueOf<AccessIntelligenceDataService["report$"]>>;
 

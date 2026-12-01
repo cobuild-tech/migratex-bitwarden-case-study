@@ -1,4 +1,4 @@
-import { ConnectedPosition } from "@angular/cdk/overlay";
+import type { ConnectedPosition } from "@angular/cdk/overlay";
 
 const TRIGGER_GAP_PX = 4;
 

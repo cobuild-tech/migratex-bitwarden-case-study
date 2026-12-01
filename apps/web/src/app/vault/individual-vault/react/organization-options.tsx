@@ -48,7 +48,7 @@ import {
 import { VAULT_BASE_ROUTE } from "@bitwarden/vault/routing/vault-base-route";
 
 import { OrganizationUserResetPasswordService } from "../../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
-import { EnrollMasterPasswordReset } from "../../../admin-console/organizations/users/enroll-master-password-reset.component";
+import { EnrollMasterPasswordReset } from "../../../admin-console/organizations/users/enroll-master-password-reset";
 import { LinkSsoService } from "../../../auth/core/services/link-sso.service";
 
 import {

@@ -27,10 +27,8 @@ import {
   EncryptService,
   LegacyCompatKeyService,
 } from "@bitwarden/legacy-crypto";
-import {
-  FlightRecorderLogRecorderService,
-  FlightRecorderService,
-} from "@bitwarden/logging-angular";
+import { FlightRecorderLogRecorderService } from "@bitwarden/logging-angular/flight-recorder-log-recorder.service";
+import { FlightRecorderService } from "@bitwarden/logging-angular/flight-recorder.service";
 import {
   defaultDialogService,
   DialogService,

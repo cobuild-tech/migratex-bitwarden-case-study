@@ -17,7 +17,7 @@ import { Message } from "@bitwarden/common/platform/messaging";
 import { HttpOperations } from "@bitwarden/common/services/api.service";
 import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 // Re-export the SafeInjectionToken from ui-common
-export { SafeInjectionToken } from "@bitwarden/ui-common";
+export { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
 export const WINDOW = new SafeInjectionToken<Window>("WINDOW");
 export const DOCUMENT = new SafeInjectionToken<Document>("DOCUMENT");

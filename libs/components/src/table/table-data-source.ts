@@ -1,5 +1,4 @@
-import { _isNumberValue } from "@angular/cdk/coercion";
-import { DataSource } from "@angular/cdk/collections";
+import type { DataSource } from "@angular/cdk/collections";
 import { BehaviorSubject, combineLatest, map, Observable, Subscription } from "rxjs";
 
 export type SortDirection = "asc" | "desc";
@@ -12,9 +11,19 @@ export type Sort = {
 
 export type FilterFn<T> = (data: T) => boolean;
 
+/**
+ * Same check as `_isNumberValue` from `@angular/cdk/coercion`, inlined so this data source has no
+ * runtime dependency on the CDK (it is shared with the React web build).
+ */
+function isNumberValue(value: unknown): boolean {
+  return !isNaN(parseFloat(value as string)) && !isNaN(Number(value));
+}
+
 // Loosely based on CDK TableDataSource
 //  https://github.com/angular/components/blob/main/src/material/table/table-data-source.ts
-export class TableDataSource<T> extends DataSource<T> {
+// Implements the CDK `DataSource` contract structurally; CDK consumers detect data sources with the
+// duck-typed `isDataSource` (a `connect` function), so no runtime base class is needed.
+export class TableDataSource<T> implements DataSource<T> {
   private readonly _data: BehaviorSubject<T[]>;
   private readonly _sort: BehaviorSubject<Sort>;
   private readonly _filter = new BehaviorSubject<string | FilterFn<T>>(() => true);
@@ -30,7 +39,6 @@ export class TableDataSource<T> extends DataSource<T> {
   filteredData?: T[];
 
   constructor() {
-    super();
     this._data = new BehaviorSubject([] as T[]);
     this._sort = new BehaviorSubject<Sort>({ direction: "asc" } as Sort);
   }
@@ -134,7 +142,7 @@ export class TableDataSource<T> extends DataSource<T> {
   protected sortingDataAccessor(data: T, sortHeaderId: string): string | number {
     const value = (data as unknown as Record<string, any>)[sortHeaderId];
 
-    if (_isNumberValue(value)) {
+    if (isNumberValue(value)) {
       const numberValue = Number(value);
 
       return numberValue < Number.MAX_SAFE_INTEGER ? numberValue : value;

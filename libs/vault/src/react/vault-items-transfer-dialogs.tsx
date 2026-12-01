@@ -15,10 +15,12 @@ import {
   LeaveConfirmationDialogParams,
   LeaveConfirmationDialogResult,
   LeaveConfirmationDialogResultType,
+} from "../components/vault-items-transfer/leave-confirmation-dialog.types";
+import {
   TransferItemsDialogParams,
   TransferItemsDialogResult,
   TransferItemsDialogResultType,
-} from "../components/vault-items-transfer";
+} from "../components/vault-items-transfer/transfer-items-dialog.types";
 
 export const TRANSFER_OWNERSHIP_HELP_URL = "https://bitwarden.com/help/transfer-ownership/";
 

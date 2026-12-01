@@ -23,7 +23,7 @@ import { GroupApiService } from "../../../app/admin-console/organizations/core/s
 import {
   BulkCollectionsDialogParams,
   BulkCollectionsDialogResult,
-} from "../../../app/admin-console/organizations/collections/bulk-collections-dialog/bulk-collections-dialog.component";
+} from "../../../app/admin-console/organizations/collections/bulk-collections-dialog/bulk-collections-dialog.types";
 import { AccessItemValue } from "../access-selector";
 import { AccessSelector, PermissionMode, useVfo1Enabled } from "../access-selector/access-selector";
 

@@ -13,8 +13,13 @@ import {
   useDialogData,
   useDialogRef,
 } from "@bitwarden/react-components";
-import { ServiceToken, useI18n, useNavigate, useService } from "@bitwarden/react-core";
-import { useObservable } from "@bitwarden/react-core";
+import {
+  ServiceToken,
+  useI18n,
+  useNavigate,
+  useService,
+  useObservable,
+} from "@bitwarden/react-core";
 import { ShareItemService } from "@bitwarden/tools-share/services/share-item.service";
 import { ShareLinkService } from "@bitwarden/tools-share/services/share-link.service";
 import { CipherFormGenerationService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-generation.service";
@@ -29,7 +34,7 @@ import {
   WebVaultGeneratorDialogAction,
   WebVaultGeneratorDialogParams,
   WebVaultGeneratorDialogResult,
-} from "../../app/vault/components/web-generator-dialog/web-generator-dialog.component";
+} from "../../app/vault/components/web-generator-dialog/web-generator-dialog.types";
 
 /**
  * Framework-free generator surface used by the cipher form and generator dialog.

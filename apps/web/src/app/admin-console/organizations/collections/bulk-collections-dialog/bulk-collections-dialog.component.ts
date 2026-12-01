@@ -8,10 +8,7 @@ import {
   OrganizationUserApiService,
 } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
-import {
-  CollectionAdminView,
-  CollectionView,
-} from "@bitwarden/common/admin-console/models/collections";
+import { CollectionAdminView } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -38,17 +35,11 @@ import {
   PermissionMode,
 } from "../../shared/components/access-selector";
 
-export interface BulkCollectionsDialogParams {
-  organizationId: string;
-  collections: CollectionView[];
-}
-
-export const BulkCollectionsDialogResult = Object.freeze({
-  Saved: "saved",
-  Canceled: "canceled",
-} as const);
-export type BulkCollectionsDialogResult =
-  (typeof BulkCollectionsDialogResult)[keyof typeof BulkCollectionsDialogResult];
+import {
+  BulkCollectionsDialogParams,
+  BulkCollectionsDialogResult,
+} from "./bulk-collections-dialog.types";
+export * from "./bulk-collections-dialog.types";
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

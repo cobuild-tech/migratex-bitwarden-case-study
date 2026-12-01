@@ -16,7 +16,7 @@ import { useI18n } from "@bitwarden/react-core";
 import { VaultIcon } from "@bitwarden/vault/react/vault-icon";
 
 import { ClickableCell, openRowClass, stopProp, useDefaultSort } from "./app-table-cells.react";
-import type { ApplicationTableDataSource } from "./app-table-row-scrollable.component";
+import type { ApplicationTableDataSource } from "./app-table-row-scrollable.types";
 
 export const APP_TABLE_ROW_SIZE = 53;
 
