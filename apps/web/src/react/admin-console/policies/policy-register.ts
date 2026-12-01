@@ -6,8 +6,7 @@ import { autotypeFeatureFlagState$ } from "@bitwarden/common/desktop-native/serv
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
-import { PolicyCategory } from "../../../app/admin-console/organizations/policies/pipes/policy-category";
-
+import { PolicyCategory } from "./policy-category";
 import { definePolicy, WebPolicyDefinition } from "./policy-definition";
 
 export const POLICY_EDIT_REGISTER = new SafeInjectionToken<readonly WebPolicyDefinition[]>(

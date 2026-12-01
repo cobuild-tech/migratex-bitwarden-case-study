@@ -6,8 +6,8 @@ import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authenticatio
 import { CanDeactivate, ServiceLocator } from "@bitwarden/react-core";
 import { SendFormService } from "@bitwarden/send-ui/send-form/abstractions/send-form.service";
 
-import { policiesDeactivateHandler } from "../../../app/admin-console/organizations/policies/policies-deactivate-handler";
 import { unsavedSendEditsHandler } from "../../../app/tools/guards/unsaved-send-edits-handler";
+import { policiesDeactivateHandler } from "../../admin-console/policies/policies-deactivate-handler";
 
 /**
  * Port of `unsavedSendEditsGuard`. The Sends page registers its handler for as long as it is

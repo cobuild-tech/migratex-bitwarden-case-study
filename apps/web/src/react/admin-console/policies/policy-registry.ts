@@ -6,18 +6,14 @@ import { PolicyStatusResponse } from "@bitwarden/common/admin-console/models/res
 import { PolicyResponse } from "@bitwarden/common/admin-console/models/response/policy.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 
-import { PolicyCategory } from "../../../app/admin-console/organizations/policies/pipes/policy-category";
-
 import { ossReactPolicyEditors } from "./editors";
+import { PolicyCategory } from "./policy-category";
 import { WebPolicyDefinition } from "./policy-definition";
 import { AnyReactPolicyEditor, ReactPolicyEditors } from "./policy-editor";
 
 /**
- * How a policy is edited: the React drawer with the React port of its editor component, or (for a
- * definition whose component has no React editor, or that opens another custom dialog) its
- * Angular drawer,
- * `editDialogComponent ?? PolicyEditDrawerComponent`. Both keep the Angular definition, which
- * still holds the drawer's labels, callouts and `enabled()`.
+ * How a policy is edited: the React drawer with its React editor. The definition still holds the
+ * drawer's labels, callouts and `enabled()`.
  */
 export type PolicyEditor = {
   kind: "react";
@@ -25,11 +21,7 @@ export type PolicyEditor = {
   editor: AnyReactPolicyEditor;
 };
 
-/**
- * The React editor for a definition, if its component has one and the definition opens the dialog
- * that editor ports: the default drawer, or `MultiStepPolicyEditDialogComponent` for a
- * `multiStep` editor. A definition with any other custom dialog stays Angular.
- */
+/** The React editor registered for a definition's policy type. */
 function reactEditorFor(
   definition: WebPolicyDefinition,
   editors: ReactPolicyEditors,
@@ -81,10 +73,10 @@ export type PolicyRegistry = {
 };
 
 /**
- * Adapts an Angular definition. Methods are bound so overrides that read `this` (for example
- * `display$` reading the definition's own fields) keep working.
+ * Adapts a registered definition to the list entry. Methods are bound so definitions that read
+ * `this` keep working.
  */
-export function fromAngularDefinition(
+export function toPolicyDefinition(
   definition: WebPolicyDefinition,
   editors: ReactPolicyEditors = ossReactPolicyEditors,
 ): PolicyDefinition {
@@ -137,7 +129,7 @@ export function policyRegistryFromRegister(
   register: readonly WebPolicyDefinition[],
   editors: ReactPolicyEditors = ossReactPolicyEditors,
 ): PolicyRegistry {
-  return createPolicyRegistry(register.map((d) => fromAngularDefinition(d, editors)));
+  return createPolicyRegistry(register.map((d) => toPolicyDefinition(d, editors)));
 }
 
 /** [legacy, VFO1] title keys for the list (`policyTitleKeys`). */

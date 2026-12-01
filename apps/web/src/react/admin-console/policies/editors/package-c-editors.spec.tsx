@@ -4,6 +4,7 @@ import { of } from "rxjs";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
+import { SavePolicyRequest } from "@bitwarden/common/admin-console/models/request/save-policy.request";
 import { EncryptService } from "@bitwarden/legacy-crypto";
 
 import { loaded, renderDrawer, saveButton, saveDisabled } from "../policy-edit-drawer.test-utils";
@@ -186,11 +187,13 @@ describe("auto confirm", () => {
   });
 
   it("rolls Single organization back when the auto-confirm save fails", async () => {
-    const putPolicy = jest.fn(async (_org: string, type: PolicyType) => {
-      if (type === PolicyType.AutomaticUserConfirmation) {
-        throw new Error("boom");
-      }
-    });
+    const putPolicy = jest.fn<Promise<void>, [string, PolicyType, SavePolicyRequest]>(
+      async (_org, type) => {
+        if (type === PolicyType.AutomaticUserConfirmation) {
+          throw new Error("boom");
+        }
+      },
+    );
     const { showToast, upsert } = render({ putPolicy });
     await acceptAndEnable();
     fireEvent.click(saveAndContinue());

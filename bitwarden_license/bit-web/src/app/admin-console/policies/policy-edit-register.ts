@@ -1,7 +1,7 @@
 import { of } from "rxjs";
 
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
-import { PolicyCategory } from "@bitwarden/web-vault/app/admin-console/organizations/policies/pipes/policy-category";
+import { PolicyCategory } from "@bitwarden/web-vault/react/admin-console/policies/policy-category";
 import { definePolicy } from "@bitwarden/web-vault/react/admin-console/policies/policy-definition";
 import { ossPolicyEditRegister } from "@bitwarden/web-vault/react/admin-console/policies/policy-register";
 

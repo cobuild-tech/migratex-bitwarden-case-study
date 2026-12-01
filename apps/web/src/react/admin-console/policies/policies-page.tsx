@@ -44,7 +44,7 @@ import {
   useService,
 } from "@bitwarden/react-core";
 
-import { registerPoliciesDeactivateHandler } from "../../../app/admin-console/organizations/policies/policies-deactivate-handler";
+import { registerPoliciesDeactivateHandler } from "./policies-deactivate-handler";
 import { WebHeader } from "../../web-header";
 
 import { ossReactPolicyEditors } from "./editors";

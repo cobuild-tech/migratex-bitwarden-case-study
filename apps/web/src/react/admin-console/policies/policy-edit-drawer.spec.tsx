@@ -1,9 +1,11 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 
+import { SavePolicyRequest } from "@bitwarden/common/admin-console/models/request/save-policy.request";
 import { PolicyResponse } from "@bitwarden/common/admin-console/models/response/policy.response";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 
 import { masterPasswordPolicyEditor } from "./editors/master-password";
+import { organizationDataOwnershipPolicyEditor } from "./editors/organization-data-ownership";
 import { enabledOnlyValues, EnabledSwitch } from "./editors/simple-toggle";
 import { ReactPolicyEditor } from "./policy-editor";
 import {
@@ -14,6 +16,7 @@ import {
   saveButton,
   saveDisabled,
 } from "./policy-edit-drawer.test-utils";
+import { ossPolicyEditRegister } from "./policy-register";
 
 describe("PolicyEditDrawer", () => {
   it("loads the policy and shows the title, badge, description and callouts", async () => {
@@ -197,7 +200,7 @@ describe("PolicyEditDrawer", () => {
         await ctx.savePolicy();
         return firstResult;
       });
-      const second = jest.fn(async () => undefined);
+      const second = jest.fn(async (): Promise<undefined> => undefined);
       return {
         presentation: "multiStep",
         defaultValues: enabledOnlyValues,
@@ -256,15 +259,103 @@ describe("PolicyEditDrawer", () => {
 
     it("ends the workflow when a side effect returns closeDialog", async () => {
       const editor = twoStepEditor({ closeDialog: true });
-      const { ref } = renderDrawer({ editor });
+      const { ref, showToast } = renderDrawer({ editor });
       await loaded();
       fireEvent.click(screen.getByText("next"));
       await waitFor(() => expect(ref.close).toHaveBeenCalledWith("saved"));
       expect(editor.second).not.toHaveBeenCalled();
+      expect(showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "editedPolicyId:policyName",
+      });
+      // The step was not advanced.
+      expect(screen.getByText("step one body")).toBeTruthy();
+      expect(screen.queryByText("step two title")).toBeNull();
+    });
+
+    it("shows an error toast and stays on the step when a side effect throws", async () => {
+      const editor = twoStepEditor();
+      editor.first.mockRejectedValueOnce(new Error("Save failed"));
+      const { ref, showToast } = renderDrawer({ editor });
+      await loaded();
+      fireEvent.click(screen.getByText("next"));
+      await waitFor(() =>
+        expect(showToast).toHaveBeenCalledWith({ variant: "error", message: "Save failed" }),
+      );
+      expect(screen.getByText("step one body")).toBeTruthy();
+      expect(screen.queryByText("step two title")).toBeNull();
+      expect(ref.close).not.toHaveBeenCalled();
+    });
+
+    it("advances a step without a side effect, and closes on a last step without one", async () => {
+      const editor: ReactPolicyEditor<null> = {
+        presentation: "multiStep",
+        defaultValues: enabledOnlyValues,
+        steps: [{ Body: () => <p>step one body</p> }, { Body: () => <p>step two body</p> }],
+        Fields: () => null,
+      };
+      const { ref, showToast, putPolicy } = renderDrawer({ editor });
+      await loaded();
+      fireEvent.click(screen.getByText("next"));
+      await screen.findByText("step two body");
+      expect(ref.close).not.toHaveBeenCalled();
+
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(ref.close).toHaveBeenCalledWith("saved"));
+      expect(showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "editedPolicyId:policyName",
+      });
+      expect(putPolicy).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [false, "editedPolicyId:policyName"],
+      [true, "editedPolicyId:policyNameVfo1"],
+    ])("names the policy in the success toast by the VFO1 flag (%s)", async (vfo1, message) => {
+      const editor: ReactPolicyEditor<null> = {
+        presentation: "multiStep",
+        defaultValues: enabledOnlyValues,
+        steps: [{}],
+        Fields: () => null,
+      };
+      const { ref, showToast } = renderDrawer({
+        editor,
+        vfo1,
+        policy: policyDefinition({ nameVfo1: "policyNameVfo1" }),
+      });
+      await loaded();
+      fireEvent.click(saveButton());
+      await waitFor(() => expect(ref.close).toHaveBeenCalledWith("saved"));
+      expect(showToast).toHaveBeenCalledWith({ variant: "success", message });
+    });
+
+    it("disables the default button while the editor's data is invalid", async () => {
+      const editor: ReactPolicyEditor<null> = {
+        presentation: "multiStep",
+        defaultValues: enabledOnlyValues,
+        invalid: (values) => !values.enabled,
+        Fields: () => <EnabledSwitch />,
+      };
+      renderDrawer({ editor });
+      await loaded();
+      expect(saveDisabled()).toBe(true);
+      fireEvent.click(screen.getByLabelText("enablePolicy"));
+      await waitFor(() => expect(saveDisabled()).toBe(false));
+    });
+
+    it("lets the next step's own footer replace the default button", async () => {
+      const editor = twoStepEditor();
+      renderDrawer({ editor });
+      await loaded();
+      fireEvent.click(screen.getByText("next"));
+      await screen.findByText("finish");
+      expect(screen.queryByText("next")).toBeNull();
+      expect(screen.queryByText("save")).toBeNull();
     });
 
     it("passes the org key to an async buildRequest", async () => {
-      const buildRequest = jest.fn(async () => ({
+      const buildRequest = jest.fn(async (): Promise<SavePolicyRequest> => ({
         policy: { enabled: true, data: null },
         metadata: { extra: "x" },
       }));
@@ -280,6 +371,23 @@ describe("PolicyEditDrawer", () => {
         expect.objectContaining({ orgKey: "org-key" }),
       );
       expect(putPolicy.mock.calls[0][2].metadata).toEqual({ extra: "x" });
+    });
+  });
+
+  describe("real multi-step policies", () => {
+    it.each([
+      ["masterPassPolicyTitle", masterPasswordPolicyEditor],
+      ["centralizeDataOwnership", organizationDataOwnershipPolicyEditor],
+    ])("renders %s with the policy name as the title and an On/Off badge", async (name, editor) => {
+      const policy = ossPolicyEditRegister.find((p) => p.name === name)!;
+      renderDrawer({
+        editor,
+        policy,
+        organization: { id: "org-1", keyConnectorEnabled: false, useMyItems: false },
+      });
+      await loaded();
+      expect(screen.getByText(name)).toBeTruthy();
+      expect(screen.getByText("off")).toBeTruthy();
     });
   });
 

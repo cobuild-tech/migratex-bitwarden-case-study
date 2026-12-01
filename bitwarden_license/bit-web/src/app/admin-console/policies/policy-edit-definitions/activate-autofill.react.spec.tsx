@@ -53,7 +53,8 @@ describe("bitReactPolicyEditors", () => {
         automaticAppLoginWithSSO: "react",
       }),
     );
-    // u22 package c ported the last Angular editors.
-    expect(Object.entries(kinds).filter(([, kind]) => kind === "angular")).toEqual([]);
+    // Every registered policy is listed and opens a React editor.
+    expect(Object.keys(kinds).sort()).toEqual(bitPolicyEditRegister.map((p) => p.name).sort());
+    expect(new Set(Object.values(kinds))).toEqual(new Set(["react"]));
   });
 });
