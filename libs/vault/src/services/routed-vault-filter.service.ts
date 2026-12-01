@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy, inject } from "@angular/core";
-import { ActivatedRoute, NavigationExtras } from "@angular/router";
 import { combineLatest, map, Observable, Subject, takeUntil } from "rxjs";
 
+import { AppActivatedRoute, AppNavigationExtras } from "@bitwarden/common/platform/navigation";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { SafeInjectionToken } from "@bitwarden/ui-common/di/safe-injection-token";
 
@@ -18,7 +18,7 @@ import { Vfo1TerminologyService } from "./vfo1-terminology.service";
 export const VAULT_FILTER_BASE_ROUTE = new SafeInjectionToken<string>("VaultFilterBaseRoute");
 
 /**
- * This service is an abstraction layer on top of ActivatedRoute that
+ * This service is an abstraction layer on top of the activated route that
  * encapsulates the logic of how filters are stored in the URL.
  *
  * The service builds and emits filter models based on URL params and
@@ -36,7 +36,7 @@ export class RoutedVaultFilterService implements OnDestroy {
    */
   filter$: Observable<RoutedVaultFilterModel>;
 
-  constructor(activatedRoute: ActivatedRoute) {
+  constructor(activatedRoute: AppActivatedRoute) {
     this.filter$ = combineLatest([activatedRoute.paramMap, activatedRoute.queryParamMap]).pipe(
       map(([params, queryParams]) => {
         const unsafeType = queryParams.get("type");
@@ -77,12 +77,12 @@ export class RoutedVaultFilterService implements OnDestroy {
    * @param filter Filter values that should be applied to the URL.
    * @returns route that can be used with Router or RouterLink
    */
-  createRoute(filter: RoutedVaultFilterModel): [commands: any[], extras?: NavigationExtras] {
+  createRoute(filter: RoutedVaultFilterModel): [commands: any[], extras?: AppNavigationExtras] {
     const commands: string[] = this.baseRoute ? [this.baseRoute] : [];
     const vfo1Enabled = this.vfo1TerminologyService.enabled();
     const organizationId =
       filter.organizationIdParamType === "path" ? null : (filter.organizationId ?? null);
-    const extras: NavigationExtras = {
+    const extras: AppNavigationExtras = {
       queryParams: {
         ...this.vfo1TerminologyService.collectionQueryParams(filter.collectionId),
         folderId: filter.folderId ?? null,

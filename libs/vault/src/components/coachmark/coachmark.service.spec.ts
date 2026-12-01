@@ -1,6 +1,5 @@
 import { signal } from "@angular/core";
 import { TestBed, fakeAsync, tick } from "@angular/core/testing";
-import { Router } from "@angular/router";
 import { BehaviorSubject, of } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -10,6 +9,7 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SideNavService } from "@bitwarden/components";
 import { StateProvider } from "@bitwarden/state";
@@ -61,7 +61,7 @@ describe("CoachmarkService", () => {
         { provide: OrganizationService, useValue: { hasOrganizations } },
         { provide: StateProvider, useValue: { getUserState$, setUserState } },
         { provide: I18nService, useValue: { t } },
-        { provide: Router, useValue: { navigate } },
+        { provide: AppRouter, useValue: { navigate } },
         { provide: Vfo1TerminologyService, useValue: { enabled: vfo1Enabled } },
         { provide: CollectionService, useValue: { decryptedCollections$ } },
         { provide: SideNavService, useValue: { open: sideNavOpen } },

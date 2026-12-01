@@ -1,10 +1,10 @@
-import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of, Subject } from "rxjs";
 
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { CipherId, CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
@@ -43,7 +43,7 @@ describe("WebVaultItemActionsService", () => {
   let cipherFormConfigService: MockProxy<DefaultCipherFormConfigService>;
   let dialogService: MockProxy<DialogService>;
   let passwordRepromptService: MockProxy<PasswordRepromptService>;
-  let router: MockProxy<Router>;
+  let router: MockProxy<AppRouter>;
   let toastService: MockProxy<ToastService>;
 
   let itemDialogOpen: jest.SpyInstance;
@@ -86,7 +86,7 @@ describe("WebVaultItemActionsService", () => {
     cipherFormConfigService = mock<DefaultCipherFormConfigService>();
     dialogService = mock<DialogService>();
     passwordRepromptService = mock<PasswordRepromptService>();
-    router = mock<Router>();
+    router = mock<AppRouter>();
     toastService = mock<ToastService>();
 
     cipherService.get.mockResolvedValue(buildStoredCipher());
@@ -128,7 +128,7 @@ describe("WebVaultItemActionsService", () => {
       { provide: DialogService, useValue: dialogService },
       { provide: I18nService, useValue: i18nService },
       { provide: PasswordRepromptService, useValue: passwordRepromptService },
-      { provide: Router, useValue: router },
+      { provide: AppRouter, useValue: router },
       { provide: ToastService, useValue: toastService },
     ]);
 

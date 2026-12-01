@@ -1,20 +1,20 @@
 import { Injectable } from "@angular/core";
-import { Router } from "@angular/router";
 import { lastValueFrom } from "rxjs";
 
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { isNotSelfUpgradable, ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { DialogService } from "@bitwarden/react-components";
 
-import { isFixedSeatPlan } from "../../../admin-console/organizations/members/components/member-dialog/validators/input-email-limit.validator";
 import {
   ChangePlanDialogResultType,
   ChangePlanDialogResult,
   openReactChangePlanDialog,
 } from "../../../../react/billing/change-plan-dialog";
+import { isFixedSeatPlan } from "../../../admin-console/organizations/members/components/member-dialog/validators/input-email-limit.validator";
 
 export interface SeatLimitResult {
   canAddUsers: boolean;
@@ -33,7 +33,7 @@ export class BillingConstraintService {
     private i18nService: I18nService,
     private dialogService: DialogService,
     private toastService: ToastService,
-    private router: Router,
+    private router: AppRouter,
   ) {}
 
   checkSeatLimit(

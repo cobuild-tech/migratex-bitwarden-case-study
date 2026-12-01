@@ -1,6 +1,5 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { ActivatedRoute, Router, convertToParamMap } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { Observable, firstValueFrom, of } from "rxjs";
 
@@ -15,6 +14,11 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+import {
+  AppActivatedRoute,
+  AppRouter,
+  convertToAppParamMap,
+} from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -26,13 +30,13 @@ let testInjector: TestInjector;
 
 describe("ProductSwitcherService", () => {
   let service: ProductSwitcherService;
-  let router: { url: string; events: Observable<unknown> };
+  let router: { url: string; navigationEnd$: Observable<string> };
   let organizationService: MockProxy<OrganizationService>;
   let providerService: MockProxy<ProviderService>;
   let accountService: FakeAccountService;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
   let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
-  let activeRouteParams = convertToParamMap({ organizationId: "1234" });
+  let activeRouteParams = convertToAppParamMap({ organizationId: "1234" });
   let singleOrgPolicyEnabled = false;
   let vfo1Enabled = false;
   const getLastSync = jest.fn().mockResolvedValue(new Date("2024-05-14"));
@@ -51,15 +55,13 @@ describe("ProductSwitcherService", () => {
     singleOrgPolicyEnabled = false;
     vfo1Enabled = false;
     getLastSync.mockResolvedValue(new Date("2024-05-14"));
-    router = mock<Router>();
+    router = { url: "/", navigationEnd$: of() };
     organizationService = mock<OrganizationService>();
     providerService = mock<ProviderService>();
     accountService = mockAccountServiceWith(userId);
     platformUtilsService = mock<PlatformUtilsService>();
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
 
-    router.url = "/";
-    router.events = of({});
     organizationService.organizations$.mockReturnValue(of([{}] as Organization[]));
     providerService.providers$.mockReturnValue(of([]) as Observable<Provider[]>);
     platformUtilsService.isSelfHost.mockReturnValue(false);
@@ -70,26 +72,26 @@ describe("ProductSwitcherService", () => {
         deps: [
           OrganizationService,
           ProviderService,
-          ActivatedRoute,
-          Router,
+          AppActivatedRoute,
+          AppRouter,
           SyncService,
           AccountService,
           PlatformUtilsService,
           PolicyService,
           I18nService,
           BillingAccountProfileStateService,
+          ConfigService,
         ],
       },
-      { provide: Router, useValue: router },
+      { provide: AppRouter, useValue: router },
       { provide: OrganizationService, useValue: organizationService },
       { provide: ProviderService, useValue: providerService },
       { provide: AccountService, useValue: accountService },
       { provide: PlatformUtilsService, useValue: platformUtilsService },
       {
-        provide: ActivatedRoute,
+        provide: AppActivatedRoute,
         useValue: {
           paramMap: of(activeRouteParams),
-          url: of([]),
         },
       },
       {
@@ -308,7 +310,7 @@ describe("ProductSwitcherService", () => {
       organizationService.organizations$.mockReturnValue(
         of([{ id: "1234", isOwner: true }] as Organization[]),
       );
-      activeRouteParams = convertToParamMap({ organizationId: "1" });
+      activeRouteParams = convertToAppParamMap({ organizationId: "1" });
       router.url = "/organizations/";
 
       initiateService();

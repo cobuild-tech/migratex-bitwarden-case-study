@@ -1,7 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { Injectable } from "@angular/core";
-import { Params, Router } from "@angular/router";
 
 import { LockIcon } from "@bitwarden/assets/svg";
 import { DefaultLoginComponentService } from "@bitwarden/auth/angular/login/default-login-component.service";
@@ -20,6 +19,7 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { AppParams, AppRouter } from "@bitwarden/common/platform/navigation";
 import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 // eslint-disable-next-line no-restricted-imports
@@ -58,7 +58,7 @@ export class WebLoginComponentService
     passwordGenerationService: PasswordGenerationServiceAbstraction,
     platformUtilsService: PlatformUtilsService,
     ssoLoginService: SsoLoginServiceAbstraction,
-    private router: Router,
+    private router: AppRouter,
     private toastService: ToastService,
     private i18nService: I18nService,
   ) {
@@ -88,7 +88,7 @@ export class WebLoginComponentService
     return;
   }
 
-  async handleQueryParamErrors(params: Params): Promise<HandleQueryParamErrorsResult> {
+  async handleQueryParamErrors(params: AppParams): Promise<HandleQueryParamErrorsResult> {
     if (!params.organizationName || !params.organizationId || !params.email) {
       return { kind: "none" };
     }
@@ -177,7 +177,7 @@ export class WebLoginComponentService
    *  - Direct invite: org id + email (case-insensitive).
    *  - Open invite: org id only (open invites carry no user identity).
    */
-  private async hasMatchingStashedOrgInvite(params: Params): Promise<boolean> {
+  private async hasMatchingStashedOrgInvite(params: AppParams): Promise<boolean> {
     const orgInvite = await this.organizationInviteService.getOrganizationInvite();
     const directMatch =
       orgInvite?.kind === OrgInviteKind.Direct &&
@@ -195,7 +195,7 @@ export class WebLoginComponentService
    * authedHandler fires the downstream accept. Same shape for both invite kinds.
    */
   private autoProgressToMpEntry(
-    params: Params,
+    params: AppParams,
   ): Extract<HandleQueryParamErrorsResult, { kind: "auto-submit" }> {
     return {
       kind: "auto-submit",
@@ -211,7 +211,7 @@ export class WebLoginComponentService
    * Fires the shared "SSO for OrgX requires an invite" warning toast used by both
    * error-code branches when no stashed invite matches the redirect org.
    */
-  private showInviteAcceptanceRequiredToast(params: Params): void {
+  private showInviteAcceptanceRequiredToast(params: AppParams): void {
     this.toastService.showToast({
       variant: "warning",
       title: null,

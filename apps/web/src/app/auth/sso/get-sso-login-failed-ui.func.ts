@@ -1,6 +1,6 @@
-import { Params } from "@angular/router";
-
 import { EmailCodeSentIcon, ExpiredIcon } from "@bitwarden/assets/svg";
+import { AppParams } from "@bitwarden/common/platform/navigation";
+
 
 import { SsoLoginFailedErrorKind } from "./sso-login-failed-error-kind.type";
 import { SsoLoginFailedUi } from "./sso-login-failed-ui.type";
@@ -13,7 +13,7 @@ import { SsoLoginFailedUi } from "./sso-login-failed-ui.type";
  */
 export function getSsoLoginFailedUi(
   kind: SsoLoginFailedErrorKind,
-  qParams: Params,
+  qParams: AppParams,
 ): SsoLoginFailedUi {
   switch (kind) {
     case SsoLoginFailedErrorKind.StagedOrgUserDirectInviteSent:

@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { firstValueFrom, of } from "rxjs";
 
@@ -10,11 +9,11 @@ import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/mode
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogRef, DialogService } from "@bitwarden/react-components";
 import { StateProvider } from "@bitwarden/state";
 import { OrganizationBillingClient } from "@bitwarden/web-vault/app/billing/clients";
-import { ChangePlanDialog } from "../../../../../react/billing/change-plan-dialog";
 import {
   OrganizationWarningsService,
   TRIAL_PAYMENT_MODAL_DISMISSED_ORGS_KEY,
@@ -28,6 +27,8 @@ import {
 import { TaxIdWarningTypes } from "@bitwarden/web-vault/app/billing/warnings/types";
 import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
+import { ChangePlanDialog } from "../../../../../react/billing/change-plan-dialog";
+
 describe("OrganizationWarningsService", () => {
   let service: OrganizationWarningsService;
   let accountService: MockProxy<AccountService>;
@@ -37,7 +38,7 @@ describe("OrganizationWarningsService", () => {
   let organizationApiService: MockProxy<OrganizationApiServiceAbstraction>;
   let organizationBillingClient: MockProxy<OrganizationBillingClient>;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
-  let router: MockProxy<Router>;
+  let router: MockProxy<AppRouter>;
   let stateProvider: MockProxy<StateProvider>;
 
   const organization = {
@@ -70,9 +71,8 @@ describe("OrganizationWarningsService", () => {
     organizationApiService = mock<OrganizationApiServiceAbstraction>();
     organizationBillingClient = mock<OrganizationBillingClient>();
     platformUtilsService = mock<PlatformUtilsService>();
-    router = mock<Router>();
+    router = mock<AppRouter>();
     stateProvider = mock<StateProvider>();
-
 
     platformUtilsService.isSelfHost.mockReturnValue(false);
     accountService.activeAccount$ = of(activeAccount);
@@ -121,7 +121,7 @@ describe("OrganizationWarningsService", () => {
           OrganizationApiServiceAbstraction,
           OrganizationBillingClient,
           PlatformUtilsService,
-          Router,
+          AppRouter,
           AccountService,
           LogService,
           StateProvider,
@@ -134,7 +134,7 @@ describe("OrganizationWarningsService", () => {
       { provide: OrganizationApiServiceAbstraction, useValue: organizationApiService },
       { provide: OrganizationBillingClient, useValue: organizationBillingClient },
       { provide: PlatformUtilsService, useValue: platformUtilsService },
-      { provide: Router, useValue: router },
+      { provide: AppRouter, useValue: router },
       { provide: StateProvider, useValue: stateProvider },
     ]);
 

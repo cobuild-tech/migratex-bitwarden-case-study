@@ -53,10 +53,7 @@ export interface WebInitServices {
   automationDriver: AutomationDriver;
 }
 
-/**
- * The web start-up steps, in order. `InitService` (Angular `APP_INITIALIZER`) and the React
- * `bootstrap()` both run this one function, so the two builds cannot drift apart.
- */
+/** The web start-up steps, in order. The React `bootstrap()` runs them before the first render. */
 export async function runWebInit(s: WebInitServices): Promise<void> {
   await s.sdkLoadService.loadAndInit();
   await s.migrationRunner.run();

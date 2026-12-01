@@ -1,5 +1,3 @@
-import { Router } from "@angular/router";
-
 import { AcceptFlowService } from "@bitwarden/angular/auth/accept-flow/accept-flow.service";
 import { encryptedMigrationsSchedulerProvider } from "@bitwarden/angular/services/encrypted-migrations-scheduler.provider";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
@@ -8,6 +6,7 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { DialogService } from "@bitwarden/react-components";
 import { ContainerProviderInput } from "@bitwarden/react-core";
@@ -21,30 +20,28 @@ import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/or
 import { containerScope, ScopedClassProvider } from "../route-scopes/container-scope";
 
 /**
- * `providedIn: "root"` services that inject Angular's `Router`. They are built in one app-lifetime
- * container scope (see `containerScope`), which gives them the React Router-backed `Router`; their
- * navigations go through React Router (an accept-invite link must end on the login page, not
- * `#/`). Constructor-injected classes list their `deps`; `inject()` classes list none.
+ * `providedIn: "root"` services that navigate through `AppRouter` (React Router in this app; an
+ * accept-invite link must end on the login page, not `#/`). They are built in one app-lifetime
+ * container scope (see `containerScope`), so `inject()` works. Constructor-injected classes list
+ * their `deps`; `inject()` classes list none.
  *
- * Already handled elsewhere: `ProductSwitcherService` (router seams), `RouterFocusManagerService`
- * (the app shell's focus manager) and `VaultFilterMemoryService` (route-security's React recorder).
- *
- * Add a root service here whenever it injects `Router`.
+ * Already handled elsewhere: `ProductSwitcherService` and the other router seams
+ * (`webRouterSeamProviders`), `RouterFocusManagerService` (the app shell's focus manager) and
+ * `VaultFilterMemoryService` (route-security's React recorder).
  */
 export const ROUTER_BOUND_ROOT_SERVICES: readonly ScopedClassProvider[] = [
-  // Runs the encrypted-data migrations after a navigation onto a vault route. It listens for
-  // `NavigationEnd`, which only the React Router-backed `Router` emits once React owns the URL.
+  // Runs the encrypted-data migrations after a navigation onto a vault route (`AppRouter.navigationEnd$`).
   // `safeProvider()` types the result opaquely; it is a `{ provide, useClass, deps }` object.
   encryptedMigrationsSchedulerProvider as unknown as ScopedClassProvider,
   {
     provide: AcceptFlowService,
     useClass: AcceptFlowService,
-    deps: [AuthService, Router, I18nService, ToastService],
+    deps: [AuthService, AppRouter, I18nService, ToastService],
   },
   {
     provide: BillingConstraintService,
     useClass: BillingConstraintService,
-    deps: [I18nService, DialogService, ToastService, Router],
+    deps: [I18nService, DialogService, ToastService, AppRouter],
   },
   { provide: CoachmarkService, useClass: CoachmarkService },
   {
@@ -56,7 +53,7 @@ export const ROUTER_BOUND_ROOT_SERVICES: readonly ScopedClassProvider[] = [
       OrganizationApiServiceAbstraction,
       OrganizationBillingClient,
       PlatformUtilsService,
-      Router,
+      AppRouter,
       AccountService,
       LogService,
       StateProvider,

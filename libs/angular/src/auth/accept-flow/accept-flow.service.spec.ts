@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { MockProxy, mock } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
@@ -6,6 +5,7 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { ToastService } from "@bitwarden/components";
 
 import { AcceptFlowConfig, AcceptFlowService } from "./accept-flow.service";
@@ -15,7 +15,7 @@ type TestInvite = { id: string; token: string };
 describe("AcceptFlowService", () => {
   let sut: AcceptFlowService;
   let authService: MockProxy<AuthService>;
-  let router: MockProxy<Router>;
+  let router: MockProxy<AppRouter>;
   let i18nService: MockProxy<I18nService>;
   let toastService: MockProxy<ToastService>;
 
@@ -24,7 +24,7 @@ describe("AcceptFlowService", () => {
 
   beforeEach(() => {
     authService = mock<AuthService>();
-    router = mock<Router>();
+    router = mock<AppRouter>();
     i18nService = mock<I18nService>();
     toastService = mock<ToastService>();
 

@@ -1,4 +1,4 @@
-import { IsActiveMatchOptions } from "@angular/router";
+import type { IsActiveMatchOptions } from "@angular/router";
 
 /**
  * Matches the route itself and nothing nested beneath it, ignoring every dimension a vault route

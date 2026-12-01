@@ -1,10 +1,10 @@
 import { Injectable, Optional } from "@angular/core";
-import { Router } from "@angular/router";
 import { firstValueFrom, lastValueFrom, Subject } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
@@ -26,7 +26,7 @@ export class WebVaultPremiumUpgradePromptService implements PremiumUpgradePrompt
     private syncService: SyncService,
     private billingAccountProfileStateService: BillingAccountProfileStateService,
     private platformUtilsService: PlatformUtilsService,
-    private router: Router,
+    private router: AppRouter,
     @Optional() private dialog?: DialogRef<VaultItemDialogResult>,
   ) {}
   private readonly subscriptionPageRoute = "settings/subscription/premium";

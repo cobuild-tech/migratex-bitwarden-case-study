@@ -1,9 +1,9 @@
-import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -23,7 +23,7 @@ describe("UpgradeFlowService", () => {
   let mockDialogService: MockProxy<DialogService>;
   let mockAccountService: MockProxy<AccountService>;
   let mockSyncService: MockProxy<SyncService>;
-  let mockRouter: MockProxy<Router>;
+  let mockRouter: MockProxy<AppRouter>;
   let mockPlatformUtilsService: MockProxy<PlatformUtilsService>;
   let mockStateProvider: MockProxy<StateProvider>;
   let activeAccount$: BehaviorSubject<Account | null>;
@@ -43,7 +43,7 @@ describe("UpgradeFlowService", () => {
     mockDialogService = mock<DialogService>();
     mockAccountService = mock<AccountService>();
     mockSyncService = mock<SyncService>();
-    mockRouter = mock<Router>();
+    mockRouter = mock<AppRouter>();
     mockPlatformUtilsService = mock<PlatformUtilsService>();
     mockStateProvider = mock<StateProvider>();
 
@@ -57,7 +57,7 @@ describe("UpgradeFlowService", () => {
       { provide: DialogService, useValue: mockDialogService },
       { provide: AccountService, useValue: mockAccountService },
       { provide: SyncService, useValue: mockSyncService },
-      { provide: Router, useValue: mockRouter },
+      { provide: AppRouter, useValue: mockRouter },
       { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
       { provide: StateProvider, useValue: mockStateProvider },
     ]);

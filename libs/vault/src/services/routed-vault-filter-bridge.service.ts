@@ -1,10 +1,10 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { Injectable } from "@angular/core";
-import { Router } from "@angular/router";
 import { combineLatest, map, Observable, of, switchMap } from "rxjs";
 
 import { Unassigned } from "@bitwarden/common/admin-console/models/collections";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
 
@@ -35,7 +35,7 @@ export class RoutedVaultFilterBridgeService {
   readonly activeFilter$: Observable<VaultFilter>;
 
   constructor(
-    private router: Router,
+    private router: AppRouter,
     private routedVaultFilterService: RoutedVaultFilterService,
     legacyVaultFilterService: VaultFilterService,
   ) {
