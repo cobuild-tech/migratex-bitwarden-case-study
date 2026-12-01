@@ -1,7 +1,6 @@
 import { EmailCodeSentIcon, ExpiredIcon } from "@bitwarden/assets/svg";
 import { AppParams } from "@bitwarden/common/platform/navigation";
 
-
 import { SsoLoginFailedErrorKind } from "./sso-login-failed-error-kind.type";
 import { SsoLoginFailedUi } from "./sso-login-failed-ui.type";
 
