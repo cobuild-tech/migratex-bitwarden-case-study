@@ -18,8 +18,8 @@ import { Provider } from "@bitwarden/common/admin-console/models/domain/provider
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
-import { RequirePaymentMethodDialogComponent } from "@bitwarden/web-vault/app/billing/payment/components";
+import { DialogService } from "@bitwarden/react-components";
+import { openRequirePaymentMethodDialog } from "@bitwarden/web-vault/react/billing/payment-dialogs";
 import { TaxIdWarningType } from "@bitwarden/web-vault/app/billing/warnings/types";
 
 import { ProviderWarningsResponse } from "../types/provider-warnings";
@@ -73,20 +73,18 @@ export class ProviderWarningsService {
                 })
               : null;
 
-            const dialogRef = RequirePaymentMethodDialogComponent.open(this.dialogService, {
-              data: {
-                subscriber: {
-                  type: "provider",
-                  data: provider,
-                },
-                callout: {
-                  type: "danger",
-                  title: this.i18nService.t("unpaidInvoices"),
-                  message: this.i18nService.t(
-                    "restoreProviderPortalAccessViaPaymentMethod",
-                    cancelAt ?? undefined,
-                  ),
-                },
+            const dialogRef = openRequirePaymentMethodDialog(this.dialogService, {
+              subscriber: {
+                type: "provider",
+                data: provider,
+              },
+              callout: {
+                type: "danger",
+                title: this.i18nService.t("unpaidInvoices"),
+                message: this.i18nService.t(
+                  "restoreProviderPortalAccessViaPaymentMethod",
+                  cancelAt ?? undefined,
+                ),
               },
             });
 

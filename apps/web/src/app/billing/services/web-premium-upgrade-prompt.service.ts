@@ -8,12 +8,13 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { DialogRef, DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { DialogRef } from "@bitwarden/components/dialog/dialog.contract";
+import { DialogService } from "@bitwarden/react-components";
 import { VaultItemDialogResult } from "@bitwarden/vault/react/vault-item-dialog-data";
 import {
-  UnifiedUpgradeDialogComponent,
+  openUnifiedUpgradeDialog,
   UnifiedUpgradeDialogStatus,
-} from "@bitwarden/web-vault/app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
+} from "@bitwarden/web-vault/react/billing/unified-upgrade-dialog";
 
 @Injectable()
 export class WebVaultPremiumUpgradePromptService implements PremiumUpgradePromptService {
@@ -103,12 +104,10 @@ export class WebVaultPremiumUpgradePromptService implements PremiumUpgradePrompt
   }
 
   private async openUpgradeDialog(account: Account) {
-    const dialogRef = UnifiedUpgradeDialogComponent.open(this.dialogService, {
-      data: {
-        account,
-        planSelectionStepTitleOverride: "upgradeYourPlan",
-        hideContinueWithoutUpgradingButton: true,
-      },
+    const dialogRef = openUnifiedUpgradeDialog(this.dialogService, {
+      account,
+      planSelectionStepTitleOverride: "upgradeYourPlan",
+      hideContinueWithoutUpgradingButton: true,
     });
     const result = await lastValueFrom(dialogRef.closed);
     if (

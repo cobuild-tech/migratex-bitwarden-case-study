@@ -41,6 +41,8 @@ import { UnifiedUpgradePromptService } from "@bitwarden/web-vault/app/billing/in
 import { WebVaultExtensionPromptService } from "@bitwarden/web-vault/app/vault/services/web-vault-extension-prompt.service";
 import { WelcomeDialogService } from "@bitwarden/web-vault/app/vault/services/welcome-dialog.service";
 
+import { BILLING_ROOT_SERVICES } from "../billing/billing-root-providers";
+
 import { containerScope } from "./route-scopes/container-scope";
 
 /**
@@ -52,6 +54,7 @@ import { containerScope } from "./route-scopes/container-scope";
 export const ROOT_INJECTABLE_SERVICE_PROVIDERS: ContainerProviderInput[] = containerScope(
   "RootInjectableServices",
   [
+    ...BILLING_ROOT_SERVICES,
     { provide: Vfo1TerminologyService, useClass: Vfo1TerminologyService },
     { provide: BulkDeleteService, useClass: BulkDeleteService },
     { provide: SideNavWidthService, useClass: SideNavWidthService },

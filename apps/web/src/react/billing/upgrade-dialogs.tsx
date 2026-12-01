@@ -2,86 +2,17 @@ import { Account } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BusinessSubscriptionPricingTierId,
   PersonalSubscriptionPricingTierId,
-  PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
-import { Button, Card, Dialog, useDialogData, useDialogRef } from "@bitwarden/react-components";
+import { Button, Dialog, useDialogData, useDialogRef } from "@bitwarden/react-components";
 import { useI18n, useNavigate } from "@bitwarden/react-core";
 
-export const UnifiedUpgradeDialogStatus = {
-  Closed: "closed",
-  UpgradedToPremium: "upgradedToPremium",
-  UpgradedToFamilies: "upgradedToFamilies",
-} as const;
-export const UnifiedUpgradeDialogStep = {
-  PlanSelection: "planSelection",
-  Payment: "payment",
-} as const;
-export type UnifiedUpgradeDialogResult = {
-  status: (typeof UnifiedUpgradeDialogStatus)[keyof typeof UnifiedUpgradeDialogStatus];
-  organizationId?: string | null;
-};
-export type UnifiedUpgradeDialogData = {
-  account: Account;
-  initialStep?: (typeof UnifiedUpgradeDialogStep)[keyof typeof UnifiedUpgradeDialogStep] | null;
-  selectedPlan?: PersonalSubscriptionPricingTierId | null;
-  planSelectionStepTitleOverride?: string | null;
-  hideContinueWithoutUpgradingButton?: boolean;
-  redirectOnCompletion?: boolean;
-};
-
-/**
- * React upgrade handoff. The full checkout lives on the React subscription route; this dialog
- * preserves plan selection and closes before navigating there, so no Angular payment UI remains.
- */
-export function UnifiedUpgradeDialog() {
-  const data = useDialogData<UnifiedUpgradeDialogData>();
-  const ref = useDialogRef<UnifiedUpgradeDialogResult>();
-  const { t } = useI18n();
-  const navigate = useNavigate();
-  const choose = async (plan: PersonalSubscriptionPricingTierId) => {
-    await ref.close({ status: UnifiedUpgradeDialogStatus.Closed });
-    await navigate(`/settings/subscription?plan=${plan}`);
-  };
-  return (
-    <Dialog
-      title={t(data.planSelectionStepTitleOverride ?? "upgradeYourAccount")}
-      footer={
-        !data.hideContinueWithoutUpgradingButton ? (
-          <Button
-            type="button"
-            buttonType="secondary"
-            onClick={(): void => void ref.close({ status: UnifiedUpgradeDialogStatus.Closed })}
-          >
-            {t("continueWithoutUpgrading")}
-          </Button>
-        ) : undefined
-      }
-    >
-      <div className="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-4">
-        <Card>
-          <h3>{t("premium")}</h3>
-          <Button
-            type="button"
-            buttonType="primary"
-            onClick={(): void => void choose(PersonalSubscriptionPricingTierIds.Premium)}
-          >
-            {t("select")}
-          </Button>
-        </Card>
-        <Card>
-          <h3>{t("families")}</h3>
-          <Button
-            type="button"
-            buttonType="primary"
-            onClick={(): void => void choose(PersonalSubscriptionPricingTierIds.Families)}
-          >
-            {t("select")}
-          </Button>
-        </Card>
-      </div>
-    </Dialog>
-  );
-}
+export {
+  openUnifiedUpgradeDialog,
+  UnifiedUpgradeDialog,
+  UnifiedUpgradeDialogStatus,
+  UnifiedUpgradeDialogStep,
+} from "./unified-upgrade-dialog";
+export type { UnifiedUpgradeDialogData, UnifiedUpgradeDialogResult } from "./unified-upgrade-dialog";
 
 export const PremiumOrgUpgradeDialogStatus = {
   Closed: "closed",

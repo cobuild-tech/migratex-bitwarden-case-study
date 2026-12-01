@@ -4,9 +4,7 @@ import { Injectable } from "@angular/core";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 
-import { BillingServicesModule } from "./billing-services.module";
-
-@Injectable({ providedIn: BillingServicesModule })
+@Injectable({ providedIn: "root" })
 export class BraintreeService {
   private braintree: any;
   private containerId: string;

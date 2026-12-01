@@ -2,14 +2,10 @@ import { Component, input, output } from "@angular/core";
 
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 
-export interface PlanCard {
-  title: string;
-  costPerMember: number;
-  isDisabled: boolean;
-  isAnnual: boolean;
-  isSelected: boolean;
-  productTier: ProductTierType;
-}
+import { PlanCard } from "./plan-card.types";
+
+export type { PlanCard };
+
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection

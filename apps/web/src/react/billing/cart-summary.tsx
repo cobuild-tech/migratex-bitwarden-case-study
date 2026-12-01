@@ -13,7 +13,39 @@ export type CartSummaryProps = {
   hidePricingTerm?: boolean;
   showDiscountBadges?: boolean;
   header?: (values: { total: number; amountDue: number }) => ReactNode;
+  /** Initial `isExpanded` (Angular callers set the signal after view init). */
+  defaultExpanded?: boolean;
 };
+
+const extendedCost = (item?: CartItem) => (item ? item.quantity * item.cost : 0);
+
+/** The summary's `total$`: subtotal less item and cart discounts and credit, plus tax. */
+export function cartTotal(cart: Cart): number {
+  if (cart.total != null) {
+    return cart.total;
+  }
+  const pm = cart.passwordManager;
+  const sm = cart.secretsManager;
+  const pc = cart.privilegedControls;
+  const itemDiscount = (item?: CartItem) =>
+    item?.discounts?.reduce(
+      (sum, discount) => sum + (discount.amount ?? getAmount(discount, extendedCost(item))),
+      0,
+    ) ?? 0;
+  const items = [pm.seats, pm.additionalStorage, sm?.seats, sm?.additionalServiceAccounts, pc?.seats];
+  const proration = [
+    ...(pm.prorationCharges ?? []),
+    ...(sm?.prorationCharges ?? []),
+    ...(pc?.prorationCharges ?? []),
+  ].reduce((sum, item) => sum + item.cost, 0);
+  const subtotal =
+    items.reduce((sum, item) => sum + extendedCost(item) - itemDiscount(item), 0) + proration;
+  let running = subtotal;
+  for (const discount of cart.discounts ?? []) {
+    running -= discount.amount ?? getAmount(discount, running);
+  }
+  return running - (cart.credit?.value ?? 0) + cart.estimatedTax;
+}
 
 /** React port of pricing's `billing-cart-summary`. */
 export function CartSummary({
@@ -21,10 +53,11 @@ export function CartSummary({
   hidePricingTerm = false,
   showDiscountBadges = false,
   header,
+  defaultExpanded = true,
 }: CartSummaryProps) {
   const { t } = useI18n();
   const i18n = useService(I18nService);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const currency = (value: number) =>
     new Intl.NumberFormat(i18n.translationLocale, {
       style: "currency",

@@ -14,7 +14,7 @@ import { PreviewInvoiceClient } from "@bitwarden/web-vault/app/billing/clients/p
 import {
   BillingAddressControls,
   getBillingAddressFromControls,
-} from "@bitwarden/web-vault/app/billing/payment/components";
+} from "@bitwarden/web-vault/app/billing/payment/billing-address-controls";
 import {
   tokenizablePaymentMethodToLegacyEnum,
   TokenizedPaymentMethod,

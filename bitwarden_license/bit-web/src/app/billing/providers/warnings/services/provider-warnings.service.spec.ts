@@ -7,8 +7,8 @@ import { Provider } from "@bitwarden/common/admin-console/models/domain/provider
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderId } from "@bitwarden/common/types/guid";
-import { DialogRef, DialogService } from "@bitwarden/components";
-import { RequirePaymentMethodDialogComponent } from "@bitwarden/web-vault/app/billing/payment/components";
+import { DialogRef, DialogService } from "@bitwarden/react-components";
+import { RequirePaymentMethodDialog } from "@bitwarden/web-vault/react/billing/payment-dialogs";
 import { TaxIdWarningTypes } from "@bitwarden/web-vault/app/billing/warnings/types";
 
 import { ProviderWarningsResponse } from "../types/provider-warnings";
@@ -225,14 +225,15 @@ describe("ProviderWarningsService", () => {
         closed: of({ type: "success" }),
       } as DialogRef<any>;
 
-      jest.spyOn(RequirePaymentMethodDialogComponent, "open").mockReturnValue(mockDialogRef);
+      dialogService.open.mockReturnValue(mockDialogRef);
       syncService.fullSync.mockResolvedValue(true);
       router.navigate.mockResolvedValue(true);
 
       service.showProviderSuspendedDialog$(provider).subscribe({
         complete: () => {
           const expectedDate = formatDate(cancelsAt);
-          expect(RequirePaymentMethodDialogComponent.open).toHaveBeenCalledWith(dialogService, {
+          expect(dialogService.open).toHaveBeenCalledWith(RequirePaymentMethodDialog, {
+            disableClose: true,
             data: {
               subscriber: {
                 type: "provider",
@@ -266,11 +267,12 @@ describe("ProviderWarningsService", () => {
         closed: of({ type: "cancelled" }),
       } as DialogRef<any>;
 
-      jest.spyOn(RequirePaymentMethodDialogComponent, "open").mockReturnValue(mockDialogRef);
+      dialogService.open.mockReturnValue(mockDialogRef);
 
       service.showProviderSuspendedDialog$(provider).subscribe({
         complete: () => {
-          expect(RequirePaymentMethodDialogComponent.open).toHaveBeenCalledWith(dialogService, {
+          expect(dialogService.open).toHaveBeenCalledWith(RequirePaymentMethodDialog, {
+            disableClose: true,
             data: {
               subscriber: {
                 type: "provider",

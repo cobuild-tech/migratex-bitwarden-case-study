@@ -11,39 +11,18 @@ import {
 
 import { SharedModule } from "../../../shared";
 import {
-  BillingAddress,
-  findTaxIdTypeByValue,
-  getTaxIdTypeForCountry,
-  normalizeTaxIdValue,
-  selectableCountries,
-  taxIdTypes,
-} from "../types";
+  BillingAddressControls,
+  getBillingAddressFromControls,
+} from "../billing-address-controls";
+import { BillingAddress, findTaxIdTypeByValue, selectableCountries, taxIdTypes } from "../types";
 
-export interface BillingAddressControls {
-  country: string;
-  postalCode: string;
-  line1: string | null;
-  line2: string | null;
-  city: string | null;
-  state: string | null;
-  taxId: string | null;
-}
+export type { BillingAddressControls };
+export { getBillingAddressFromControls };
 
 export type BillingAddressFormGroup = FormGroup<ControlsOf<BillingAddressControls>>;
 
 export const getBillingAddressFromForm = (formGroup: BillingAddressFormGroup): BillingAddress =>
   getBillingAddressFromControls(formGroup.getRawValue());
-
-export const getBillingAddressFromControls = (controls: BillingAddressControls) => {
-  const { taxId, ...addressFields } = controls;
-  const normalizedTaxId = taxId ? normalizeTaxIdValue(taxId) : null;
-  const taxIdType = normalizedTaxId
-    ? getTaxIdTypeForCountry(addressFields.country, normalizedTaxId)
-    : null;
-  return taxIdType
-    ? { ...addressFields, taxId: { code: taxIdType.code, value: normalizedTaxId! } }
-    : { ...addressFields, taxId: null };
-};
 
 type Scenario =
   | {

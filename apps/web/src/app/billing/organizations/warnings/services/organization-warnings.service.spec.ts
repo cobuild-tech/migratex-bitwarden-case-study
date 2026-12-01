@@ -22,9 +22,9 @@ import {
 import { OrganizationWarningsResponse } from "@bitwarden/web-vault/app/billing/organizations/warnings/types";
 import {
   TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE,
-  TrialPaymentDialogComponent,
+  TrialPaymentDialog,
   TrialPaymentDialogResultType,
-} from "@bitwarden/web-vault/app/billing/shared/trial-payment-dialog/trial-payment-dialog.component";
+} from "@bitwarden/web-vault/react/billing/trial-payment-dialog";
 import { TaxIdWarningTypes } from "@bitwarden/web-vault/app/billing/warnings/types";
 import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
@@ -758,16 +758,14 @@ describe("OrganizationWarningsService", () => {
 
       const mockDialogRef = {
         closed: of(TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE.CLOSED),
-      } as DialogRef<TrialPaymentDialogResultType>;
+      } as DialogRef<unknown>;
 
-      const openSpy = jest
-        .spyOn(TrialPaymentDialogComponent, "open")
-        .mockReturnValue(mockDialogRef);
+      const openSpy = dialogService.open.mockReturnValue(mockDialogRef);
 
       service.showSubscribeBeforeFreeTrialEndsDialog$(organization).subscribe({
         complete: () => {
           expect(organizationApiService.getSubscription).toHaveBeenCalledWith(organization.id);
-          expect(openSpy).toHaveBeenCalledWith(dialogService, {
+          expect(openSpy).toHaveBeenCalledWith(TrialPaymentDialog, {
             data: {
               organizationId: organization.id,
               subscription: subscription,
@@ -791,9 +789,9 @@ describe("OrganizationWarningsService", () => {
 
       const mockDialogRef = {
         closed: of(TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE.SUBMITTED),
-      } as DialogRef<TrialPaymentDialogResultType>;
+      } as DialogRef<unknown>;
 
-      jest.spyOn(TrialPaymentDialogComponent, "open").mockReturnValue(mockDialogRef);
+      dialogService.open.mockReturnValue(mockDialogRef);
 
       const refreshTriggerSpy = jest.spyOn(service["refreshFreeTrialWarningTrigger"], "next");
 
@@ -817,9 +815,9 @@ describe("OrganizationWarningsService", () => {
 
       const mockDialogRef = {
         closed: of(TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE.CLOSED),
-      } as DialogRef<TrialPaymentDialogResultType>;
+      } as DialogRef<unknown>;
 
-      jest.spyOn(TrialPaymentDialogComponent, "open").mockReturnValue(mockDialogRef);
+      dialogService.open.mockReturnValue(mockDialogRef);
       const refreshSpy = jest.spyOn(service, "refreshFreeTrialWarning");
 
       service.showSubscribeBeforeFreeTrialEndsDialog$(organization).subscribe({
@@ -837,7 +835,7 @@ describe("OrganizationWarningsService", () => {
 
       stateProvider.getUserState$.mockReturnValue(of({ [organization.id]: true }));
 
-      const openSpy = jest.spyOn(TrialPaymentDialogComponent, "open");
+      const openSpy = dialogService.open;
       openSpy.mockClear();
 
       service.showSubscribeBeforeFreeTrialEndsDialog$(organization).subscribe({
@@ -857,9 +855,9 @@ describe("OrganizationWarningsService", () => {
         id: "sub-123",
       } as OrganizationSubscriptionResponse);
 
-      jest.spyOn(TrialPaymentDialogComponent, "open").mockReturnValue({
+      dialogService.open.mockReturnValue({
         closed: of(TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE.CLOSED),
-      } as DialogRef<TrialPaymentDialogResultType>);
+      } as DialogRef<unknown>);
 
       service.showSubscribeBeforeFreeTrialEndsDialog$(organization).subscribe({
         complete: () => {
@@ -881,9 +879,9 @@ describe("OrganizationWarningsService", () => {
         id: "sub-123",
       } as OrganizationSubscriptionResponse);
 
-      jest.spyOn(TrialPaymentDialogComponent, "open").mockReturnValue({
+      dialogService.open.mockReturnValue({
         closed: of(undefined),
-      } as DialogRef<TrialPaymentDialogResultType>);
+      } as DialogRef<unknown>);
 
       service.showSubscribeBeforeFreeTrialEndsDialog$(organization).subscribe({
         complete: () => {
@@ -905,9 +903,9 @@ describe("OrganizationWarningsService", () => {
         id: "sub-123",
       } as OrganizationSubscriptionResponse);
 
-      jest.spyOn(TrialPaymentDialogComponent, "open").mockReturnValue({
+      dialogService.open.mockReturnValue({
         closed: of(TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE.SUBMITTED),
-      } as DialogRef<TrialPaymentDialogResultType>);
+      } as DialogRef<unknown>);
 
       service.showSubscribeBeforeFreeTrialEndsDialog$(organization).subscribe({
         complete: () => {
@@ -922,9 +920,9 @@ describe("OrganizationWarningsService", () => {
         freeTrial: { remainingTrialDays: 5, isSalesAssisted: true },
       } as OrganizationWarningsResponse);
 
-      const openSpy = jest.spyOn(TrialPaymentDialogComponent, "open").mockReturnValue({
+      const openSpy = dialogService.open.mockReturnValue({
         closed: of(undefined),
-      } as DialogRef<TrialPaymentDialogResultType>);
+      } as DialogRef<unknown>);
       openSpy.mockClear();
 
       const emissions: void[] = [];
@@ -948,13 +946,13 @@ describe("OrganizationWarningsService", () => {
 
       organizationApiService.getSubscription.mockResolvedValue(subscription);
 
-      const openSpy = jest.spyOn(TrialPaymentDialogComponent, "open").mockReturnValue({
+      const openSpy = dialogService.open.mockReturnValue({
         closed: of(TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE.CLOSED),
-      } as DialogRef<TrialPaymentDialogResultType>);
+      } as DialogRef<unknown>);
 
       service.showSubscribeBeforeFreeTrialEndsDialog$(organization).subscribe({
         complete: () => {
-          expect(openSpy).toHaveBeenCalledWith(dialogService, {
+          expect(openSpy).toHaveBeenCalledWith(TrialPaymentDialog, {
             data: {
               organizationId: organization.id,
               subscription: subscription,

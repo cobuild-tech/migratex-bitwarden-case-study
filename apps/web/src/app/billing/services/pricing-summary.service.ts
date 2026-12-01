@@ -5,7 +5,7 @@ import { PlanInterval, ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
 
-import { PricingSummaryData } from "../shared/pricing-summary/pricing-summary.component";
+import { PricingSummaryData } from "../shared/pricing-summary/pricing-summary.types";
 
 @Injectable({
   providedIn: "root",
