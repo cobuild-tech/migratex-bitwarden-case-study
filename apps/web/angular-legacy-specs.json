@@ -6,18 +6,6 @@
     "apps/web/src/app/admin-console/organizations/members/components/invite-members-dialog/by-link-tab-tour.component.spec.ts",
     "apps/web/src/app/admin-console/organizations/members/components/invite-members-dialog/by-link-tab.component.spec.ts",
     "apps/web/src/app/admin-console/organizations/members/components/invite-members-dialog/invite-members-dialog.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policies.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/auto-confirm-policy.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/fill-assist.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/master-password.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/organization-data-ownership.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/organization-user-notification-policy.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/password-generator.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/reset-password.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/simple-toggle-policy.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/uri-match-default.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-dialogs/multi-step-policy-edit-dialog.component.spec.ts",
-    "apps/web/src/app/admin-console/organizations/policies/policy-edit-dialogs/multi-step-policy-edit-modal.component.spec.ts",
     "apps/web/src/app/admin-console/organizations/shared/components/access-selector/access-selector.component.spec.ts",
     "apps/web/src/app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component.spec.ts",
     "apps/web/src/app/billing/individual/upgrade/upgrade-account/upgrade-account.component.spec.ts",
@@ -30,9 +18,5 @@
     "apps/web/src/app/vault/components/web-generator-dialog/web-generator-dialog.component.spec.ts",
     "apps/web/src/app/vault/components/web-vault-extension-prompt/web-vault-extension-prompt-dialog.component.spec.ts"
   ],
-  "bitWeb": [
-    "bitwarden_license/bit-web/src/app/admin-console/policies/policy-edit-definitions/automatic-app-login.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/key-management/policies/session-timeout-confirmation-never.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/key-management/policies/session-timeout.component.spec.ts"
-  ]
+  "bitWeb": []
 }

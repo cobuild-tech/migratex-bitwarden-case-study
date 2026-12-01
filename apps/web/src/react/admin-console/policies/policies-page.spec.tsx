@@ -10,13 +10,11 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { DialogService } from "@bitwarden/react-components";
 
-import {
-  PolicyCategory,
-  policiesDeactivateHandler,
-} from "../../../app/admin-console/organizations/policies";
 import { renderWithServices } from "../../billing/billing-test-utils";
 
 import { PoliciesPage } from "./policies-page";
+import { policiesDeactivateHandler } from "./policies-deactivate-handler";
+import { PolicyCategory } from "./policy-category";
 import { PolicyEditDrawer } from "./policy-edit-drawer";
 import { REACT_POLICY_EDITORS } from "./policy-editor";
 import { POLICY_EDIT_REGISTER } from "./policy-register";
@@ -74,7 +72,7 @@ function drawerRef() {
 const org = { id: "org-1", name: "Org" };
 const reactOpenDrawer = jest.fn();
 
-const toggleEditor = { defaultValues: jest.fn(), Fields: () => null };
+const toggleEditor = { defaultValues: jest.fn(), Fields: (): null => null };
 
 /** Role queries compute accessible names, which is slow and brittle on CL markup in jsdom. */
 async function policyButton(name: string) {
@@ -92,17 +90,20 @@ function setup({
   queryParams = {} as Record<string, string>,
   organizations = [org] as unknown[],
   editors = undefined as Map<unknown, unknown> | undefined,
+  params$ = undefined as BehaviorSubject<Record<string, string>> | undefined,
 } = {}) {
   reactOpenDrawer.mockReset();
   const policies$ = new BehaviorSubject<unknown[]>([]);
+  const policiesForUser = jest.fn(() => policies$);
+  const organizationsForUser = jest.fn(() => of(organizations));
   const getPolicies = jest.fn().mockResolvedValue({ data: policies });
   const result = renderWithServices(
     createElement(PoliciesPage),
     [
       [AccountService, { activeAccount$: of({ id: "user-1" }) }],
-      [OrganizationService, { organizations$: () => of(organizations) }],
+      [OrganizationService, { organizations$: organizationsForUser }],
       [PolicyApiServiceAbstraction, { getPolicies }],
-      [PolicyService, { policies$: () => policies$ }],
+      [PolicyService, { policies$: policiesForUser }],
       [ConfigService, { getFeatureFlag$: () => of(vfo1) }],
       [DialogService, { openDrawer: reactOpenDrawer }],
       [POLICY_EDIT_REGISTER, register],
@@ -110,8 +111,9 @@ function setup({
     ],
     queryParams,
     { organizationId: "org-1" },
+    params$ ? { params$ } : {},
   );
-  return { ...result, getPolicies, policies$ };
+  return { ...result, getPolicies, policies$, policiesForUser, organizationsForUser };
 }
 
 describe("PoliciesPage", () => {
@@ -188,6 +190,53 @@ describe("PoliciesPage", () => {
     );
   });
 
+  it("looks up the organization and synced policies for the active user", async () => {
+    const { organizationsForUser, policiesForUser } = setup();
+    await screen.findByText("dataControls");
+    expect(organizationsForUser).toHaveBeenCalledWith("user-1");
+    expect(policiesForUser).toHaveBeenCalledWith("user-1");
+  });
+
+  it("follows the route's organizationId when it changes", async () => {
+    const params$ = new BehaviorSubject<Record<string, string>>({ organizationId: "org-1" });
+    const { getPolicies } = setup({
+      params$,
+      organizations: [org, { id: "org-2", name: "Other" }],
+    });
+    await screen.findByText("dataControls");
+    expect(getPolicies).toHaveBeenLastCalledWith("org-1");
+    act(() => params$.next({ organizationId: "org-2" }));
+    await waitFor(() => expect(getPolicies).toHaveBeenLastCalledWith("org-2"));
+  });
+
+  it("maps each org policy's type to its enabled status", async () => {
+    setup({
+      register: [
+        def({ name: "twoStep", type: T.TwoFactorAuthentication, category: "authentication" }),
+        def({ name: "requireSso", type: T.RequireSso, category: "authentication", priority: 20 }),
+        def({ name: "singleOrg", type: T.SingleOrg, category: "authentication", priority: 30 }),
+      ],
+      policies: [
+        { id: "p-1", type: T.TwoFactorAuthentication, enabled: true },
+        { id: "p-2", type: T.RequireSso, enabled: false },
+        { id: "p-3", type: T.SingleOrg, enabled: true },
+      ],
+    });
+    expect(within(await policyButton("twoStep")).getByText("on")).toBeTruthy();
+    expect(within(await policyButton("requireSso")).getByText("off")).toBeTruthy();
+    expect(within(await policyButton("singleOrg")).getByText("on")).toBeTruthy();
+  });
+
+  it.each([[[]], [null]])(
+    "lists every policy as off when the API returns %p data",
+    async (data) => {
+      setup({ policies: data as never });
+      await screen.findByText("dataControls");
+      expect(screen.queryByText("on")).toBeNull();
+      expect(screen.getAllByText("off")).toHaveLength(3);
+    },
+  );
+
   it("refetches policies when the synced policies change", async () => {
     const { getPolicies, policies$ } = setup();
     await screen.findByText("dataControls");
@@ -257,6 +306,13 @@ describe("PoliciesPage", () => {
     reactOpenDrawer.mockReturnValue(drawerRef());
     await waitFor(() => expect(reactOpenDrawer).toHaveBeenCalledTimes(1));
     expect(reactOpenDrawer.mock.calls[0][1].data.policy.name).toBe("singleOrg");
+    expect(reactOpenDrawer.mock.calls[0][1].data.organization).toBe(org);
+  });
+
+  it("does not open anything without ?policyId=", async () => {
+    setup();
+    await screen.findByText("dataControls");
+    expect(reactOpenDrawer).not.toHaveBeenCalled();
   });
 
   it("does not open anything for an unknown ?policyId=", async () => {

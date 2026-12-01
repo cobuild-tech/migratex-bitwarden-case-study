@@ -13,6 +13,7 @@ import { DialogScope, DialogService, ToastService } from "@bitwarden/react-compo
 import { renderWithServices } from "../../billing/billing-test-utils";
 
 import { simpleTogglePolicyEditor } from "./editors/simple-toggle";
+import { WebPolicyDefinition } from "./policy-definition";
 import { PolicyEditDrawer } from "./policy-edit-drawer";
 import { AnyReactPolicyEditor } from "./policy-editor";
 
@@ -48,7 +49,7 @@ export function policyDefinition(overrides: Record<string, unknown> = {}) {
 /** Services the drawer itself needs; editors add theirs through `extra`. */
 export function renderDrawer({
   editor = simpleTogglePolicyEditor as AnyReactPolicyEditor,
-  policy = policyDefinition(),
+  policy = policyDefinition() as Partial<WebPolicyDefinition>,
   response = { enabled: false, canToggleState: true, data: null } as unknown,
   getPolicy = undefined as jest.Mock | undefined,
   orgKeys = { "org-1": {} } as unknown,

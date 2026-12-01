@@ -205,7 +205,7 @@ _Always included (shared):_
 
 _Include if `$0` is `web` or `all`:_
 
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts` - Policy definition (a simple toggle; no per-type UI or template)
+- `apps/web/src/react/admin-console/policies/policy-register.ts` - `restrictedItemTypePolicy` definition (simple-toggle editor; no per-type UI)
 
 _Include if `$0` is `browser` or `all`:_
 
