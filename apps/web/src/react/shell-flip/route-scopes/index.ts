@@ -1,19 +1,18 @@
-import { Router, ActivatedRoute } from "@angular/router";
-
 import {
   CollectionAdminService,
   CollectionService,
   OrganizationUserApiService,
 } from "@bitwarden/admin-console/common";
-import { LoginViaAuthRequestCacheService } from "@bitwarden/auth/common/services/auth-request/default-login-via-auth-request-cache.service";
 import { TwoFactorAuthEmailComponentCacheService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-email/two-factor-auth-email-component-cache.service";
 import { TwoFactorAuthComponentCacheService } from "@bitwarden/auth/angular/two-factor-auth/two-factor-auth-component-cache.service";
+import { LoginViaAuthRequestCacheService } from "@bitwarden/auth/common/services/auth-request/default-login-via-auth-request-cache.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppActivatedRoute, AppRouter } from "@bitwarden/common/platform/navigation";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
@@ -40,23 +39,23 @@ import { SendFormService } from "@bitwarden/send-ui/send-form/abstractions/send-
 import { DefaultSendFormConfigService } from "@bitwarden/send-ui/send-form/services/default-send-form-config.service";
 import { DefaultSendFormGenerationService } from "@bitwarden/send-ui/send-form/services/default-send-form-generation.service";
 import { DefaultSendFormService } from "@bitwarden/send-ui/send-form/services/default-send-form.service";
+import { VaultFilterService as VaultFilterServiceAbstraction } from "@bitwarden/vault/abstractions/vault-filter.service";
+import { VaultItemsTransferService } from "@bitwarden/vault/abstractions/vault-items-transfer.service";
 import { CipherFormConfigService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
 import { DefaultCipherFormConfigService } from "@bitwarden/vault/cipher-form/services/default-cipher-form-config.service";
+import {
+  createAssignCollectionsDialogAdapter,
+  createBulkDeleteDialogAdapter,
+} from "@bitwarden/vault/react/collection-folder-dialogs";
 import { BulkDeleteService } from "@bitwarden/vault/services/bulk-delete.service";
 import { DefaultVaultItemsTransferService } from "@bitwarden/vault/services/default-vault-items-transfer.service";
 import { RoutedVaultFilterBridgeService } from "@bitwarden/vault/services/routed-vault-filter-bridge.service";
 import { RoutedVaultFilterService } from "@bitwarden/vault/services/routed-vault-filter.service";
 import { VaultBatchBarService } from "@bitwarden/vault/services/vault-batch-bar.service";
-import { VaultFilterService as VaultFilterServiceAbstraction } from "@bitwarden/vault/abstractions/vault-filter.service";
-import { VaultItemsTransferService } from "@bitwarden/vault/abstractions/vault-items-transfer.service";
 import { Vfo1TerminologyService } from "@bitwarden/vault/services/vfo1-terminology.service";
 import { ASSIGN_COLLECTIONS_DIALOG } from "@bitwarden/vault/tokens/assign-collections-dialog.token";
 import { BULK_DELETE_DIALOG } from "@bitwarden/vault/tokens/bulk-delete-dialog.token";
 import { BULK_EDIT_COLLECTION_ACCESS_DIALOG } from "@bitwarden/vault/tokens/bulk-edit-collection-access-dialog.token";
-import {
-  createAssignCollectionsDialogAdapter,
-  createBulkDeleteDialogAdapter,
-} from "@bitwarden/vault/react/collection-folder-dialogs";
 import { DefaultVaultCollectionService } from "@bitwarden/web-vault/app/admin-console/organizations/collections/services/default-vault-collection.service";
 import { VaultCollectionService } from "@bitwarden/web-vault/app/admin-console/organizations/collections/services/vault-collection.service";
 import { VaultFilterService as OrganizationVaultFilterService } from "@bitwarden/web-vault/app/admin-console/organizations/collections/vault-filter/vault-filter.service";
@@ -89,13 +88,17 @@ const vaultFilterDeps = [
   Vfo1TerminologyService,
 ];
 
-/** `RoutedVaultFilterService` + bridge: they read `ActivatedRoute`/`Router`, so they run on the router views. */
+/** `RoutedVaultFilterService` + bridge, on the current route and the app router. */
 const filterServices: ScopedClassProvider[] = [
-  { provide: RoutedVaultFilterService, useClass: RoutedVaultFilterService, deps: [ActivatedRoute] },
+  {
+    provide: RoutedVaultFilterService,
+    useClass: RoutedVaultFilterService,
+    deps: [AppActivatedRoute],
+  },
   {
     provide: RoutedVaultFilterBridgeService,
     useClass: RoutedVaultFilterBridgeService,
-    deps: [Router, RoutedVaultFilterService, VaultFilterServiceAbstraction],
+    deps: [AppRouter, RoutedVaultFilterService, VaultFilterServiceAbstraction],
   },
 ];
 

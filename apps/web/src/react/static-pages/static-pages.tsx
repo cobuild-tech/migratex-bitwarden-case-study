@@ -70,7 +70,7 @@ import {
 } from "@bitwarden/react-core";
 import { VaultCopyButtonsService } from "@bitwarden/vault/services/vault-copy-buttons.service";
 
-import { SETUP_EXTENSION_DISMISSED } from "../../app/vault/guards/setup-extension-redirect.guard";
+import { SETUP_EXTENSION_DISMISSED } from "../../app/vault/guards/setup-extension-dismissed.state";
 import {
   BrowserExtensionPromptService,
   BrowserPromptState,

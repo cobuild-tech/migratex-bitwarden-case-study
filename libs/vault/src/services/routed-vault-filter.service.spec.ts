@@ -1,7 +1,11 @@
 import { TestBed } from "@angular/core/testing";
-import { ActivatedRoute, convertToParamMap, ParamMap } from "@angular/router";
 import { BehaviorSubject, firstValueFrom } from "rxjs";
 
+import {
+  AppActivatedRoute,
+  AppParamMap,
+  convertToAppParamMap,
+} from "@bitwarden/common/platform/navigation";
 import { CollectionId } from "@bitwarden/common/types/guid";
 
 import { RoutedVaultFilterModel } from "../models/routed-vault-filter.model";
@@ -11,13 +15,13 @@ import { Vfo1TerminologyService } from "./vfo1-terminology.service";
 
 describe("RoutedVaultFilterService", () => {
   function setup(flagEnabled: boolean, queryParams: Record<string, string> = {}) {
-    const paramMap = new BehaviorSubject<ParamMap>(convertToParamMap({}));
-    const queryParamMap = new BehaviorSubject<ParamMap>(convertToParamMap(queryParams));
+    const paramMap = new BehaviorSubject<AppParamMap>(convertToAppParamMap({}));
+    const queryParamMap = new BehaviorSubject<AppParamMap>(convertToAppParamMap(queryParams));
 
     TestBed.configureTestingModule({
       providers: [
         RoutedVaultFilterService,
-        { provide: ActivatedRoute, useValue: { paramMap, queryParamMap } },
+        { provide: AppActivatedRoute, useValue: { paramMap, queryParamMap } },
         {
           provide: Vfo1TerminologyService,
           useValue: {

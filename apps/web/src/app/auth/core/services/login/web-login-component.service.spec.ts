@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { MockProxy, mock } from "jest-mock-extended";
 
 import { DefaultLoginComponentService } from "@bitwarden/auth/angular";
@@ -16,6 +15,7 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { ToastService } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 // eslint-disable-next-line no-restricted-imports
@@ -44,7 +44,7 @@ const WEB_LOGIN_DEPS = [
   PasswordGenerationServiceAbstraction,
   PlatformUtilsService,
   SsoLoginServiceAbstraction,
-  Router,
+  AppRouter,
   ToastService,
   I18nService,
 ];
@@ -62,7 +62,7 @@ describe("WebLoginComponentService", () => {
   let ssoLoginService: MockProxy<SsoLoginServiceAbstraction>;
   let toastService: MockProxy<ToastService>;
   let i18nService: MockProxy<I18nService>;
-  let router: MockProxy<Router>;
+  let router: MockProxy<AppRouter>;
 
   beforeEach(() => {
     organizationInviteService = mock<OrganizationInviteService>();
@@ -76,7 +76,7 @@ describe("WebLoginComponentService", () => {
     ssoLoginService = mock<SsoLoginServiceAbstraction>();
     toastService = mock<ToastService>();
     i18nService = mock<I18nService>();
-    router = mock<Router>();
+    router = mock<AppRouter>();
 
     testInjector = new TestInjector([
       { provide: WebLoginComponentService, deps: WEB_LOGIN_DEPS },
@@ -96,7 +96,7 @@ describe("WebLoginComponentService", () => {
       { provide: SsoLoginServiceAbstraction, useValue: ssoLoginService },
       { provide: ToastService, useValue: toastService },
       { provide: I18nService, useValue: i18nService },
-      { provide: Router, useValue: router },
+      { provide: AppRouter, useValue: router },
     ]);
     service = testInjector.get(WebLoginComponentService);
   });

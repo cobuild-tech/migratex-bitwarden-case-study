@@ -1,5 +1,4 @@
 import { Injectable } from "@angular/core";
-import { ActivatedRouteSnapshot, Resolve } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 import { take, takeWhile } from "rxjs/operators";
 
@@ -15,9 +14,11 @@ import { IntegrationType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { getById } from "@bitwarden/common/platform/misc";
+import { AppRouteSnapshot } from "@bitwarden/common/platform/navigation";
 
+/** Loads the organization's integration catalogue into `IntegrationStateService` before the page renders. */
 @Injectable()
-export class OrganizationIntegrationsResolver implements Resolve<boolean> {
+export class OrganizationIntegrationsResolver {
   constructor(
     private organizationService: OrganizationService,
     private accountService: AccountService,
@@ -26,7 +27,7 @@ export class OrganizationIntegrationsResolver implements Resolve<boolean> {
     private state: IntegrationStateService,
   ) {}
 
-  async resolve(route: ActivatedRouteSnapshot): Promise<boolean> {
+  async resolve(route: Pick<AppRouteSnapshot, "paramMap">): Promise<boolean> {
     const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
 
     if (!userId) {

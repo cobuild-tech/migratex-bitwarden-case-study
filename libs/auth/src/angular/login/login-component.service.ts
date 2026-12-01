@@ -1,9 +1,9 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Params } from "@angular/router";
 
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
+import { AppParams } from "@bitwarden/common/platform/navigation";
 
 import { HandleQueryParamErrorsResult } from "./handle-query-param-errors-result.type";
 
@@ -60,5 +60,5 @@ export abstract class LoginComponentService {
    * (`redirected`), and no-op outcomes (`none`).
    * - Used by: Web
    */
-  handleQueryParamErrors?: (params: Params) => Promise<HandleQueryParamErrorsResult>;
+  handleQueryParamErrors?: (params: AppParams) => Promise<HandleQueryParamErrorsResult>;
 }

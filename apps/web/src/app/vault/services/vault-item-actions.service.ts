@@ -1,5 +1,4 @@
 import { Injectable, inject, signal } from "@angular/core";
-import { Router } from "@angular/router";
 import { firstValueFrom, lastValueFrom, map } from "rxjs";
 
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
@@ -7,6 +6,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { CipherId, CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
@@ -42,7 +42,7 @@ export class WebVaultItemActionsService {
   private readonly dialogService = inject(DialogService);
   private readonly i18nService = inject(I18nService);
   private readonly passwordRepromptService = inject(PasswordRepromptService);
-  private readonly router = inject(Router);
+  private readonly router = inject(AppRouter);
   private readonly toastService = inject(ToastService);
 
   private readonly _itemDialogOpen = signal(false);

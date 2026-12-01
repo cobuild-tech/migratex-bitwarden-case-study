@@ -8,25 +8,12 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import {
-  SETUP_EXTENSION_DISMISSED_DISK,
-  StateProvider,
-  UserKeyDefinition,
-} from "@bitwarden/common/platform/state";
+import { StateProvider } from "@bitwarden/common/platform/state";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ServiceLocator, WebGuard } from "@bitwarden/react-core";
+import { SETUP_EXTENSION_DISMISSED } from "@bitwarden/web-vault/app/vault/guards/setup-extension-dismissed.state";
 
 import { buildPath, requestQueryParams } from "./route-request";
-
-/**
- * Same definition as `SETUP_EXTENSION_DISMISSED` in `setup-extension-redirect.guard.ts` (that file
- * imports Angular), so both read the same stored value.
- */
-const SETUP_EXTENSION_DISMISSED = new UserKeyDefinition<boolean>(
-  SETUP_EXTENSION_DISMISSED_DISK,
-  "setupExtensionDismissed",
-  { deserializer: (dismissed) => dismissed, clearOn: [] },
-);
 
 /**
  * Port of `hasPremiumGuard()`. Without premium the upgrade prompt opens and navigation is

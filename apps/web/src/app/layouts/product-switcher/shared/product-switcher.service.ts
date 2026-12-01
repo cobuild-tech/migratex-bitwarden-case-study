@@ -1,17 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { inject, Injectable } from "@angular/core";
-import { ActivatedRoute, NavigationEnd, NavigationStart, ParamMap, Router } from "@angular/router";
-import {
-  combineLatest,
-  filter,
-  map,
-  Observable,
-  of,
-  ReplaySubject,
-  startWith,
-  switchMap,
-} from "rxjs";
+import { combineLatest, map, Observable, of, ReplaySubject, startWith, switchMap } from "rxjs";
 
 import {
   canAccessOrgAdmin,
@@ -30,6 +19,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { AppActivatedRoute, AppParamMap, AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { BitwardenIcon } from "@bitwarden/components/shared/icon";
 
@@ -84,16 +74,13 @@ export type ProductSwitcherInput = {
   vfo1Enabled: boolean;
   /** The `organizationId` route param, if the active route has one. */
   organizationIdParam: string | null | undefined;
-  /** The router URL as Angular reports it ("/sm/<id>/..."), used for the active product. */
+  /** The router url (`AppRouter.url`, "/sm/<id>/..."), used for the active product. */
   url: string;
   platformUtilsService: PlatformUtilsService;
   i18nService: I18nService;
 };
 
-/**
- * Builds the product switcher's sections. Pure so the Angular service and the React Router-backed
- * one share one implementation.
- */
+/** Builds the product switcher's sections. Pure, so it can be tested without the service. */
 export function buildProductSwitcherProducts({
   orgs,
   providers,
@@ -236,12 +223,11 @@ export function buildProductSwitcherProducts({
   };
 }
 
-@Injectable({
-  providedIn: "root",
-})
+/**
+ * The product switcher's sections for the current user and route. The url, the `organizationId`
+ * route param and the "route changed" trigger come from the app router contract.
+ */
 export class ProductSwitcherService {
-  private configService = inject(ConfigService);
-
   /**
    * Emits when the sync service has completed a sync
    *
@@ -250,34 +236,6 @@ export class ProductSwitcherService {
    * and all data is available.
    */
   private syncCompleted$ = new ReplaySubject<void>(1);
-
-  /**
-   * Certain events should trigger an update to the `products$` observable but the values
-   * themselves are not needed. This observable is used to only trigger the update.
-   */
-  private triggerProductUpdate$: Observable<void> = combineLatest([
-    this.syncCompleted$,
-    this.router.events.pipe(
-      // Product paths need to be updated when routes change, but the router event isn't actually needed
-      startWith(null), // Start with a null event to trigger the initial combineLatest
-      filter((e) => e instanceof NavigationEnd || e instanceof NavigationStart || e === null),
-    ),
-  ]).pipe(map((): any => null));
-
-  constructor(
-    private organizationService: OrganizationService,
-    private providerService: ProviderService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private syncService: SyncService,
-    private accountService: AccountService,
-    private platformUtilsService: PlatformUtilsService,
-    private policyService: PolicyService,
-    private i18nService: I18nService,
-    private billingAccountProfileStateService: BillingAccountProfileStateService,
-  ) {
-    this.pollUntilSynced();
-  }
 
   organizations$ = this.accountService.activeAccount$.pipe(
     map((a) => a?.id),
@@ -294,10 +252,6 @@ export class ProductSwitcherService {
     switchMap((userId) => singleOrganizationPolicyApplies$(userId, this.policyService)),
   );
 
-  private vfo1Enabled$: Observable<boolean> = this.configService.getFeatureFlag$(
-    FeatureFlag.VFO1Foundation,
-  );
-
   shouldShowPremiumUpgradeButton$: Observable<boolean> = this.accountService.activeAccount$.pipe(
     switchMap((account) => {
       if (!account) {
@@ -312,35 +266,64 @@ export class ProductSwitcherService {
   products$: Observable<{
     bento: ProductSwitcherItem[];
     other: ProductSwitcherItem[];
-  }> = combineLatest([
-    this.organizations$,
-    this.providers$,
-    this.userHasSingleOrgPolicy$,
-    this.vfo1Enabled$,
-    this.route.paramMap,
-    this.triggerProductUpdate$,
-  ]).pipe(
-    map(
-      ([orgs, providers, userHasSingleOrgPolicy, vfo1Enabled, paramMap]: [
-        Organization[],
-        Provider[],
-        boolean,
-        boolean,
-        ParamMap,
-        void,
-      ]) =>
-        buildProductSwitcherProducts({
-          orgs,
-          providers,
-          userHasSingleOrgPolicy,
-          vfo1Enabled,
-          organizationIdParam: paramMap.get("organizationId"),
-          url: this.router.url,
-          platformUtilsService: this.platformUtilsService,
-          i18nService: this.i18nService,
-        }),
-    ),
-  );
+  }>;
+
+  constructor(
+    private organizationService: OrganizationService,
+    private providerService: ProviderService,
+    route: AppActivatedRoute,
+    private router: AppRouter,
+    private syncService: SyncService,
+    private accountService: AccountService,
+    private platformUtilsService: PlatformUtilsService,
+    private policyService: PolicyService,
+    private i18nService: I18nService,
+    private billingAccountProfileStateService: BillingAccountProfileStateService,
+    configService: ConfigService,
+  ) {
+    const vfo1Enabled$ = configService.getFeatureFlag$(FeatureFlag.VFO1Foundation);
+
+    /**
+     * Product paths are updated when the route changes; the navigation itself isn't needed.
+     * Starts with `null` to trigger the initial combineLatest.
+     */
+    const triggerProductUpdate$: Observable<void> = combineLatest([
+      this.syncCompleted$,
+      this.router.navigationEnd$.pipe(startWith(null)),
+    ]).pipe(map((): void => undefined));
+
+    this.products$ = combineLatest([
+      this.organizations$,
+      this.providers$,
+      this.userHasSingleOrgPolicy$,
+      vfo1Enabled$,
+      route.paramMap,
+      triggerProductUpdate$,
+    ]).pipe(
+      map(
+        ([orgs, providers, userHasSingleOrgPolicy, vfo1Enabled, paramMap]: [
+          Organization[],
+          Provider[],
+          boolean,
+          boolean,
+          AppParamMap,
+          void,
+        ]) =>
+          buildProductSwitcherProducts({
+            orgs,
+            providers,
+            userHasSingleOrgPolicy,
+            vfo1Enabled,
+            organizationIdParam: paramMap.get("organizationId"),
+            url: this.router.url,
+            platformUtilsService: this.platformUtilsService,
+            i18nService: this.i18nService,
+          }),
+      ),
+    );
+
+    this.pollUntilSynced();
+  }
 
   /** Poll the `syncService` until a sync is completed */
   private pollUntilSynced() {

@@ -1,12 +1,6 @@
 import { DestroyRef, EnvironmentInjector, Injector, runInInjectionContext } from "@angular/core";
-import { ActivatedRoute, convertToParamMap, NavigationEnd, Params, Router } from "@angular/router";
-import { distinctUntilChanged, map, Observable, of, take } from "rxjs";
 
 import { ContainerProviderInput, ServiceContainer } from "@bitwarden/react-core";
-import {
-  WebNavigationExtras,
-  WebRouterRef,
-} from "@bitwarden/web-vault/react/shell-flip/router-seams/web-router-ref";
 
 /**
  * Helpers that build the React route scopes (`RouteScope`) which replace Angular's route-level
@@ -15,184 +9,9 @@ import {
  *   {@link containerProviders};
  * - classes written for Angular DI (`inject()` fields or constructor parameters): see
  *   {@link containerScope}. They are built by the container in an injection context, so no Angular
- *   compiler output (`ɵfac`/`ɵprov`) and no Angular injector per scope is needed. The only
- *   substitution is the router: `Router` and `ActivatedRoute` are views over `WebRouterRef`
- *   (React Router), so the original classes run unchanged.
+ *   compiler output (`ɵfac`/`ɵprov`) and no Angular injector per scope is needed. The router
+ *   (`AppRouter` / `AppActivatedRoute`) comes from the root container like any other service.
  */
-
-// --- Router substitution ---------------------------------------------------------------------
-
-function splitUrl(url: string): { path: string; query: string; fragment: string | null } {
-  const hashIndex = url.indexOf("#");
-  const beforeHash = hashIndex < 0 ? url : url.slice(0, hashIndex);
-  const fragment = hashIndex < 0 ? null : url.slice(hashIndex + 1);
-  const queryIndex = beforeHash.indexOf("?");
-  return {
-    path: queryIndex < 0 ? beforeHash : beforeHash.slice(0, queryIndex),
-    query: queryIndex < 0 ? "" : beforeHash.slice(queryIndex + 1),
-    fragment,
-  };
-}
-
-function parseQuery(query: string): Params {
-  const params: Params = {};
-  for (const pair of query.split("&")) {
-    if (pair === "") {
-      continue;
-    }
-    const eq = pair.indexOf("=");
-    const key = decodeURIComponent((eq < 0 ? pair : pair.slice(0, eq)).replace(/\+/g, " "));
-    const value = eq < 0 ? "" : decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, " "));
-    const existing = params[key];
-    if (existing === undefined) {
-      params[key] = value;
-    } else {
-      params[key] = Array.isArray(existing) ? [...existing, value] : [existing, value];
-    }
-  }
-  return params;
-}
-
-function sameRecord(a: Params, b: Params): boolean {
-  const aKeys = Object.keys(a);
-  return (
-    aKeys.length === Object.keys(b).length &&
-    aKeys.every((key) => JSON.stringify(a[key]) === JSON.stringify(b[key]))
-  );
-}
-
-function currentValue<T>(source: Observable<T>): T {
-  let value!: T;
-  source.pipe(take(1)).subscribe((v) => (value = v));
-  return value;
-}
-
-/**
- * The url Angular's `router.navigate(commands, extras)` would reach, for navigations without
- * `relativeTo`. Unlike `commandsToUrl` in `WebRouterRef` this keeps the current path when
- * `commands` is empty (the `navigate([], { queryParams, queryParamsHandling: "merge" })` idiom the
- * vault services use) and lets a `null` query param remove a merged key.
- */
-export function buildNavigationUrl(
-  currentUrl: string,
-  commands: readonly unknown[],
-  extras: WebNavigationExtras = {},
-): string {
-  const current = splitUrl(currentUrl);
-  const segments: string[] = [];
-  for (const command of commands) {
-    if (command == null || typeof command === "object") {
-      continue;
-    }
-    for (const part of String(command).split("/")) {
-      if (part !== "") {
-        segments.push(encodeURIComponent(part));
-      }
-    }
-  }
-  const path = commands.length === 0 ? current.path || "/" : "/" + segments.join("/");
-
-  const query = new Map<string, unknown>();
-  const handling = extras.queryParamsHandling ?? "";
-  if (handling === "merge" || handling === "preserve") {
-    for (const [key, value] of Object.entries(parseQuery(current.query))) {
-      query.set(key, value);
-    }
-  }
-  if (handling !== "preserve") {
-    for (const [key, value] of Object.entries(extras.queryParams ?? {})) {
-      if (value == null) {
-        query.delete(key);
-      } else {
-        query.set(key, value);
-      }
-    }
-  }
-  const search = [...query.entries()]
-    .flatMap(([key, value]) =>
-      (Array.isArray(value) ? value : [value]).map(
-        (v) => `${encodeURIComponent(key)}=${encodeURIComponent(String(v))}`,
-      ),
-    )
-    .join("&");
-
-  return path + (search ? "?" + search : "") + (extras.fragment ? "#" + extras.fragment : "");
-}
-
-/**
- * An `ActivatedRoute` over `WebRouterRef`: merged route params and the query string of the
- * current url. Covers what the vault/report services read (`paramMap`, `queryParamMap`, `params`,
- * `queryParams`, `fragment`, `snapshot`).
- */
-export function activatedRouteFromRef(ref: WebRouterRef): ActivatedRoute {
-  // One emission per url change, with params read at that moment (the ref updates params first).
-  const state$ = ref.url$.pipe(
-    map((url) => ({ url, params: currentValue(ref.params$) as Params })),
-  );
-  const params$ = state$.pipe(
-    map((s) => s.params),
-    distinctUntilChanged(sameRecord),
-  );
-  const queryParams$ = state$.pipe(
-    map((s) => parseQuery(splitUrl(s.url).query)),
-    distinctUntilChanged(sameRecord),
-  );
-  const fragment$ = state$.pipe(
-    map((s) => splitUrl(s.url).fragment),
-    distinctUntilChanged(),
-  );
-  const route = {
-    params: params$,
-    queryParams: queryParams$,
-    fragment: fragment$,
-    paramMap: params$.pipe(map(convertToParamMap)),
-    queryParamMap: queryParams$.pipe(map(convertToParamMap)),
-    data: of({}),
-    url: of([]),
-    parent: null as null,
-    firstChild: null as null,
-    children: [] as unknown[],
-    pathFromRoot: [] as unknown[],
-    get snapshot() {
-      const params = currentValue(params$);
-      const queryParams = currentValue(queryParams$);
-      return {
-        params,
-        queryParams,
-        fragment: currentValue(fragment$),
-        paramMap: convertToParamMap(params),
-        queryParamMap: convertToParamMap(queryParams),
-        data: {},
-        url: [] as unknown[],
-      };
-    },
-  };
-  return route as unknown as ActivatedRoute;
-}
-
-/**
- * A `Router` over `WebRouterRef`. Only what the scoped services use: `url`, `events` (a
- * `NavigationEnd` per completed navigation), `navigate`, `navigateByUrl`.
- */
-export function routerFromRef(ref: WebRouterRef): Router {
-  const router = {
-    get url() {
-      return ref.url;
-    },
-    events: ref.navigationEnd$.pipe(map((e) => new NavigationEnd(0, e.url, e.url))),
-    getCurrentNavigation: (): null => null,
-    navigate: (commands: unknown[], extras: WebNavigationExtras = {}) =>
-      ref.navigateByUrl(buildNavigationUrl(ref.url, commands, extras), {
-        replaceUrl: extras.replaceUrl,
-        state: extras.state,
-      }),
-    navigateByUrl: (url: string | { toString(): string }, extras?: WebNavigationExtras) =>
-      ref.navigateByUrl(String(url), extras),
-  };
-  return router as unknown as Router;
-}
-
-// --- Scope builders --------------------------------------------------------------------------
 
 /** A tracked `DestroyRef` for one scope; `destroy()` runs when the scope's container is disposed. */
 export class ContainerDestroyRef extends DestroyRef {
@@ -221,8 +40,7 @@ export class ContainerDestroyRef extends DestroyRef {
 
 /**
  * The injection context a scoped class is built in: `inject(Token)` resolves the scope's
- * substitutes (React Router-backed `Router` / `ActivatedRoute`, the scope's `DestroyRef`), then the
- * container. Only Angular's own runtime tokens (for example the change-detection scheduler that
+ * substitutes (the scope's `DestroyRef`), then the container. Only Angular's own runtime tokens (for example the change-detection scheduler that
  * `effect()` and `toObservable()` need) fall through to the container's Angular environment.
  */
 class ScopeInjector extends Injector {
@@ -275,10 +93,8 @@ export interface ScopedClassProvider {
  * context, so classes that use `inject()` and classes with constructor `deps` both run unchanged,
  * without Angular's compiler-generated factories or an Angular injector per scope.
  *
- * `Router` and `ActivatedRoute` (as `deps` or `inject()`) are views over `WebRouterRef`, one pair per
- * scope; `DestroyRef` is the scope's own, destroyed when the scope is disposed, after every scoped
- * instance's `ngOnDestroy`. These substitutes are private to the scope: React code that calls
- * `useService(Router)` does not see them.
+ * `DestroyRef` (as `deps` or `inject()`) is the scope's own, destroyed when the scope is disposed,
+ * after every scoped instance's `ngOnDestroy`. It is private to the scope's classes.
  *
  * @param name for diagnostics.
  */
@@ -292,19 +108,11 @@ export function containerScope(
 
 /** The private substitutes of one scope and the builder for its classes. */
 function scopeKit(name: string) {
-  const routerToken = { _desc: `${name}: Router` };
-  const activatedRouteToken = { _desc: `${name}: ActivatedRoute` };
   const destroyRefToken = { _desc: `${name}: DestroyRef` };
-  const substitutes = new Map<unknown, unknown>([
-    [Router, routerToken],
-    [ActivatedRoute, activatedRouteToken],
-    [DestroyRef, destroyRefToken],
-  ]);
+  const substitutes = new Map<unknown, unknown>([[DestroyRef, destroyRefToken]]);
   const substitute = (dep: unknown) => substitutes.get(dep) ?? dep;
 
   const providers: ContainerProviderInput[] = [
-    { provide: routerToken, useFactory: routerFromRef, deps: [WebRouterRef] },
-    { provide: activatedRouteToken, useFactory: activatedRouteFromRef, deps: [WebRouterRef] },
     {
       provide: destroyRefToken,
       useFactory: () => new ContainerDestroyRef(),

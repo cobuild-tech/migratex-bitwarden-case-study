@@ -1,9 +1,9 @@
 import { inject, Injectable } from "@angular/core";
-import { Router } from "@angular/router";
 import { firstValueFrom, lastValueFrom, map, Observable, of, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 import { BILLING_DISK_LOCAL, StateProvider, UserKeyDefinition } from "@bitwarden/state";
@@ -34,7 +34,7 @@ export class UpgradeFlowService {
   private readonly dialogService = inject(DialogService);
   private readonly accountService = inject(AccountService);
   private readonly syncService = inject(SyncService);
-  private readonly router = inject(Router);
+  private readonly router = inject(AppRouter);
   private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly stateProvider = inject(StateProvider);
 

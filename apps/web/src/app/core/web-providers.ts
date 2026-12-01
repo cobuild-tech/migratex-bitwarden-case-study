@@ -193,9 +193,9 @@ import { RouterService } from "./router.service";
 import { WebPlatformUtilsService } from "./web-platform-utils.service";
 
 /**
- * Web-only providers that do not need Angular's runtime. Shared by the Angular `CoreModule` and the
- * React web container (`createWebServices`); they override `jslibSafeProviders`. Providers that need the
- * Angular `Router` are in `web-host-seams.ts`.
+ * Web-only providers that do not need Angular's runtime, for the React web container
+ * (`createWebServices`); they override `jslibSafeProviders`. Providers that take the router are in
+ * `webRouterSeamProviders` (`react/shell-flip/router-seams/web-router-seams.ts`).
  */
 export const webSafeProviders: SafeProvider[] = [
   safeProvider({

@@ -1,11 +1,11 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { firstValueFrom } from "rxjs";
 
 import { Region, Urls } from "@bitwarden/common/platform/abstractions/environment.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { PRODUCTION_REGIONS } from "@bitwarden/common/platform/services/default-environment.service";
 import {
   FakeAccountService,
@@ -27,7 +27,7 @@ describe("WebEnvironmentService", () => {
 
   let stateProvider: FakeStateProvider;
   let accountService: FakeAccountService;
-  let router: MockProxy<Router>;
+  let router: MockProxy<AppRouter>;
 
   const mockUserId = Utils.newGuid() as UserId;
 
@@ -73,7 +73,7 @@ describe("WebEnvironmentService", () => {
 
         accountService = mockAccountServiceWith(mockUserId);
         stateProvider = new FakeStateProvider(accountService);
-        router = mock<Router>();
+        router = mock<AppRouter>();
 
         (router as any).url = "";
 
@@ -193,7 +193,7 @@ describe("WebEnvironmentService", () => {
 
         accountService = mockAccountServiceWith(mockUserId);
         stateProvider = new FakeStateProvider(accountService);
-        router = mock<Router>();
+        router = mock<AppRouter>();
 
         service = new WebEnvironmentService(
           window,
@@ -297,7 +297,7 @@ describe("WebEnvironmentService", () => {
 
         accountService = mockAccountServiceWith(mockUserId);
         stateProvider = new FakeStateProvider(accountService);
-        router = mock<Router>();
+        router = mock<AppRouter>();
 
         (router as any).url = "";
 
@@ -386,7 +386,7 @@ describe("WebEnvironmentService", () => {
         } as Location;
         accountService = mockAccountServiceWith(mockUserId);
         stateProvider = new FakeStateProvider(accountService);
-        router = mock<Router>();
+        router = mock<AppRouter>();
         (router as any).url = "";
         service = new WebEnvironmentService(
           window,
@@ -481,7 +481,7 @@ describe("WebEnvironmentService", () => {
         } as Location;
         accountService = mockAccountServiceWith(mockUserId);
         stateProvider = new FakeStateProvider(accountService);
-        router = mock<Router>();
+        router = mock<AppRouter>();
         (router as any).url = "";
         service = new WebEnvironmentService(
           window,

@@ -1,6 +1,5 @@
 import { DestroyRef, inject, Injectable } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { ActivatedRoute } from "@angular/router";
 import { BehaviorSubject, combineLatest, Observable, shareReplay } from "rxjs";
 import { concatMap, distinctUntilChanged, filter, map, switchMap } from "rxjs/operators";
 
@@ -19,6 +18,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { getById } from "@bitwarden/common/platform/misc";
+import { AppActivatedRoute } from "@bitwarden/common/platform/navigation";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
@@ -38,7 +38,7 @@ export class DefaultVaultCollectionService extends VaultCollectionService {
   private readonly organizationService = inject(OrganizationService);
   private readonly accountService = inject(AccountService);
   private readonly routedVaultFilterService = inject(RoutedVaultFilterService);
-  private readonly route = inject(ActivatedRoute);
+  private readonly route = inject(AppActivatedRoute);
 
   private readonly _addAccessStatus$ = new BehaviorSubject<AddAccessStatusType>(
     AddAccessStatusType.All,

@@ -1,14 +1,4 @@
-import { NavigationEnd, Router } from "@angular/router";
-import {
-  combineLatest,
-  switchMap,
-  of,
-  firstValueFrom,
-  filter,
-  concatMap,
-  Observable,
-  map,
-} from "rxjs";
+import { combineLatest, switchMap, of, firstValueFrom, filter, concatMap, Observable } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
@@ -16,6 +6,7 @@ import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authenticatio
 import { EncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/encrypted-migrator.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import {
   UserKeyDefinition,
   ENCRYPTED_MIGRATION_DISK,
@@ -60,12 +51,9 @@ export class DefaultEncryptedMigrationsSchedulerService implements EncryptedMigr
     private dialogService: DialogService,
     private toastService: ToastService,
     private i18nService: I18nService,
-    private router: Router,
+    private router: AppRouter,
   ) {
-    this.url$ = this.router.events.pipe(
-      filter((event: any) => event instanceof NavigationEnd),
-      map((event: NavigationEnd) => event.url),
-    );
+    this.url$ = this.router.navigationEnd$;
 
     // For all accounts, if the auth status changes to unlocked or a sync happens, prompt for migration
     this.accountService.accounts$

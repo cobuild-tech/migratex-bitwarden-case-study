@@ -1,4 +1,4 @@
-import { Data, ParamMap } from "@angular/router";
+import type { Data, ParamMap } from "@angular/router";
 
 import { MY_ITEMS_ROUTE } from "../models/vault-scope";
 
