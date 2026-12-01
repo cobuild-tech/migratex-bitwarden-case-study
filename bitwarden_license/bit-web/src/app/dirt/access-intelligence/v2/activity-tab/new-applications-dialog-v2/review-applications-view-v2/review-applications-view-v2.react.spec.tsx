@@ -53,4 +53,12 @@ describe("ReviewApplicationsViewV2 (React)", () => {
     expect(screen.queryByText("gitlab.com")).toBeNull();
     expect(screen.getByRole("button", { name: "unselectAll" })).not.toBeNull();
   });
+
+  it("search with no match shows no rows and select-all stays unselected", () => {
+    setup(new Set(["github.com", "gitlab.com"]));
+    fireEvent.change(screen.getByPlaceholderText("searchApps"), { target: { value: "nomatch" } });
+    expect(screen.queryByText("github.com")).toBeNull();
+    expect(screen.queryByText("gitlab.com")).toBeNull();
+    expect(screen.getByRole("button", { name: "selectAll" })).not.toBeNull();
+  });
 });

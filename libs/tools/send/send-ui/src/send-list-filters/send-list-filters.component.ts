@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnDestroy } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { ReactiveFormsModule } from "@angular/forms";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { ChipFilterComponent } from "@bitwarden/components";
@@ -18,7 +18,12 @@ import { SendPolicyService } from "../services/send-policy.service";
   imports: [CommonModule, I18nPipe, ChipFilterComponent, ReactiveFormsModule],
 })
 export class SendListFiltersComponent implements OnDestroy {
-  protected filterForm = this.sendListFiltersService.filterForm;
+  /** The template's form, kept in step with the service's filter values in both directions. */
+  protected filterForm = new FormGroup({
+    sendType: new FormControl<SendType | null>(
+      this.sendListFiltersService.filterForm.value.sendType,
+    ),
+  });
   protected sendTypes = this.sendListFiltersService.sendTypes;
   readonly allowedSendTypes = toSignal(this.sendPolicyService.allowedSendTypes$, {
     initialValue: [SendType.Text, SendType.File],
@@ -27,7 +32,14 @@ export class SendListFiltersComponent implements OnDestroy {
   constructor(
     private sendListFiltersService: SendListFiltersService,
     private sendPolicyService: SendPolicyService,
-  ) {}
+  ) {
+    this.filterForm.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((value) => this.sendListFiltersService.filterForm.patchValue(value));
+    this.sendListFiltersService.filterForm.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((value) => this.filterForm.patchValue(value, { emitEvent: false }));
+  }
 
   ngOnDestroy(): void {
     this.sendListFiltersService.resetFilterForm();

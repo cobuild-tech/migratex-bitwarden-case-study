@@ -1,4 +1,4 @@
-import { ActivatedRouteSnapshot, Params, RouterStateSnapshot } from "@angular/router";
+import type { ActivatedRouteSnapshot, Params, RouterStateSnapshot } from "@angular/router";
 
 import {
   VAULT_FILTER_KEYS,

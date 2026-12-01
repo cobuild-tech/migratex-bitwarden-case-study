@@ -20,6 +20,7 @@ import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto
 import { LogService } from "@bitwarden/logging";
 import { ServiceLocator } from "@bitwarden/react-core";
 import { UnlockService } from "@bitwarden/unlock";
+// eslint-disable-next-line no-restricted-imports
 import { runWebInit } from "@bitwarden/web-vault/app/core/web-init";
 import { VersionService } from "@bitwarden/web-vault/app/platform/version.service";
 
@@ -52,7 +53,7 @@ export const BOOTSTRAP_TOKENS = [
 /**
  * Replaces Angular's `APP_INITIALIZER` chain for the React build. It keeps that chain's order:
  * the shared module's initializer (build the encrypted-migrations scheduler, which listens for
- * the right moment on its own), then web's `InitService.init()` steps via `runWebInit`.
+ * the right moment on its own), then the web start-up steps (`runWebInit`).
  * Await it before the first render.
  */
 export async function bootstrap(services: ServiceLocator): Promise<void> {

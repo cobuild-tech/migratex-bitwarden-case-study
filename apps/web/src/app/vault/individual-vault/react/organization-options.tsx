@@ -20,8 +20,6 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService as AngularDialogService } from "@bitwarden/components/dialog/dialog.contract";
-import { ToastService as AngularToastService } from "@bitwarden/components/toast/toast.service";
 import { KeyService } from "@bitwarden/key-management";
 import {
   DialogService,
@@ -48,8 +46,8 @@ import {
 import { VAULT_BASE_ROUTE } from "@bitwarden/vault/routing/vault-base-route";
 
 import { OrganizationUserResetPasswordService } from "../../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
-import { EnrollMasterPasswordReset } from "../../../admin-console/organizations/users/enroll-master-password-reset.component";
 import { LinkSsoService } from "../../../auth/core/services/link-sso.service";
+import { enrollAccountRecovery } from "../../../../react/admin-console/members/enroll-account-recovery";
 
 import {
   hasOrganizationOptions,
@@ -223,8 +221,6 @@ function useOrganizationActions(org: Organization): OrganizationActions {
   const toast = useService(ToastService);
   const navigate = useNavigate();
   const services = {
-    angularDialogs: useService(AngularDialogService),
-    angularToast: useService(AngularToastService),
     i18n: useService(I18nService),
     api: useService(ApiService),
     sync: useService(SyncService),
@@ -308,20 +304,21 @@ function useOrganizationActions(org: Organization): OrganizationActions {
     },
     toggleResetPasswordEnrollment: async () => {
       if (!org.resetPasswordEnrolled) {
-        // The enrollment dialog is still Angular.
-        await EnrollMasterPasswordReset.open(
-          services.angularDialogs,
-          { organization: org },
-          services.resetPassword,
-          services.organizationUserApi,
-          services.i18n,
-          services.sync,
-          services.log,
-          services.userVerification,
-          services.angularToast,
-          services.key,
-          services.account,
-          services.organizationApi,
+        await enrollAccountRecovery(
+          {
+            dialogs,
+            toast,
+            i18n: services.i18n,
+            sync: services.sync,
+            log: services.log,
+            userVerification: services.userVerification,
+            resetPassword: services.resetPassword,
+            organizationUserApi: services.organizationUserApi,
+            organizationApi: services.organizationApi,
+            key: services.key,
+            account: services.account,
+          },
+          org,
         );
         return;
       }

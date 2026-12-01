@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import {
   ImgHTMLAttributes,
   useCallback,
@@ -34,6 +33,7 @@ import {
   useObservable,
   useOptionalService,
   useService,
+  formatLocaleDate,
 } from "@bitwarden/react-core";
 
 import { getOrgIconForTier, OrgIconSize } from "../components/org-icon";
@@ -278,7 +278,7 @@ export function PasswordHistoryView({ cipher }: { cipher: CipherView }) {
             <div className="tw-text-sm tw-text-muted">
               {h.lastUsedDate == null
                 ? ""
-                : formatDate(h.lastUsedDate, "medium", i18n.translationLocale)}
+                : formatLocaleDate(h.lastUsedDate, "medium", i18n.translationLocale)}
             </div>
           </div>
         </Item>

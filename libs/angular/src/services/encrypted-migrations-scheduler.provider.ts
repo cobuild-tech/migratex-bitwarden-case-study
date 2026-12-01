@@ -1,10 +1,9 @@
-import { Router } from "@angular/router";
-
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { EncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/encrypted-migrator.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 import { ToastService } from "@bitwarden/components/toast/toast.service";
@@ -27,6 +26,6 @@ export const encryptedMigrationsSchedulerProvider: SafeProvider = safeProvider({
     DialogService,
     ToastService,
     I18nService,
-    Router,
+    AppRouter,
   ],
 });

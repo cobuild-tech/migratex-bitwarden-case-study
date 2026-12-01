@@ -147,6 +147,8 @@ export {
   VaultNavOrganizationOptions,
 } from "./tokens/vault-nav-organization-options.token";
 
+export { SelectionModel } from "./services/selection-model";
+export type { SelectionChange } from "./services/selection-model";
 export {
   VaultBatchBarService,
   VaultBatchBarConfig,

@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import {
   Children,
   DragEvent,
@@ -62,7 +61,7 @@ import {
   Typography,
   useCopyClick,
 } from "@bitwarden/react-components";
-import { useI18n, useObservable, useService } from "@bitwarden/react-core";
+import { formatLocaleDate, useI18n, useObservable, useService } from "@bitwarden/react-core";
 
 import { CreditCardNumberPipe } from "../pipes/credit-card-number.pipe";
 import { CopyAction } from "../services/copy-cipher-field.service";
@@ -275,7 +274,7 @@ function ReadOnlyInput(props: {
 function useDateFormatter() {
   const i18n = useService(I18nService);
   return (value: Date | string | number | null | undefined, format: string) =>
-    value == null ? "" : formatDate(value, format, i18n.translationLocale);
+    value == null ? "" : formatLocaleDate(value, format, i18n.translationLocale);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1263,7 +1262,7 @@ export function formatDocumentDate(
   }
   const parsed = parseDocumentDate(dateStr, allowYearMonth);
   if (parsed) {
-    return formatDate(parsed.date, parsed.format, locale);
+    return formatLocaleDate(parsed.date, parsed.format, locale);
   }
   // Passport: the year alone; driver's license: the text as is.
   return allowYearMonth ? (dateStr.split("-")[0] ?? dateStr) : dateStr;

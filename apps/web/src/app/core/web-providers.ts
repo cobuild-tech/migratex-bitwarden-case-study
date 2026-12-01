@@ -137,42 +137,40 @@ import {
 } from "@bitwarden/legacy-crypto";
 import { OrganizationInviteLinkApiService } from "@bitwarden/organization-invite-link";
 import { SerializedMemoryStorageService } from "@bitwarden/storage-core";
-import {
-  SHARE_ITEM_PRESENTER,
-  SHARE_PASSWORD_REPROMPT,
-  ShareButtonComponent,
-  ShareItemDrawerPresenter,
-} from "@bitwarden/tools-share";
+import { ShareButtonComponent } from "@bitwarden/tools-share/components/share-button/share-button.component";
+import { ShareItemDrawerPresenter } from "@bitwarden/tools-share/services/share-item-drawer.presenter";
+import { SHARE_ITEM_PRESENTER } from "@bitwarden/tools-share/tokens/share-item-presenter.token";
+import { SHARE_PASSWORD_REPROMPT } from "@bitwarden/tools-share/tokens/share-password-reprompt.token";
 import { LockService, UnlockService } from "@bitwarden/unlock";
 import { CipherFormGenerationService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-generation.service";
-import { VFO1_FILTERS_STEP } from "@bitwarden/vault/components/coachmark/tours/vfo1-walkthrough-tour";
-import { DefaultSshImportPromptService } from "@bitwarden/vault/services/default-ssh-import-prompt.service";
-import { DefaultVaultNavService } from "@bitwarden/vault/services/default-vault-nav.service";
-import { PasswordRepromptService } from "@bitwarden/vault/services/password-reprompt.service";
-import { SHARE_ITEM_ENTRY_POINT } from "@bitwarden/vault/tokens/share-item-entry-point.token";
-import { SshImportPromptService } from "@bitwarden/vault/services/ssh-import-prompt.service";
-import { VaultNavService } from "@bitwarden/vault/services/vault-nav.service";
 import {
+  VFO1_FILTERS_STEP,
   VFO1_SHARED_FOLDERS_STEP,
   VFO1_SWITCH_PRODUCTS_STEP,
   VFO1_VAULT_LIST_STEP,
   VFO1_WALKTHROUGH_STEPS,
 } from "@bitwarden/vault/components/coachmark/tours/vfo1-walkthrough-tour";
+import { DefaultSshImportPromptService } from "@bitwarden/vault/services/default-ssh-import-prompt.service";
+import { DefaultVaultNavService } from "@bitwarden/vault/services/default-vault-nav.service";
+import { PasswordRepromptService } from "@bitwarden/vault/services/password-reprompt.service";
+import { SshImportPromptService } from "@bitwarden/vault/services/ssh-import-prompt.service";
+import { VaultNavService } from "@bitwarden/vault/services/vault-nav.service";
+import { SHARE_ITEM_ENTRY_POINT } from "@bitwarden/vault/tokens/share-item-entry-point.token";
 import { WebCipherFormGenerationService } from "@bitwarden/web-vault/app/vault/services/web-cipher-form-generation.service";
 
-import { flagEnabled } from "../../utils/flags";
 import {
   ossPolicyEditRegister,
   POLICY_EDIT_REGISTER,
 } from "../../react/admin-console/policies/policy-register";
-import { LinkSsoService } from "../auth/core/services/link-sso.service";
+import { flagEnabled } from "../../utils/flags";
 import { WebChangePasswordService } from "../auth/core/services/change-password/web-change-password.service";
 import { WebDeepLinkRedirectService } from "../auth/core/services/deep-link-redirect/web-deep-link-redirect.service";
+import { LinkSsoService } from "../auth/core/services/link-sso.service";
+import { WebSsoComponentService } from "../auth/core/services/login/web-sso-component.service";
 import { WebLoginDecryptionOptionsService } from "../auth/core/services/login-decryption-options/web-login-decryption-options.service";
 import { WebSetInitialPasswordService } from "../auth/core/services/password-management/set-initial-password/web-set-initial-password.service";
 import { WebRegistrationFinishService } from "../auth/core/services/registration/web-registration-finish.service";
 import { WebTwoFactorAuthDuoComponentService } from "../auth/core/services/two-factor-auth/web-two-factor-auth-duo-component.service";
-import { WebSsoComponentService } from "../auth/core/services/login/web-sso-component.service";
 import { WebPremiumInterestStateService } from "../billing/services/premium-interest/web-premium-interest-state.service";
 import { HtmlStorageService } from "../core/html-storage.service";
 import { I18nService } from "../core/i18n.service";
@@ -195,9 +193,9 @@ import { RouterService } from "./router.service";
 import { WebPlatformUtilsService } from "./web-platform-utils.service";
 
 /**
- * Web-only providers that do not need Angular's runtime. Shared by the Angular `CoreModule` and the
- * React web container (`createWebServices`); they override `jslibSafeProviders`. Providers that need the
- * Angular `Router` are in `web-host-seams.ts`.
+ * Web-only providers that do not need Angular's runtime, for the React web container
+ * (`createWebServices`); they override `jslibSafeProviders`. Providers that take the router are in
+ * `webRouterSeamProviders` (`react/shell-flip/router-seams/web-router-seams.ts`).
  */
 export const webSafeProviders: SafeProvider[] = [
   safeProvider({

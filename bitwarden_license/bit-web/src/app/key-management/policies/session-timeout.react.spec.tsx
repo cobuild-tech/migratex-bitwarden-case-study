@@ -1,7 +1,12 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { of } from "rxjs";
 
+import {
+  SessionTimeoutAction,
+  SessionTimeoutType,
+} from "@bitwarden/common/key-management/session-timeout";
+import { VaultTimeoutAction } from "@bitwarden/common/key-management/vault-timeout";
 import { DialogScope, DialogService } from "@bitwarden/react-components";
 import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-test-utils";
 import {
@@ -47,7 +52,235 @@ function chooseType(label: string) {
   fireEvent.click(option!);
 }
 
+function hoursInput() {
+  return screen.queryByLabelText(/^hours/) as HTMLInputElement | null;
+}
+
+function minutesInput() {
+  return screen.queryByLabelText(/^minutes/) as HTMLInputElement | null;
+}
+
+/** Labels of a select's options, in order, after opening it from the keyboard. */
+function optionLabels(id: "type" | "action") {
+  fireEvent.keyDown(document.getElementById(`${id}-search`)!, { key: "ArrowDown" });
+  const labels = Array.from(document.querySelectorAll<HTMLElement>("[role=option]")).map(
+    (element) => element.textContent?.trim(),
+  );
+  fireEvent.keyDown(document.getElementById(`${id}-search`)!, { key: "Escape" });
+  return labels;
+}
+
+function selectedType() {
+  return screen.getAllByTestId("bit-select-value")[0].textContent;
+}
+
+const ALL_ACTIONS: SessionTimeoutAction[] = [
+  null,
+  VaultTimeoutAction.Lock,
+  VaultTimeoutAction.LogOut,
+];
+const NON_CUSTOM_TYPES: SessionTimeoutType[] = [
+  "never",
+  "onAppRestart",
+  "onSystemLock",
+  "immediately",
+];
+
 describe("sessionTimeoutPolicyEditor", () => {
+  describe("defaultValues", () => {
+    it("starts with no type, 8 hours, 0 minutes and no action when the policy has no data", () => {
+      expect(
+        sessionTimeoutPolicyEditor.defaultValues({ enabled: false, data: null } as never),
+      ).toEqual({
+        enabled: false,
+        data: { type: null, hours: 8, minutes: 0, action: null },
+      });
+    });
+
+    it("reads legacy data without a type but with minutes as custom", () => {
+      expect(
+        sessionTimeoutPolicyEditor.defaultValues({
+          enabled: true,
+          data: { minutes: 500, action: VaultTimeoutAction.Lock },
+        } as never).data,
+      ).toEqual({ type: "custom", hours: 8, minutes: 20, action: VaultTimeoutAction.Lock });
+    });
+
+    it.each(
+      [...NON_CUSTOM_TYPES, "custom" as SessionTimeoutType].flatMap((type) =>
+        ALL_ACTIONS.map((action) => [type, action] as const),
+      ),
+    )("loads type %s with action %s", (type, action) => {
+      expect(
+        sessionTimeoutPolicyEditor.defaultValues({
+          enabled: true,
+          data: { type, minutes: 510, action },
+        } as never).data,
+      ).toEqual({ type, hours: 8, minutes: 30, action });
+    });
+  });
+
+  it("shows the type and action selects with every option in order", async () => {
+    renderSessionTimeout({ enabled: false, canToggleState: true, data: null });
+    await loaded();
+    expect(optionLabels("type")).toEqual([
+      "immediately",
+      "custom",
+      "onSystemLock",
+      "onAppRestart",
+      "never",
+    ]);
+    expect(optionLabels("action")).toEqual(["userPreference", "lock", "logOut"]);
+    expect(hoursInput()).toBeNull();
+    expect(minutesInput()).toBeNull();
+  });
+
+  it("shows enabled hours and minutes for a saved custom timeout", async () => {
+    renderSessionTimeout({
+      enabled: true,
+      canToggleState: true,
+      data: { type: "custom", minutes: 510, action: VaultTimeoutAction.Lock },
+    });
+    await loaded();
+    expect(hoursInput()!.value).toBe("8");
+    expect(minutesInput()!.value).toBe("30");
+    expect(hoursInput()!.disabled).toBe(false);
+    expect(minutesInput()!.disabled).toBe(false);
+  });
+
+  it.each(NON_CUSTOM_TYPES)("hides hours and minutes for a saved %s timeout", async (type) => {
+    renderSessionTimeout({
+      enabled: true,
+      canToggleState: true,
+      data: { type, minutes: 510, action: null },
+    });
+    await loaded();
+    expect(selectedType()).toBe(type);
+    expect(hoursInput()).toBeNull();
+    expect(minutesInput()).toBeNull();
+  });
+
+  it.each(NON_CUSTOM_TYPES)("hides hours and minutes when custom changes to %s", async (type) => {
+    renderSessionTimeout({
+      enabled: true,
+      canToggleState: true,
+      data: { type: "custom", minutes: 480, action: null },
+    });
+    await loaded();
+    expect(hoursInput()!.value).toBe("8");
+    expect(minutesInput()!.value).toBe("0");
+    chooseType(type);
+    await waitFor(() => expect(selectedType()).toBe(type));
+    expect(hoursInput()).toBeNull();
+    expect(minutesInput()).toBeNull();
+  });
+
+  it.each(NON_CUSTOM_TYPES)("shows hours and minutes when %s changes to custom", async (type) => {
+    renderSessionTimeout({
+      enabled: true,
+      canToggleState: true,
+      data: { type, minutes: 480, action: null },
+    });
+    await loaded();
+    expect(hoursInput()).toBeNull();
+    chooseType("custom");
+    await screen.findByLabelText(/^hours/);
+    // Let the new fields register and validate before editing them.
+    await act(async () => undefined);
+    fireEvent.change(minutesInput()!, { target: { value: "1" } });
+    await act(async () => undefined);
+    expect(hoursInput()!.value).toBe("8");
+    expect(minutesInput()!.value).toBe("1");
+    expect(hoursInput()!.disabled).toBe(false);
+    expect(minutesInput()!.disabled).toBe(false);
+  });
+
+  it.each(["custom", "onAppRestart", "immediately"])(
+    "does not ask for confirmation when changing to %s",
+    async (type) => {
+      const { open, openSimpleDialogMock } = renderSessionTimeout({
+        enabled: true,
+        canToggleState: true,
+        data: null,
+      });
+      await loaded();
+      chooseType(type);
+      await waitFor(() => expect(selectedType()).toBe(type));
+      // Let the queued confirmation settle.
+      await act(async () => undefined);
+      expect(open).not.toHaveBeenCalled();
+      expect(openSimpleDialogMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("asks only the never dialog when changing to never", async () => {
+    const { open, openSimpleDialogMock } = renderSessionTimeout({
+      enabled: true,
+      canToggleState: true,
+      data: null,
+    });
+    await loaded();
+    chooseType("never");
+    await waitFor(() =>
+      expect(open).toHaveBeenCalledWith(SessionTimeoutConfirmationNeverDialog, {
+        disableClose: true,
+      }),
+    );
+    expect(openSimpleDialogMock).not.toHaveBeenCalled();
+    expect(selectedType()).toBe("never");
+  });
+
+  it("asks the on-system-lock simple dialog and keeps the type when confirmed", async () => {
+    const { open, openSimpleDialogMock } = renderSessionTimeout({
+      enabled: true,
+      canToggleState: true,
+      data: null,
+    });
+    await loaded();
+    chooseType("onSystemLock");
+    await waitFor(() =>
+      expect(openSimpleDialogMock).toHaveBeenCalledWith({
+        type: "info",
+        title: { key: "sessionTimeoutConfirmationOnSystemLockTitle" },
+        content: { key: "sessionTimeoutConfirmationOnSystemLockDescription" },
+        acceptButtonText: { key: "continue" },
+        cancelButtonText: { key: "cancel" },
+      }),
+    );
+    expect(open).not.toHaveBeenCalled();
+    expect(selectedType()).toBe("onSystemLock");
+  });
+
+  it("reverts to the previous type when never is declined", async () => {
+    const { open, openSimpleDialogMock } = renderSessionTimeout(
+      { enabled: true, canToggleState: true, data: { type: "immediately", minutes: 480 } },
+      false,
+      true,
+    );
+    await loaded();
+    chooseType("never");
+    await waitFor(() => expect(open).toHaveBeenCalled());
+    await waitFor(() => expect(selectedType()).toBe("immediately"));
+    expect(openSimpleDialogMock).not.toHaveBeenCalled();
+  });
+
+  it("reverts to the last confirmed type across repeated declines", async () => {
+    const { open, openSimpleDialogMock } = renderSessionTimeout(
+      { enabled: true, canToggleState: true, data: { type: "custom", minutes: 480 } },
+      false,
+      false,
+    );
+    await loaded();
+    chooseType("never");
+    await waitFor(() => expect(open).toHaveBeenCalled());
+    await waitFor(() => expect(selectedType()).toBe("custom"));
+    chooseType("onSystemLock");
+    await waitFor(() => expect(openSimpleDialogMock).toHaveBeenCalled());
+    // Back to custom, not to the declined never.
+    await waitFor(() => expect(selectedType()).toBe("custom"));
+    expect(hoursInput()).not.toBeNull();
+  });
+
   it("reads legacy data without a type as custom and saves hours and minutes as minutes", async () => {
     const { putPolicy } = renderSessionTimeout({
       enabled: true,
@@ -148,6 +381,41 @@ describe("sessionTimeoutPolicyEditor", () => {
       sessionTimeoutRequestData({ type: "custom", hours: 2, minutes: 5, action: "lock" }, { t }),
     ).toEqual({ type: "custom", minutes: 125, action: "lock" });
   });
+});
+
+describe("sessionTimeoutRequestData", () => {
+  const t = (key: string) => `${key}-used-i18n`;
+
+  it.each([
+    [null, null],
+    [null, 0],
+    [0, null],
+    [0, 0],
+  ])("rejects a custom timeout of %p hours and %p minutes", (hours, minutes) => {
+    expect(() =>
+      sessionTimeoutRequestData({ type: "custom", hours, minutes, action: null }, { t }),
+    ).toThrow("sessionTimeoutPolicyInvalidTime-used-i18n");
+  });
+
+  it("returns the custom minutes and action", () => {
+    expect(
+      sessionTimeoutRequestData(
+        { type: "custom", hours: 8, minutes: 30, action: VaultTimeoutAction.Lock },
+        { t },
+      ),
+    ).toEqual({ type: "custom", minutes: 510, action: VaultTimeoutAction.Lock });
+  });
+
+  it.each(NON_CUSTOM_TYPES.flatMap((type) => ALL_ACTIONS.map((action) => [type, action] as const)))(
+    "saves the backwards-compatible 8 hours for type %s and action %s",
+    (type, action) => {
+      expect(sessionTimeoutRequestData({ type, hours: 5, minutes: 25, action }, { t })).toEqual({
+        type,
+        minutes: 480,
+        action,
+      });
+    },
+  );
 });
 
 describe("SessionTimeoutConfirmationNeverDialog", () => {

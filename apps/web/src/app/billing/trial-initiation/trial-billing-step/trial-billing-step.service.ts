@@ -12,13 +12,14 @@ import {
 import { InitiationPath, PaymentMethodType, PlanType } from "@bitwarden/common/billing/enums";
 import { PreviewInvoiceClient } from "@bitwarden/web-vault/app/billing/clients/preview-invoice.client";
 import {
-  BillingAddressControls,
-  getBillingAddressFromControls,
-} from "@bitwarden/web-vault/app/billing/payment/billing-address-controls";
-import {
   tokenizablePaymentMethodToLegacyEnum,
   TokenizedPaymentMethod,
 } from "@bitwarden/web-vault/app/billing/payment/types";
+
+import {
+  BillingAddressControls,
+  getBillingAddressFromControls,
+} from "../../payment/components/billing-address-controls";
 
 export const Tiers = {
   Families: "families",

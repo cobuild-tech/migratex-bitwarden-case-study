@@ -1,5 +1,4 @@
 import { Injectable, inject, signal } from "@angular/core";
-import { Router } from "@angular/router";
 import { firstValueFrom, lastValueFrom, map } from "rxjs";
 
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
@@ -7,6 +6,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { CipherId, CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
@@ -19,16 +19,16 @@ import {
 import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { CipherFormConfig } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
+import { DefaultCipherFormConfigService } from "@bitwarden/vault/cipher-form/services/default-cipher-form-config.service";
+import { DecryptionFailureDialogComponent } from "@bitwarden/vault/components/decryption-failure-dialog/decryption-failure-dialog.component";
+import { PasswordRepromptService } from "@bitwarden/vault/services/password-reprompt.service";
 import {
-  DecryptionFailureDialogComponent,
-  PasswordRepromptService,
   VaultItemDialogComponent,
   VaultItemDialogMode,
   VaultItemDialogResult,
-} from "@bitwarden/vault";
-import { DefaultCipherFormConfigService } from "@bitwarden/vault/cipher-form/services/default-cipher-form-config.service";
+} from "@bitwarden/vault/vault-item-dialog/vault-item-dialog.component";
 
-import { AssignCollectionsWebComponent } from "../components/assign-collections";
+import { AssignCollectionsWebComponent } from "../components/assign-collections/assign-collections-web.component";
 import { ItemDeepLink, ItemDeepLinkAction } from "../utils/item-deep-link";
 
 /**
@@ -42,7 +42,7 @@ export class WebVaultItemActionsService {
   private readonly dialogService = inject(DialogService);
   private readonly i18nService = inject(I18nService);
   private readonly passwordRepromptService = inject(PasswordRepromptService);
-  private readonly router = inject(Router);
+  private readonly router = inject(AppRouter);
   private readonly toastService = inject(ToastService);
 
   private readonly _itemDialogOpen = signal(false);

@@ -6,7 +6,7 @@ import { PolicyStatusResponse } from "@bitwarden/common/admin-console/models/res
 import { PolicyResponse } from "@bitwarden/common/admin-console/models/response/policy.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 
-import { PolicyCategory } from "../../../app/admin-console/organizations/policies/pipes/policy-category";
+import { PolicyCategory } from "./policy-category";
 
 /** Framework-neutral policy-list metadata consumed by the React web vault. */
 export type WebPolicyDefinition = {

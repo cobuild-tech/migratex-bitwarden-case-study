@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { of } from "rxjs";
 
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
@@ -6,6 +5,7 @@ import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billin
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { ToastService } from "@bitwarden/components";
 import { DialogService } from "@bitwarden/react-components";
@@ -25,7 +25,7 @@ describe("BillingConstraintService", () => {
   let i18nService: jest.Mocked<I18nService>;
   let dialogService: jest.Mocked<DialogService>;
   let toastService: jest.Mocked<ToastService>;
-  let router: jest.Mocked<Router>;
+  let router: jest.Mocked<AppRouter>;
   let organizationMetadataService: jest.Mocked<OrganizationMetadataServiceAbstraction>;
 
   const mockOrganizationId = "org-123" as OrganizationId;
@@ -103,12 +103,12 @@ describe("BillingConstraintService", () => {
         provide: BillingConstraintService,
         useFactory: (...args: ConstructorParameters<typeof BillingConstraintService>) =>
           new BillingConstraintService(...args),
-        deps: [I18nService, DialogService, ToastService, Router],
+        deps: [I18nService, DialogService, ToastService, AppRouter],
       },
       { provide: I18nService, useValue: i18nService },
       { provide: DialogService, useValue: dialogService },
       { provide: ToastService, useValue: toastService },
-      { provide: Router, useValue: router },
+      { provide: AppRouter, useValue: router },
       { provide: OrganizationMetadataServiceAbstraction, useValue: organizationMetadataService },
     ]);
 

@@ -1,5 +1,4 @@
 import { Injectable } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
 import {
   BehaviorSubject,
   from,
@@ -16,6 +15,7 @@ import {
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { Provider } from "@bitwarden/common/admin-console/models/domain/provider";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/react-components";
@@ -34,11 +34,10 @@ export class ProviderWarningsService {
   taxIdWarningRefreshed$ = this.taxIdWarningRefreshedSubject.asObservable();
 
   constructor(
-    private activatedRoute: ActivatedRoute,
     private apiService: ApiService,
     private dialogService: DialogService,
     private i18nService: I18nService,
-    private router: Router,
+    private router: AppRouter,
     private syncService: SyncService,
   ) {}
 
@@ -92,10 +91,8 @@ export class ProviderWarningsService {
 
             if (result?.type === "success") {
               await this.syncService.fullSync(true);
-              await this.router.navigate(["."], {
-                relativeTo: this.activatedRoute,
-                onSameUrlNavigation: "reload",
-              });
+              // Reload the current route so its data reflects the restored access.
+              await this.router.navigateByUrl(this.router.url, { replaceUrl: true });
             }
             break;
           }

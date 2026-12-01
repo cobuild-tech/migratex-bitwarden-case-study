@@ -9,7 +9,10 @@ import {
 import { jslibSafeProviders } from "@bitwarden/angular/services/jslib-providers";
 import { LazyServiceResolver } from "@bitwarden/angular/services/lazy-service-resolver";
 import { ContainerProviderInput, ServiceContainer } from "@bitwarden/react-core";
-import { webSafeProviders } from "@bitwarden/web-vault/app/core";
+
+// Deep path: the `app/core` barrel also exports the Angular `CoreModule`.
+// eslint-disable-next-line no-restricted-imports
+import { webSafeProviders } from "../../app/core/web-providers";
 
 import { reactContainerProviders } from "./react-container-providers";
 import { ROOT_INJECTABLE_SERVICE_PROVIDERS } from "./root-injectable-services";
@@ -22,9 +25,9 @@ export interface CreateWebServicesOptions {
 }
 
 /**
- * The React web app's service container. It consumes the very provider objects the Angular
- * `JslibServicesModule` and `CoreModule` use (shared list, then web overrides, then any layer),
- * so there is one definition of the service graph. It does not call Angular's injector for
+ * The React web app's service container. It consumes the shared provider list the Angular
+ * `JslibServicesModule` uses, then the web overrides, then any layer, so there is one definition
+ * of the service graph. It does not call Angular's injector for
  * anything it provides itself.
  */
 export function createWebServices(options: CreateWebServicesOptions = {}): ServiceContainer {

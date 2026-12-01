@@ -121,8 +121,8 @@ export type ReactPolicyEditor<TData = unknown> = {
 export type AnyReactPolicyEditor = ReactPolicyEditor<any>;
 
 /**
- * React editors keyed by the Angular editor component they replace. A definition opens the React
- * drawer when its `component` is in this map; every other definition keeps its Angular drawer.
+ * React editors keyed by policy type. Every registered definition must have one; building the
+ * registry fails fast otherwise.
  */
 export type ReactPolicyEditors = ReadonlyMap<PolicyType, AnyReactPolicyEditor>;
 

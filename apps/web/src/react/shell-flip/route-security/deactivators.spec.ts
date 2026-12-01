@@ -8,8 +8,8 @@ import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SendFormService } from "@bitwarden/send-ui";
 
-import { registerPoliciesDeactivateHandler } from "../../../app/admin-console/organizations/policies";
 import { registerUnsavedSendEditsHandler } from "../../../app/tools/guards/unsaved-send-edits-handler";
+import { registerPoliciesDeactivateHandler } from "../../admin-console/policies/policies-deactivate-handler";
 
 import {
   policiesDeactivateGuard,
@@ -81,6 +81,14 @@ describe("policiesDeactivateGuard", () => {
     const unregister = registerPoliciesDeactivateHandler(async () => false);
     expect(await setup(AuthenticationStatus.Unlocked)()).toBe(false);
     unregister();
+  });
+
+  it("stops deferring to the page once its handler is released", async () => {
+    const guard = setup(AuthenticationStatus.Unlocked);
+    const release = registerPoliciesDeactivateHandler(async () => false);
+    expect(await guard()).toBe(false);
+    release();
+    expect(await guard()).toBe(true);
   });
 
   it("allows leaving when the page registered nothing", async () => {

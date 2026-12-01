@@ -1,4 +1,3 @@
-import { SelectionModel } from "@angular/cdk/collections";
 import { act, fireEvent } from "@testing-library/react";
 import { mock } from "jest-mock-extended";
 import { ComponentType, createRef, useState } from "react";
@@ -24,6 +23,7 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { ShareItemService, ShareLinkService } from "@bitwarden/tools-share";
 import { compareVaultItems, VaultCopyButtonsService, VaultItem } from "@bitwarden/vault";
+import { SelectionModel } from "@bitwarden/vault/services/selection-model";
 
 import { GroupView } from "../../../app/admin-console/organizations/core";
 import { VAULT_ROW_LEASE_BADGE } from "../../../app/vault/components/vault-items/vault-row-lease-badge.token";

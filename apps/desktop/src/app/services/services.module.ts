@@ -1,7 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { APP_INITIALIZER, NgModule } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
+import { Router } from "@angular/router";
 import { Subject, merge } from "rxjs";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
@@ -112,6 +112,7 @@ import { IpcService } from "@bitwarden/common/platform/ipc";
 import { Message, MessageListener, MessageSender } from "@bitwarden/common/platform/messaging";
 // eslint-disable-next-line no-restricted-imports -- Used for dependency injection
 import { SubjectMessageSender } from "@bitwarden/common/platform/messaging/internal";
+import { AppActivatedRoute, AppRouter } from "@bitwarden/common/platform/navigation";
 import { TaskSchedulerService } from "@bitwarden/common/platform/scheduling";
 import { Fido2AuthenticatorService } from "@bitwarden/common/platform/services/fido2/fido2-authenticator.service";
 import { MemoryStorageService } from "@bitwarden/common/platform/services/memory-storage.service";
@@ -729,12 +730,12 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: RoutedVaultFilterService,
     useClass: RoutedVaultFilterService,
-    deps: [ActivatedRoute],
+    deps: [AppActivatedRoute],
   }),
   safeProvider({
     provide: RoutedVaultFilterBridgeService,
     useClass: RoutedVaultFilterBridgeService,
-    deps: [Router, RoutedVaultFilterService, VaultFilterServiceAbstraction],
+    deps: [AppRouter, RoutedVaultFilterService, VaultFilterServiceAbstraction],
   }),
   safeProvider({
     provide: COPY_CLICK_LISTENER,

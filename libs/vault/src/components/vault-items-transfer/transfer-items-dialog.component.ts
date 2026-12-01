@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
 import {
   DIALOG_DATA,
   DialogConfig,
@@ -16,22 +15,12 @@ import {
   CenterPositionStrategy,
 } from "@bitwarden/components";
 
-export interface TransferItemsDialogParams {
-  organizationName: string;
-}
-
-export const TransferItemsDialogResult = Object.freeze({
-  /**
-   * User accepted the transfer of items.
-   */
-  Accepted: "accepted",
-  /**
-   * User declined the transfer of items.
-   */
-  Declined: "declined",
-} as const);
-
-export type TransferItemsDialogResultType = UnionOfValues<typeof TransferItemsDialogResult>;
+import {
+  TransferItemsDialogParams,
+  TransferItemsDialogResult,
+  TransferItemsDialogResultType,
+} from "./transfer-items-dialog.types";
+export * from "./transfer-items-dialog.types";
 
 @Component({
   templateUrl: "./transfer-items-dialog.component.html",

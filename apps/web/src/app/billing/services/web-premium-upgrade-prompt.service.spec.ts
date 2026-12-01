@@ -1,9 +1,9 @@
-import { Router } from "@angular/router";
 import { lastValueFrom, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DialogRef } from "@bitwarden/components";
@@ -20,7 +20,7 @@ import { WebVaultPremiumUpgradePromptService } from "./web-premium-upgrade-promp
 describe("WebVaultPremiumUpgradePromptService", () => {
   let service: WebVaultPremiumUpgradePromptService;
   let dialogServiceMock: jest.Mocked<DialogService>;
-  let routerMock: jest.Mocked<Router>;
+  let routerMock: jest.Mocked<AppRouter>;
   let dialogRefMock: jest.Mocked<DialogRef>;
   let accountServiceMock: jest.Mocked<AccountService>;
   let syncServiceMock: jest.Mocked<SyncService>;
@@ -39,7 +39,7 @@ describe("WebVaultPremiumUpgradePromptService", () => {
 
     routerMock = {
       navigate: jest.fn(),
-    } as unknown as jest.Mocked<Router>;
+    } as unknown as jest.Mocked<AppRouter>;
 
     dialogRefMock = {
       close: jest.fn(),
@@ -68,12 +68,12 @@ describe("WebVaultPremiumUpgradePromptService", () => {
           SyncService,
           BillingAccountProfileStateService,
           PlatformUtilsService,
-          Router,
+          AppRouter,
           DialogRef,
         ],
       },
       { provide: DialogService, useValue: dialogServiceMock },
-      { provide: Router, useValue: routerMock },
+      { provide: AppRouter, useValue: routerMock },
       { provide: DialogRef, useValue: dialogRefMock },
       { provide: AccountService, useValue: accountServiceMock },
       { provide: SyncService, useValue: syncServiceMock },

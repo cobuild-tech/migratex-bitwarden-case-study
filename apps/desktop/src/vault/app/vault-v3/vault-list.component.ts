@@ -1,6 +1,5 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { SelectionModel } from "@angular/cdk/collections";
 import { ScrollingModule } from "@angular/cdk/scrolling";
 import { AsyncPipe, NgClass } from "@angular/common";
 import { Component, input, output, effect, inject, computed } from "@angular/core";
@@ -36,6 +35,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 import {
   NewCipherMenuComponent,
+  SelectionModel,
   VaultBatchBarService,
   VaultCopyButtonsService,
   VaultItem,

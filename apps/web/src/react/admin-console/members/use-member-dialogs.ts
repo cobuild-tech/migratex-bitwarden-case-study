@@ -11,6 +11,8 @@ import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 
 import { OrganizationUserView } from "../../../app/admin-console/organizations/core/views/organization-user.view";
 import { DeleteManagedMemberWarningService } from "../../../app/admin-console/organizations/members/services/delete-managed-member/delete-managed-member-warning.service";
+// The **/reports/* rule targets the Angular app/reports barrel; this is the React reports folder.
+// eslint-disable-next-line no-restricted-imports
 import { openEntityEventsDialog } from "../../reports/entity-events-dialog";
 import { useVfo1Enabled } from "../access-selector/access-selector";
 
@@ -48,10 +50,10 @@ const seatedStatuses: OrganizationUserStatusType[] = [
 ];
 
 /**
- * React counterpart of `MemberDialogManagerService`: same openers, same pre-open checks and same
- * results, but it opens the React dialogs from packages a–f. The bulk progress and reinvite
- * failure dialogs are still opened by `MemberActionsService` itself (shared with bit-web
- * providers), so they stay Angular until that service takes an opener (u27).
+ * React port of the Angular `MemberDialogManagerService`: the members page's dialog openers, with
+ * the same pre-open checks and results. The bulk progress, reinvite-failure and user-confirm
+ * dialogs are opened by `MemberActionsService` itself, since bit-web's provider members page
+ * shares it.
  */
 export function useMemberDialogs() {
   const dialogs = useService(DialogService);
@@ -233,7 +235,7 @@ export function useMemberDialogs() {
     await lastValueFrom(ref.closed, { defaultValue: undefined });
   };
 
-  /** The entity events dialog is shared with reporting and stays Angular. */
+  /** The entity events dialog is shared with reporting. */
   const openEventsDialog = (user: OrganizationUserView, organization: Organization): void => {
     openEntityEventsDialog(dialogs, {
       data: {

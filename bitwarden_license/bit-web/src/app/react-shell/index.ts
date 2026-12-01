@@ -1,7 +1,6 @@
-import { ActivatedRoute, Router } from "@angular/router";
-
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { DialogService } from "@bitwarden/react-components";
 import { ContainerProviderInput } from "@bitwarden/react-core";
@@ -25,12 +24,12 @@ export const bitReactShell: BitReactShell = {
     bitSafeProviders as unknown as ContainerProviderInput[],
     // Module-level providers shared by the integrations page and its children.
     BIT_INTEGRATIONS_LAYER_PROVIDERS as unknown as ContainerProviderInput[],
-    // Commercial root services that inject Angular's `Router` (see `ROUTER_BOUND_ROOT_SERVICES`).
+    // Commercial root services that navigate through `AppRouter` (see `ROUTER_BOUND_ROOT_SERVICES`).
     routerBoundRootServiceProviders("BitRouterBoundRootServices", [
       {
         provide: ProviderWarningsService,
         useClass: ProviderWarningsService,
-        deps: [ActivatedRoute, ApiService, DialogService, I18nService, Router, SyncService],
+        deps: [ApiService, DialogService, I18nService, AppRouter, SyncService],
       },
     ]),
   ],

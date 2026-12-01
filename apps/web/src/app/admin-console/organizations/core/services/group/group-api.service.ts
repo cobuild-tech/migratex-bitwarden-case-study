@@ -5,7 +5,6 @@ import { SelectionReadOnlyRequest } from "@bitwarden/common/admin-console/models
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 
-import { CoreOrganizationModule } from "../../core-organization.module";
 import { GroupDetailsView } from "../../views/group-details.view";
 import { GroupView } from "../../views/group.view";
 
@@ -64,7 +63,7 @@ export class GroupApiService {
   }
 }
 
-@Injectable({ providedIn: CoreOrganizationModule })
+@Injectable({ providedIn: "root" })
 export class InternalGroupApiService extends GroupApiService {
   constructor(
     protected apiService: ApiService,

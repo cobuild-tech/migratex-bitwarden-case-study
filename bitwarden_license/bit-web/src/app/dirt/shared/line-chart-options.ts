@@ -1,5 +1,5 @@
-// Framework-free Chart.js setup shared by the Angular `LineChartComponent` and the React
-// `LineChart` (u28). Moved verbatim from line-chart.component.ts.
+// Framework-free Chart.js setup for the React `LineChart` (moved verbatim from the deleted
+// Angular `LineChartComponent` in u28).
 import {
   Chart,
   ChartConfiguration,
@@ -118,7 +118,7 @@ export function buildLineChartOptions(
       },
       tooltipFormat: "MMM d yyyy",
     };
-    // Boundary-label rule (gated on timeUnit so other LineChartComponent
+    // Boundary-label rule (gated on timeUnit so other LineChart
     // consumers are unaffected): pin first/last ticks to xMin/xMax, and
     // replace rather than append when the boundary lands within 60% of the
     // natural tick spacing — prevents cramped pairs like "May 7  May 8".

@@ -1,10 +1,10 @@
-import { ActivatedRoute, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { Provider } from "@bitwarden/common/admin-console/models/domain/provider";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderId } from "@bitwarden/common/types/guid";
 import { DialogRef, DialogService } from "@bitwarden/react-components";
@@ -17,11 +17,10 @@ import { ProviderWarningsService } from "./provider-warnings.service";
 
 describe("ProviderWarningsService", () => {
   let service: ProviderWarningsService;
-  let activatedRoute: MockProxy<ActivatedRoute>;
   let apiService: MockProxy<ApiService>;
   let dialogService: MockProxy<DialogService>;
   let i18nService: MockProxy<I18nService>;
-  let router: MockProxy<Router>;
+  let router: MockProxy<AppRouter>;
   let syncService: MockProxy<SyncService>;
 
   const provider = {
@@ -37,11 +36,11 @@ describe("ProviderWarningsService", () => {
     });
 
   beforeEach(() => {
-    activatedRoute = mock<ActivatedRoute>();
     apiService = mock<ApiService>();
     dialogService = mock<DialogService>();
     i18nService = mock<I18nService>();
-    router = mock<Router>();
+    router = mock<AppRouter>();
+    Object.defineProperty(router, "url", { get: () => "/providers/provider-id-123/clients" });
     syncService = mock<SyncService>();
 
     i18nService.t.mockImplementation((key: string, ...args: any[]) => {
@@ -64,7 +63,6 @@ describe("ProviderWarningsService", () => {
     });
 
     service = new ProviderWarningsService(
-      activatedRoute,
       apiService,
       dialogService,
       i18nService,
@@ -227,7 +225,7 @@ describe("ProviderWarningsService", () => {
 
       dialogService.open.mockReturnValue(mockDialogRef);
       syncService.fullSync.mockResolvedValue(true);
-      router.navigate.mockResolvedValue(true);
+      router.navigateByUrl.mockResolvedValue(true);
 
       service.showProviderSuspendedDialog$(provider).subscribe({
         complete: () => {
@@ -247,9 +245,8 @@ describe("ProviderWarningsService", () => {
             },
           });
           expect(syncService.fullSync).toHaveBeenCalledWith(true);
-          expect(router.navigate).toHaveBeenCalledWith(["."], {
-            relativeTo: activatedRoute,
-            onSameUrlNavigation: "reload",
+          expect(router.navigateByUrl).toHaveBeenCalledWith("/providers/provider-id-123/clients", {
+            replaceUrl: true,
           });
           done();
         },
@@ -287,7 +284,7 @@ describe("ProviderWarningsService", () => {
             },
           });
           expect(syncService.fullSync).not.toHaveBeenCalled();
-          expect(router.navigate).not.toHaveBeenCalled();
+          expect(router.navigateByUrl).not.toHaveBeenCalled();
           done();
         },
       });

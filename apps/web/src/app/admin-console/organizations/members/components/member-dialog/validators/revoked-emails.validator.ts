@@ -1,6 +1,9 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from "@angular/forms";
-
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
+import {
+  ValidationErrors,
+  ValidatorControl,
+  ValidatorFn,
+} from "@bitwarden/react-components/form-field/validators";
 
 import { OrganizationUserView } from "../../../../core/views/organization-user.view";
 
@@ -10,13 +13,13 @@ import { parseCommaSeparatedEmails } from "./parse-comma-separated-emails";
  * Checks if any of the entered emails belong to members in a revoked status
  * @param allOrganizationUsers An array of existing organization users
  * @param errorMessage A localized string to display if validation fails
- * @returns A function that validates an `AbstractControl` and returns `ValidationErrors` or `null`
+ * @returns A function that validates a control and returns `ValidationErrors` or `null`
  */
 export function revokedEmailsValidator(
   allOrganizationUsers: OrganizationUserView[],
   errorMessage: string,
 ): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
+  return (control: ValidatorControl<any>): ValidationErrors | null => {
     if (!control.value?.trim()) {
       return null;
     }

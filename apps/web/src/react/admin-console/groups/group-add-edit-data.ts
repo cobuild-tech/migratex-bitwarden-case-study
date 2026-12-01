@@ -28,7 +28,7 @@ import {
 /** Access-selector view augmented with the `userId` used to detect the current user. */
 export type AccessMemberItemView = AccessItemView & { userId: UserId };
 
-/** The group form shared by the add and edit dialogs (`GroupFormGroup`). */
+/** The group form shared by the add and edit dialogs (the Angular `GroupFormGroup`). */
 export type GroupFormValues = {
   name: string;
   externalId: string | null;

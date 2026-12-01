@@ -1,8 +1,8 @@
 import { DestroyRef, inject } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { firstValueFrom, of, take, toArray } from "rxjs";
+import { firstValueFrom, of } from "rxjs";
 
+import { AppActivatedRoute, AppRouter } from "@bitwarden/common/platform/navigation";
 import { ServiceContainer } from "@bitwarden/react-core";
 import {
   RoutedVaultFilterBridgeService,
@@ -11,15 +11,10 @@ import {
   Vfo1TerminologyService,
 } from "@bitwarden/vault";
 
+import { WebAppActivatedRoute, WebAppRouter } from "../router-seams/web-app-router";
 import { BindableRouter, WebRouterRef } from "../router-seams/web-router-ref";
 
-import {
-  activatedRouteFromRef,
-  buildNavigationUrl,
-  containerProviders,
-  containerScope,
-  routerFromRef,
-} from "./container-scope";
+import { containerProviders, containerScope } from "./container-scope";
 
 type State = BindableRouter["state"];
 
@@ -59,81 +54,10 @@ function boundRef(url: string, params: Record<string, string> = {}) {
   };
 }
 
-describe("buildNavigationUrl", () => {
-  it("keeps the current path for empty commands and merges query params, null removes", () => {
-    const url = buildNavigationUrl("/vault?type=login&cipherId=1", [], {
-      queryParams: { cipherId: null, folderId: "f1" },
-      queryParamsHandling: "merge",
-    });
-
-    expect(url).toBe("/vault?type=login&folderId=f1");
-  });
-
-  it("replaces the query without handling and builds absolute paths from commands", () => {
-    expect(buildNavigationUrl("/a?x=1", ["vault", "org 1"], { queryParams: { y: "2" } })).toBe(
-      "/vault/org%201?y=2",
-    );
-  });
-
-  it("preserves the current query with preserve", () => {
-    expect(
-      buildNavigationUrl("/a?x=1", ["b"], {
-        queryParams: { y: "2" },
-        queryParamsHandling: "preserve",
-      }),
-    ).toBe("/b?x=1");
-  });
-});
-
-describe("activatedRouteFromRef", () => {
-  it("emits params and query params from the ref, and only when they change", async () => {
-    const { ref, go } = boundRef("/organizations/o1/vault?type=login", { organizationId: "o1" });
-    const route = activatedRouteFromRef(ref);
-    const seen: (string | null)[] = [];
-    route.queryParamMap.subscribe((m) => seen.push(m.get("type")));
-
-    go("/organizations/o1/vault?type=login", { organizationId: "o1" });
-    go("/organizations/o1/vault?type=card", { organizationId: "o1" });
-
-    expect(seen).toEqual(["login", "card"]);
-    expect((await firstValueFrom(route.paramMap)).get("organizationId")).toBe("o1");
-    expect(route.snapshot.queryParams).toEqual({ type: "card" });
-  });
-});
-
-describe("routerFromRef", () => {
-  it("navigates through the ref with the merged url", async () => {
-    const { ref, navigate } = boundRef("/vault?type=login");
-    const router = routerFromRef(ref);
-
-    await router.navigate([], {
-      queryParams: { itemId: "i1" },
-      queryParamsHandling: "merge",
-      replaceUrl: true,
-    });
-
-    expect(navigate).toHaveBeenCalledWith("/vault?type=login&itemId=i1", {
-      replace: true,
-      state: undefined,
-    });
-    expect(router.url).toBe("/vault?type=login&itemId=i1");
-  });
-
-  it("emits NavigationEnd for completed navigations", async () => {
-    const { ref, go } = boundRef("/a");
-    const router = routerFromRef(ref);
-    const ended = firstValueFrom(router.events.pipe(take(1), toArray()));
-
-    go("/b", {});
-
-    expect((await ended)[0]).toMatchObject({ url: "/b" });
-  });
-});
-
 /** An `inject()`-style class with no Angular compiler output (no `ɵfac`), like the real ones. */
 class RouteAwareService {
-  readonly route = inject(ActivatedRoute);
-  readonly router = inject(Router);
+  readonly route = inject(AppActivatedRoute);
+  readonly router = inject(AppRouter);
   readonly destroyed: string[] = [];
 
   constructor() {
@@ -147,23 +71,32 @@ class RouteAwareService {
 
 class Dependency {}
 
-/** A constructor-injected class: its `deps` come from the container, `Router` from the scope. */
+/** A constructor-injected class: its `deps` come from the container. */
 class ConstructorService {
   constructor(
     readonly dependency: Dependency,
-    readonly router: Router,
+    readonly router: AppRouter,
   ) {}
+}
+
+/** The router providers of `webRouterSeamProviders`, over `ref`. */
+function routerProviders(ref: WebRouterRef) {
+  return [
+    { provide: WebRouterRef, useValue: ref },
+    { provide: AppRouter, useClass: WebAppRouter, deps: [WebRouterRef] },
+    { provide: AppActivatedRoute, useClass: WebAppActivatedRoute, deps: [WebRouterRef] },
+  ];
 }
 
 function createRoot(ref: WebRouterRef) {
   return new ServiceContainer([
-    { provide: WebRouterRef, useValue: ref },
+    ...routerProviders(ref),
     { provide: Dependency, useValue: new Dependency() },
   ]);
 }
 
 describe("containerScope", () => {
-  it("builds inject() classes on the router views, one instance per scope mount", () => {
+  it("builds inject() classes on the container's router, one instance per scope mount", () => {
     const { ref } = boundRef("/x");
     const root = createRoot(ref);
     const providers = containerScope("test", [
@@ -180,12 +113,16 @@ describe("containerScope", () => {
     expect(a.route.snapshot).toBeDefined();
   });
 
-  it("passes constructor deps, substituting the scope's Router", () => {
+  it("passes constructor deps from the container", () => {
     const { ref } = boundRef("/y");
     const root = createRoot(ref);
     const scope = new ServiceContainer(
       containerScope("test", [
-        { provide: ConstructorService, useClass: ConstructorService, deps: [Dependency, Router] },
+        {
+          provide: ConstructorService,
+          useClass: ConstructorService,
+          deps: [Dependency, AppRouter],
+        },
       ]),
       root,
     );
@@ -196,14 +133,14 @@ describe("containerScope", () => {
     expect(service.router.url).toBe("/y");
   });
 
-  it("keeps the scope's Router private to the scope's classes", () => {
+  it("keeps the scope's DestroyRef private to the scope's classes", () => {
     const { ref } = boundRef("/x");
     const scope = new ServiceContainer(
       containerScope("test", [{ provide: RouteAwareService, useClass: RouteAwareService }]),
       createRoot(ref),
     );
 
-    expect(scope.provides(Router)).toBe(false);
+    expect(scope.provides(DestroyRef)).toBe(false);
   });
 
   it("runs ngOnDestroy, then the scope's DestroyRef callbacks, on dispose", () => {
@@ -241,7 +178,7 @@ describe("containerProviders", () => {
     const { ref } = boundRef("/x");
     const scope = new ServiceContainer(
       containerProviders([
-        { provide: ConstructorService, deps: [Dependency, Router] },
+        { provide: ConstructorService, deps: [Dependency, AppRouter] },
         { provide: UsesInject, useClass: UsesInject, deps: [] },
       ]),
       createRoot(ref),
@@ -285,7 +222,7 @@ describe("RoutedVaultFilterService and bridge on WebRouterRef", () => {
     legacy.cipherTypeTree$ = of(null as never);
     legacy.folderTree$ = of(null as never);
     const root = new ServiceContainer([
-      { provide: WebRouterRef, useValue: harness.ref },
+      ...routerProviders(harness.ref),
       { provide: Vfo1TerminologyService, useValue: terminology },
       { provide: VaultFilterServiceAbstraction, useValue: legacy },
     ]);
@@ -294,12 +231,12 @@ describe("RoutedVaultFilterService and bridge on WebRouterRef", () => {
         {
           provide: RoutedVaultFilterService,
           useClass: RoutedVaultFilterService,
-          deps: [ActivatedRoute],
+          deps: [AppActivatedRoute],
         },
         {
           provide: RoutedVaultFilterBridgeService,
           useClass: RoutedVaultFilterBridgeService,
-          deps: [Router, RoutedVaultFilterService, VaultFilterServiceAbstraction],
+          deps: [AppRouter, RoutedVaultFilterService, VaultFilterServiceAbstraction],
         },
       ]),
       root,

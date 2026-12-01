@@ -62,6 +62,7 @@
       "@bitwarden/legacy-crypto/*": ["./libs/legacy-crypto/src/*"],
       "@bitwarden/logging": ["./libs/logging/src"],
       "@bitwarden/logging-angular": ["./libs/logging-angular/src/index.ts"],
+      "@bitwarden/logging-angular/*": ["./libs/logging-angular/src/*"],
       "@bitwarden/messaging": ["./libs/messaging/src/index.ts"],
       "@bitwarden/node/*": ["./libs/node/src/*"],
       "@bitwarden/nx-plugin": ["./libs/nx-plugin/src/index.ts"],
@@ -100,7 +101,8 @@
       "@bitwarden/tools-share": ["./libs/tools/share/src/index.ts"],
       "@bitwarden/tools-share/*": ["./libs/tools/share/src/*"],
       "@bitwarden/react-core": ["./libs/react-core/src/index.ts"],
-      "@bitwarden/react-components": ["./libs/react-components/src/index.ts"]
+      "@bitwarden/react-components": ["./libs/react-components/src/index.ts"],
+      "@bitwarden/react-components/*": ["./libs/react-components/src/*"]
     },
     "plugins": [
       {

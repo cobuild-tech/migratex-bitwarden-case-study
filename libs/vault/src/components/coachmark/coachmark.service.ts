@@ -1,5 +1,4 @@
 import { computed, effect, inject, Injectable, signal } from "@angular/core";
-import { Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 import { map } from "rxjs/operators";
 
@@ -9,6 +8,7 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SideNavService } from "@bitwarden/components/navigation/side-nav.service";
 
 import { Vfo1TerminologyService } from "../../services/vfo1-terminology.service";
@@ -48,7 +48,7 @@ export class CoachmarkService {
   private readonly accountService = inject(AccountService);
   private readonly organizationService = inject(OrganizationService);
   private readonly i18nService = inject(I18nService);
-  private readonly router = inject(Router);
+  private readonly router = inject(AppRouter);
   private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
   private readonly collectionService = inject(CollectionService);
 

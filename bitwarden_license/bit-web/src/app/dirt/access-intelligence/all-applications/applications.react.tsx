@@ -23,7 +23,7 @@ import { useI18n, useObservable, useParams, useService } from "@bitwarden/react-
 import { ExportHelper } from "@bitwarden/vault-export-core";
 import { exportToCSV } from "@bitwarden/web-vault/app/dirt/reports/report-utils";
 
-import type { ApplicationTableDataSource } from "../shared/app-table-row-scrollable.component";
+import type { ApplicationTableDataSource } from "../shared/app-table-row-scrollable.types";
 import { AppTableRowScrollableM11 } from "../shared/app-table-row-scrollable-m11.react";
 import { ReportLoading } from "../shared/report-loading.react";
 import { AccessIntelligenceSecurityTasksService } from "../shared/security-tasks.service";

@@ -1,15 +1,16 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { Injectable } from "@angular/core";
-import { FormBuilder } from "@angular/forms";
 import { map, Observable, startWith } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { ITreeNodeObject, TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
-import { BitwardenIcon } from "@bitwarden/components/shared/icon";
 import type { ChipFilterOption } from "@bitwarden/components";
+import { BitwardenIcon } from "@bitwarden/components/shared/icon";
+
+import { FilterValueModel } from "./filter-value-model";
 
 export type SendListFilter = {
   sendType: SendType | null;
@@ -24,9 +25,10 @@ const INITIAL_FILTERS: SendListFilter = {
 })
 export class SendListFiltersService {
   /**
-   * UI form for all filters
+   * The filter values. Angular templates bind a `FormGroup` synced with it
+   * (`SendListFiltersComponent`); everything else patches and reads it directly.
    */
-  filterForm = this.formBuilder.group<SendListFilter>(INITIAL_FILTERS);
+  filterForm = new FilterValueModel<SendListFilter>(INITIAL_FILTERS);
 
   /**
    * Observable for `filterForm` value
@@ -35,10 +37,7 @@ export class SendListFiltersService {
     startWith(INITIAL_FILTERS),
   ) as Observable<SendListFilter>;
 
-  constructor(
-    private i18nService: I18nService,
-    private formBuilder: FormBuilder,
-  ) {}
+  constructor(private i18nService: I18nService) {}
 
   /**
    * Observable whose value is a function that filters an array of `SendView` objects based on the current filters

@@ -14,20 +14,22 @@ import {
   OrganizationUserApiService,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
-// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
-// eslint-disable-next-line no-restricted-imports
+// These imports have been flagged as unallowed for this class. They may be involved in a circular dependency loop.
+// Deep paths keep the Angular-free services out of the `@bitwarden/auth/angular` barrel (React web build).
+/* eslint-disable no-restricted-imports */
 import { DefaultLoginComponentService } from "@bitwarden/auth/angular/login/default-login-component.service";
-import { DefaultLoginDecryptionOptionsService } from "@bitwarden/auth/angular/login-decryption-options/default-login-decryption-options.service";
-import { DefaultNewDeviceVerificationComponentService } from "@bitwarden/auth/angular/new-device-verification/default-new-device-verification-component.service";
-import { DefaultRegistrationFinishService } from "@bitwarden/auth/angular/registration/registration-finish/default-registration-finish.service";
-import { DefaultTwoFactorAuthComponentService } from "@bitwarden/auth/angular/two-factor-auth/default-two-factor-auth-component.service";
-import { DefaultTwoFactorAuthWebAuthnComponentService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-webauthn/default-two-factor-auth-webauthn-component.service";
 import { LoginComponentService } from "@bitwarden/auth/angular/login/login-component.service";
+import { DefaultLoginDecryptionOptionsService } from "@bitwarden/auth/angular/login-decryption-options/default-login-decryption-options.service";
 import { LoginDecryptionOptionsService } from "@bitwarden/auth/angular/login-decryption-options/login-decryption-options.service";
+import { DefaultNewDeviceVerificationComponentService } from "@bitwarden/auth/angular/new-device-verification/default-new-device-verification-component.service";
 import { NewDeviceVerificationComponentService } from "@bitwarden/auth/angular/new-device-verification/new-device-verification-component.service";
+import { DefaultRegistrationFinishService } from "@bitwarden/auth/angular/registration/registration-finish/default-registration-finish.service";
 import { RegistrationFinishService as RegistrationFinishServiceAbstraction } from "@bitwarden/auth/angular/registration/registration-finish/registration-finish.service";
-import { TwoFactorAuthComponentService } from "@bitwarden/auth/angular/two-factor-auth/two-factor-auth-component.service";
+import { DefaultTwoFactorAuthWebAuthnComponentService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-webauthn/default-two-factor-auth-webauthn-component.service";
 import { TwoFactorAuthWebAuthnComponentService } from "@bitwarden/auth/angular/two-factor-auth/child-components/two-factor-auth-webauthn/two-factor-auth-webauthn-component.service";
+import { DefaultTwoFactorAuthComponentService } from "@bitwarden/auth/angular/two-factor-auth/default-two-factor-auth-component.service";
+import { TwoFactorAuthComponentService } from "@bitwarden/auth/angular/two-factor-auth/two-factor-auth-component.service";
+/* eslint-enable no-restricted-imports */
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -394,10 +396,8 @@ import {
   LegacyCompatKeyService,
   WebCryptoFunctionService,
 } from "@bitwarden/legacy-crypto";
-import {
-  FlightRecorderLogRecorderService,
-  FlightRecorderService,
-} from "@bitwarden/logging-angular";
+import { FlightRecorderLogRecorderService } from "@bitwarden/logging-angular/flight-recorder-log-recorder.service";
+import { FlightRecorderService } from "@bitwarden/logging-angular/flight-recorder.service";
 import {
   DefaultManagedSettingsService,
   DevManagedSettingsService,

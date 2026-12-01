@@ -1,5 +1,3 @@
-import { AbstractControl, ValidatorFn as AngularValidatorFn } from "@angular/forms";
-
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
 import { ValidatorFn } from "@bitwarden/react-components";
 
@@ -21,16 +19,8 @@ export { getEmailBatchLimit, isDynamicSeatPlan, isSeatConstrainedEmailBatch };
 
 type Translate = (key: string, ...args: unknown[]) => string;
 
-/**
- * Adapts an Angular validator to a React CL validator. The member validators only read
- * `control.value`, so the shared rules (also used by billing-constraint.service) run unchanged.
- */
-function fromAngular(validator: AngularValidatorFn): ValidatorFn {
-  return (control) => validator(control as unknown as AbstractControl);
-}
-
 /** `commaSeparatedEmails`: error `multipleEmails` with message key `multipleInputEmails`. */
-export const commaSeparatedEmailsValidator: ValidatorFn = fromAngular(commaSeparatedEmails);
+export const commaSeparatedEmailsValidator: ValidatorFn = commaSeparatedEmails;
 
 /** `inputEmailLimitValidator`: error `tooManyEmails`. */
 export function emailLimitValidator(
@@ -38,7 +28,7 @@ export function emailLimitValidator(
   getErrorMessage: (maxEmailsCount: number) => string,
   existingEmails: string[] = [],
 ): ValidatorFn {
-  return fromAngular(inputEmailLimitValidator(maxEmailsCount, getErrorMessage, existingEmails));
+  return inputEmailLimitValidator(maxEmailsCount, getErrorMessage, existingEmails);
 }
 
 /** `revokedEmailsValidator`: error `revokedEmails`. */
@@ -46,7 +36,7 @@ export function revokedEmailsRule(
   allOrganizationUsers: OrganizationUserView[],
   errorMessage: string,
 ): ValidatorFn {
-  return fromAngular(revokedEmailsValidator(allOrganizationUsers, errorMessage));
+  return revokedEmailsValidator(allOrganizationUsers, errorMessage);
 }
 
 /** `UserStatusPipe.transform`. */

@@ -7,12 +7,18 @@ import {
   Input,
   Typography,
   ValidatorFn,
+  runValidators,
   useControlState,
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
 
 import { CidrValidationService } from "./cidr-validation.service";
-import { duplicateCidrValues } from "./cidr.validator";
+import {
+  atLeastOneNonEmptyCidrValidator,
+  cidrValidator,
+  duplicateCidrValues,
+  noDuplicateCidrsValidator,
+} from "./cidr.validator";
 
 /** One CIDR row. `key` stands in for Angular's track-by-control identity. */
 export type CidrRow = { key: number; value: string };
@@ -25,15 +31,10 @@ export function cidrRow(value = ""): CidrRow {
 
 /** The array-level errors the Angular `FormArray` validators report, in the same order. */
 export function cidrArrayErrors(rows: readonly CidrRow[]): Record<string, true> | null {
-  const values = rows.map((r) => r.value);
-  if (duplicateCidrValues(values).size > 0) {
-    return { duplicateCidrs: true };
-  }
-  if (!values.some((v) => v.trim() !== "")) {
-    return { atLeastOneCidr: true };
-  }
-  return null;
+  return runValidators(CIDR_ARRAY_VALIDATORS, { value: rows.map((r) => r.value) });
 }
+
+const CIDR_ARRAY_VALIDATORS = [noDuplicateCidrsValidator(), atLeastOneNonEmptyCidrValidator()];
 
 /** Whether any row fails the per-row format check (`cidrValidator`); a blank row passes. */
 export function anyRowInvalid(rows: readonly CidrRow[], isValid: (v: string) => boolean): boolean {
@@ -160,12 +161,9 @@ function CidrRowField({
   const cidrValidation = useService(CidrValidationService);
 
   // `invalidCidr` first, so a malformed repeated row shows the format error.
-  const invalidCidr: ValidatorFn = ({ value: v }) => {
-    const trimmed = String(v ?? "").trim();
-    return trimmed === "" || cidrValidation.isValid(trimmed)
-      ? null
-      : { invalidCidr: { message: t("accessRuleIpAllowlistInvalidCidr") } };
-  };
+  const invalidCidr = cidrValidator(t("accessRuleIpAllowlistInvalidCidr"), (v) =>
+    cidrValidation.isValid(v),
+  );
   const duplicateCidr: ValidatorFn = () =>
     duplicate ? { duplicateCidr: { message: t("accessRuleIpAllowlistDuplicateCidr") } } : null;
 

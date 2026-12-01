@@ -15,11 +15,16 @@ import { PRODUCTION_REGIONS } from "@bitwarden/common/platform/services/default-
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
-import { ProductSwitcherItem } from "@bitwarden/web-vault/app/layouts/product-switcher/shared/product-switcher.service";
+// eslint-disable-next-line no-restricted-imports
+import { RouterService } from "@bitwarden/web-vault/app/core/router.service";
+import {
+  ProductSwitcherItem,
+  ProductSwitcherService,
+} from "@bitwarden/web-vault/app/layouts/product-switcher/shared/product-switcher.service";
+import { WebEnvironmentService } from "@bitwarden/web-vault/app/platform/web-environment.service";
 
-import { WebRouterProductSwitcherService } from "./web-router-product-switcher.service";
+import { WebAppActivatedRoute, WebAppRouter } from "./web-app-router";
 import { WebRouterRef } from "./web-router-ref";
-import { WebRouterEnvironmentService, WebRouterRouterService } from "./web-router-seams";
 
 const userId = Utils.newGuid() as UserId;
 
@@ -27,7 +32,7 @@ function ref(hash: string) {
   return new WebRouterRef({ location: { hash } } as unknown as Window);
 }
 
-describe("WebRouterEnvironmentService", () => {
+describe("WebEnvironmentService on WebAppRouter", () => {
   const baseUrls = {
     base: null,
     api: "https://api.bitwarden.com",
@@ -46,12 +51,12 @@ describe("WebRouterEnvironmentService", () => {
       href: "https://vault.bitwarden.com/#/example",
     } as unknown as Location & string;
     const accountService = mockAccountServiceWith(userId);
-    const service = new WebRouterEnvironmentService(
+    const service = new WebEnvironmentService(
       window,
       new FakeStateProvider(accountService),
       accountService,
       [],
-      routerRef,
+      new WebAppRouter(routerRef),
       { ...baseUrls },
     );
     return { service, window };
@@ -83,16 +88,15 @@ describe("WebRouterEnvironmentService", () => {
   });
 });
 
-describe("WebRouterRouterService", () => {
+describe("RouterService on WebAppRouter", () => {
   it("persists, reads and clears the deep-link redirect url, and tracks the previous url", async () => {
     const accountService = mockAccountServiceWith(userId);
     const routerRef = ref("#/vault");
     const navigationEnd = new BehaviorSubject({ url: "/vault" });
     Object.defineProperty(routerRef, "navigationEnd$", { value: navigationEnd.asObservable() });
-    const service = new WebRouterRouterService(
-      routerRef,
+    const service = new RouterService(
+      new WebAppRouter(routerRef),
       new FakeStateProvider(accountService),
-      mock<I18nService>(),
     );
 
     expect(service.getPreviousUrl()).toBe("/vault");
@@ -105,7 +109,7 @@ describe("WebRouterRouterService", () => {
   });
 });
 
-describe("WebRouterProductSwitcherService", () => {
+describe("ProductSwitcherService on WebAppRouter", () => {
   let routerRef: WebRouterRef;
   let organizationService: MockProxy<OrganizationService>;
   let providerService: MockProxy<ProviderService>;
@@ -135,10 +139,11 @@ describe("WebRouterProductSwitcherService", () => {
     configService.getFeatureFlag$.mockReturnValue(of(false));
     const syncService = mock<SyncService>();
     syncService.getLastSync.mockResolvedValue(new Date("2024-05-14"));
-    const service = new WebRouterProductSwitcherService(
+    const service = new ProductSwitcherService(
       organizationService,
       providerService,
-      routerRef,
+      new WebAppActivatedRoute(routerRef),
+      new WebAppRouter(routerRef),
       syncService,
       mockAccountServiceWith(userId),
       platformUtilsService,
@@ -151,7 +156,7 @@ describe("WebRouterProductSwitcherService", () => {
     return service;
   }
 
-  async function latest(service: WebRouterProductSwitcherService) {
+  async function latest(service: ProductSwitcherService) {
     let value: { bento: ProductSwitcherItem[]; other: ProductSwitcherItem[] } | undefined;
     const sub = service.products$.subscribe((v) => (value = v));
     await Promise.resolve();

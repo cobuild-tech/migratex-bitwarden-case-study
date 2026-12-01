@@ -1,11 +1,11 @@
 import { Injectable } from "@angular/core";
-import { Params, Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppParams, AppRouter } from "@bitwarden/common/platform/navigation";
 import { ToastService } from "@bitwarden/components/toast/toast.service";
 
 /**
@@ -21,7 +21,7 @@ export interface AcceptFlowConfig<TInvite> {
    * Parses raw query params into the typed shape the flow needs. Return null to signal an invalid
    * link - the service then short-circuits to the failed-toast + redirect path before dispatching.
    */
-  parse: (params: Params | null) => TInvite | null;
+  parse: (params: AppParams | null) => TInvite | null;
   /** Invoked when the active account is not LoggedOut (Locked counts as authed). */
   authedHandler: (invite: TInvite) => Promise<void>;
   /** Invoked when the active account is LoggedOut. */
@@ -46,7 +46,7 @@ export interface AcceptFlowConfig<TInvite> {
 export class AcceptFlowService {
   constructor(
     private authService: AuthService,
-    private router: Router,
+    private router: AppRouter,
     private i18nService: I18nService,
     private toastService: ToastService,
   ) {}
@@ -56,7 +56,7 @@ export class AcceptFlowService {
    * (invalid link or handler throw) through the configured error path. Resolves when the flow
    * has finished or failed - never rejects.
    */
-  async run<TInvite>(queryParams: Params, config: AcceptFlowConfig<TInvite>): Promise<void> {
+  async run<TInvite>(queryParams: AppParams, config: AcceptFlowConfig<TInvite>): Promise<void> {
     const invite = config.parse(queryParams);
     if (invite == null) {
       await this.handleError(null, config);

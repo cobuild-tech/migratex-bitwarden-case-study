@@ -5,7 +5,7 @@ import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-t
 
 import { mockComputedStyle } from "../onboarding/dialog-test-utils.react";
 
-import type { ApplicationTableDataSource } from "./app-table-row-scrollable.component";
+import type { ApplicationTableDataSource } from "./app-table-row-scrollable.types";
 import { AppTableRowScrollable } from "./app-table-row-scrollable.react";
 import { AppTableRowScrollableM11, allAppsSelected } from "./app-table-row-scrollable-m11.react";
 

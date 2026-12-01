@@ -15,7 +15,7 @@ import { DialogService, ToastService } from "@bitwarden/react-components";
 import { mockComputedStyle, renderDialog } from "../../onboarding/dialog-test-utils.react";
 import { AccessIntelligenceSecurityTasksService } from "../../shared/security-tasks.service";
 
-import { NewApplicationsDialogResultType } from "./new-applications-dialog.component";
+import { NewApplicationsDialogResultType } from "./new-applications-dialog.types";
 import { NewApplicationsDialog } from "./new-applications-dialog.react";
 
 const orgId = "org-1" as OrganizationId;

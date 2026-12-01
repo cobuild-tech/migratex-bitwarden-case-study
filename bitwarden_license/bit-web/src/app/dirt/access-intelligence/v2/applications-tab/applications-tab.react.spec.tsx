@@ -114,6 +114,7 @@ describe("ApplicationsTab (React)", () => {
       message: "numApplicationsUnmarkedCriticalSuccess:1",
       variant: "success",
     });
+    expect(screen.queryByTestId("unmark-critical-button")).toBeNull();
   });
 
   it("disables assign tasks when nothing is unassigned, enables and requests otherwise", () => {

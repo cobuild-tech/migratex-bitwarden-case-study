@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { ReactiveFormsModule } from "@angular/forms";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
@@ -21,7 +21,7 @@ describe("SendListFiltersComponent", () => {
   const allowedSendTypes = new BehaviorSubject<SendType[]>([SendType.Text, SendType.File]);
 
   beforeEach(async () => {
-    sendListFiltersService = new SendListFiltersService(mock(), new FormBuilder());
+    sendListFiltersService = new SendListFiltersService(mock());
     sendListFiltersService.resetFilterForm = jest.fn();
 
     sendPolicyService = {
@@ -49,6 +49,22 @@ describe("SendListFiltersComponent", () => {
   it("should call resetFilterForm on ngOnDestroy", () => {
     component.ngOnDestroy();
     expect(sendListFiltersService.resetFilterForm).toHaveBeenCalled();
+  });
+
+  it("pushes template form changes to the service", () => {
+    const form = (component as unknown as { filterForm: { patchValue(v: unknown): void } })
+      .filterForm;
+
+    form.patchValue({ sendType: SendType.File });
+
+    expect(sendListFiltersService.filterForm.value).toEqual({ sendType: SendType.File });
+  });
+
+  it("reflects service changes in the template form", () => {
+    sendListFiltersService.filterForm.patchValue({ sendType: SendType.Text });
+
+    const form = (component as unknown as { filterForm: { value: unknown } }).filterForm;
+    expect(form.value).toEqual({ sendType: SendType.Text });
   });
 
   it("should hide Send filters when the Send type is restricted by policy", () => {

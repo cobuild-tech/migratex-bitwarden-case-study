@@ -20,7 +20,7 @@ import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-t
 import { currentTestInjector, resetTestInjector } from "../v2/shared/tab-test-utils.react";
 import { AccessIntelligenceCoachmarkService } from "../onboarding/access-intelligence-coachmark.service";
 
-import type { ApplicationTableDataSource } from "./app-table-row-scrollable.component";
+import type { ApplicationTableDataSource } from "./app-table-row-scrollable.types";
 import { AccessIntelligenceSecurityTasksService } from "./security-tasks.service";
 
 export function app(

@@ -19,8 +19,8 @@ import {
   OnePasswordCredentialsPromptComponent,
   OnePasswordCredentialsRejection,
   OnePasswordSecretKeyAndPassword,
-  OnePasswordTwoFactorPromptComponent,
-} from "./dialog";
+} from "./dialog/onepassword-credentials-prompt.component";
+import { OnePasswordTwoFactorPromptComponent } from "./dialog/onepassword-two-factor-prompt.component";
 
 /** The 1Password account to import, as entered in the import form. */
 export interface OnePasswordAccount {

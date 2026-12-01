@@ -292,7 +292,7 @@ The `RestrictedItemTypesService` (`libs/common/src/vault/services/restricted-ite
 
 However, if the new type should appear in the policy configuration UI:
 
-- `apps/web/src/app/admin-console/organizations/policies/policy-edit-definitions/restricted-item-types.component.ts` (the policy definition; it is a simple toggle with no per-type template)
+- `apps/web/src/react/admin-console/policies/policy-register.ts` (the `restrictedItemTypePolicy` definition; it uses the simple-toggle editor, with no per-type UI)
 
 CLI restricted types service:
 

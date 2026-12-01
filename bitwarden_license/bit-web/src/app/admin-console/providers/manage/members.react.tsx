@@ -50,7 +50,7 @@ import {
   MaxCheckedCount,
   peopleFilter,
   ProviderUser,
-} from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
+} from "@bitwarden/web-vault/app/admin-console/common/people-filter";
 import { MemberActionsService } from "@bitwarden/web-vault/app/admin-console/organizations/members/services/member-actions/member-actions.service";
 import { MemberActionResult } from "@bitwarden/web-vault/app/admin-console/organizations/members/services/member-actions/member-actions.types";
 import { openEntityEventsDialog } from "@bitwarden/web-vault/react/reports/entity-events-dialog";

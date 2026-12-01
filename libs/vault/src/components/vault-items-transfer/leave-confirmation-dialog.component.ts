@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
 import {
   DIALOG_DATA,
   DialogConfig,
@@ -16,22 +15,12 @@ import {
   CenterPositionStrategy,
 } from "@bitwarden/components";
 
-export interface LeaveConfirmationDialogParams {
-  organizationName: string;
-}
-
-export const LeaveConfirmationDialogResult = Object.freeze({
-  /**
-   * User confirmed they want to leave the organization.
-   */
-  Confirmed: "confirmed",
-  /**
-   * User chose to go back instead of leaving the organization.
-   */
-  Back: "back",
-} as const);
-
-export type LeaveConfirmationDialogResultType = UnionOfValues<typeof LeaveConfirmationDialogResult>;
+import {
+  LeaveConfirmationDialogParams,
+  LeaveConfirmationDialogResult,
+  LeaveConfirmationDialogResultType,
+} from "./leave-confirmation-dialog.types";
+export * from "./leave-confirmation-dialog.types";
 
 @Component({
   templateUrl: "./leave-confirmation-dialog.component.html",

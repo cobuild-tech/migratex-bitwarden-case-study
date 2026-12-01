@@ -15,6 +15,7 @@ import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authenticatio
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { convertToAppParamMap } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { DialogService, ToastService } from "@bitwarden/react-components";
 import {
@@ -24,21 +25,21 @@ import {
   WebResolver,
   WebRouteRuntime,
 } from "@bitwarden/react-core";
-import { buildPath } from "@bitwarden/web-vault/react/shell-flip/route-security/route-request";
 import {
   createWebGuards,
   createWebResolvers,
   organizationPermissionGuardTable,
 } from "@bitwarden/web-vault/react/shell-flip/route-security";
-import { createWebMatchers } from "@bitwarden/web-vault/react/shell-flip/route-security/matchers";
-import { featureFlagGuardTable } from "@bitwarden/web-vault/react/shell-flip/route-security/feature-flag-guards";
-import { isEnterpriseOrgGuard } from "@bitwarden/web-vault/react/shell-flip/route-security/organization-tier-guards";
-import { OSS_ORGANIZATION_PERMISSIONS } from "@bitwarden/web-vault/react/shell-flip/route-security/organization-permission-guards";
-import { webRouteDeactivators } from "@bitwarden/web-vault/react/shell-flip/route-security/deactivators";
 import type {
   DeactivatorFactory,
   OrganizationPermission,
 } from "@bitwarden/web-vault/react/shell-flip/route-security";
+import { webRouteDeactivators } from "@bitwarden/web-vault/react/shell-flip/route-security/deactivators";
+import { featureFlagGuardTable } from "@bitwarden/web-vault/react/shell-flip/route-security/feature-flag-guards";
+import { createWebMatchers } from "@bitwarden/web-vault/react/shell-flip/route-security/matchers";
+import { OSS_ORGANIZATION_PERMISSIONS } from "@bitwarden/web-vault/react/shell-flip/route-security/organization-permission-guards";
+import { isEnterpriseOrgGuard } from "@bitwarden/web-vault/react/shell-flip/route-security/organization-tier-guards";
+import { buildPath } from "@bitwarden/web-vault/react/shell-flip/route-security/route-request";
 
 import { OrganizationIntegrationsResolver } from "../dirt/organization-integrations/organization-integrations.resolver";
 import { unsavedChangesHandler } from "../pam/unsaved-changes-handler";
@@ -198,12 +199,10 @@ export function serviceAccountAccessGuard(locator: ServiceLocator): WebGuard {
   };
 }
 
-type OrganizationIntegrationsRoute = Parameters<OrganizationIntegrationsResolver["resolve"]>[0];
-
 /**
- * `OrganizationIntegrationsResolver` (an Angular `Resolve` class, registered under that exact id):
- * the class holds the integration catalogue and flag handling, so it is built over the container
- * and only its `organizationId` param read is supplied.
+ * `OrganizationIntegrationsResolver` (registered under that exact id): the class holds the
+ * integration catalogue and flag handling, so it is built over the container and given the route
+ * params.
  */
 export function organizationIntegrationsResolver(locator: ServiceLocator): WebResolver {
   return ({ params }) => {
@@ -214,10 +213,7 @@ export function organizationIntegrationsResolver(locator: ServiceLocator): WebRe
       locator.get(OrganizationIntegrationService),
       locator.get(IntegrationStateService),
     );
-    const route = {
-      paramMap: { get: (key: string) => params[key] ?? null },
-    } as unknown as OrganizationIntegrationsRoute;
-    return resolver.resolve(route);
+    return resolver.resolve({ paramMap: convertToAppParamMap(params) });
   };
 }
 

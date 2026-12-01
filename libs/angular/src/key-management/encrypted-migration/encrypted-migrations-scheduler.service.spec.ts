@@ -1,4 +1,3 @@
-import { Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -6,6 +5,7 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { EncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/encrypted-migrator.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SingleUserState, StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { mockAccountInfoWith, FakeAccountService } from "@bitwarden/common/spec";
@@ -43,7 +43,7 @@ describe("DefaultEncryptedMigrationsSchedulerService", () => {
   const mockToastService = mock<ToastService>();
   const mockI18nService = mock<I18nService>();
   const mockLogService = mock<LogService>();
-  const mockRouter = mock<Router>();
+  const mockRouter = mock<AppRouter>();
 
   const mockUserId = "test-user-id" as UserId;
   const mockMasterPassword = "test-master-password";
@@ -63,7 +63,7 @@ describe("DefaultEncryptedMigrationsSchedulerService", () => {
 
     jest.spyOn(PromptMigrationPasswordComponent, "open").mockReturnValue(mockDialogRef as any);
     mockI18nService.t.mockReturnValue("translated_migrationsFailed");
-    (mockRouter as any)["events"] = of({ url: "/vault" }) as any;
+    (mockRouter as any)["navigationEnd$"] = of("/vault");
 
     service = new DefaultEncryptedMigrationsSchedulerService(
       mockSyncService,

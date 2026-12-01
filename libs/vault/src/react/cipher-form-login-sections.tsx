@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { ChangeEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { filter, lastValueFrom, map, NEVER, of } from "rxjs";
 
@@ -39,7 +38,13 @@ import {
   useDialogData,
   useDialogRef,
 } from "@bitwarden/react-components";
-import { useI18n, useObservable, useOptionalService, useService } from "@bitwarden/react-core";
+import {
+  formatLocaleDate,
+  useI18n,
+  useObservable,
+  useOptionalService,
+  useService,
+} from "@bitwarden/react-core";
 
 import { CipherFormGenerationService } from "../cipher-form/abstractions/cipher-form-generation.service";
 import { TotpCaptureService } from "../cipher-form/abstractions/totp-capture.service";
@@ -316,7 +321,7 @@ export function LoginDetailsSection() {
 
   const creationDate = fido2Credentials?.[0]?.creationDate;
   const passkeyValue = `${t("dateCreated")} ${
-    creationDate == null ? "" : formatDate(creationDate, "short", i18n.translationLocale)
+    creationDate == null ? "" : formatLocaleDate(creationDate, "short", i18n.translationLocale)
   }`;
 
   return (

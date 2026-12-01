@@ -10,11 +10,9 @@ import {
 } from "@bitwarden/web-vault/app/billing/warnings/types";
 
 import { SharedModule } from "../../../shared";
-import {
-  BillingAddressControls,
-  getBillingAddressFromControls,
-} from "../billing-address-controls";
 import { BillingAddress, findTaxIdTypeByValue, selectableCountries, taxIdTypes } from "../types";
+
+import { BillingAddressControls, getBillingAddressFromControls } from "./billing-address-controls";
 
 export type { BillingAddressControls };
 export { getBillingAddressFromControls };

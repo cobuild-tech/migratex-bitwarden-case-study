@@ -32,6 +32,8 @@ export {
 export { ReactRouterNavigationProvider } from "./react-router-navigation";
 export { ReactAppProviders } from "./react-app-providers";
 export * from "./formatting";
+export { formatLocaleCurrency, formatLocaleDate } from "./locale-format";
+export type { LocaleDateInput } from "./locale-format";
 export * from "./anon-layout-wrapper-data";
 export {
   createWebHashRouter,

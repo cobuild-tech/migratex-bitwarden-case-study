@@ -1,6 +1,5 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Router } from "@angular/router";
 import { firstValueFrom, Observable, ReplaySubject } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -10,6 +9,7 @@ import {
   RegionConfig,
   Urls,
 } from "@bitwarden/common/platform/abstractions/environment.service";
+import { AppRouter } from "@bitwarden/common/platform/navigation";
 import {
   CloudEnvironment,
   DefaultEnvironmentService,
@@ -35,7 +35,7 @@ export class WebEnvironmentService extends DefaultEnvironmentService {
     stateProvider: StateProvider,
     accountService: AccountService,
     additionalRegionConfigs: WebRegionConfig[] = [],
-    private router: Router,
+    private router: AppRouter,
     private envUrls: Urls,
   ) {
     super(stateProvider, accountService, additionalRegionConfigs);
