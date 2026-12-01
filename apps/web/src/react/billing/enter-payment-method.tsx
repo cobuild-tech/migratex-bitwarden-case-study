@@ -15,7 +15,7 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
 
-import { BraintreeService } from "../../app/billing/services";
+import { BraintreeService } from "../../app/billing/services/braintree.service";
 import { StripeService } from "../../app/billing/services/stripe.service";
 import {
   AccountCreditPaymentMethod,

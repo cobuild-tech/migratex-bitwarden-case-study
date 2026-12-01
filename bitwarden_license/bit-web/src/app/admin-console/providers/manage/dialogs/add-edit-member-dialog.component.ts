@@ -23,20 +23,12 @@ import {
   ToastService,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
 
-export type AddEditMemberDialogParams = {
-  providerId: string;
-  user?: ProviderUser;
-};
-
-// FIXME: update to use a const object instead of a typescript enum
-// eslint-disable-next-line @bitwarden/platform/no-enums
-export enum AddEditMemberDialogResultType {
-  Closed = "closed",
-  Deleted = "deleted",
-  Saved = "saved",
-}
+import {
+  AddEditMemberDialogParams,
+  AddEditMemberDialogResultType,
+} from "./add-edit-member-dialog.types";
+export * from "./add-edit-member-dialog.types";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection

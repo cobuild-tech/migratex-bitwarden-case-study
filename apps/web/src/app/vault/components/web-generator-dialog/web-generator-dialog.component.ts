@@ -4,7 +4,6 @@ import { CommonModule } from "@angular/common";
 import { Component, Inject } from "@angular/core";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
 import {
   DIALOG_DATA,
   DialogConfig,
@@ -17,22 +16,12 @@ import { AlgorithmInfo } from "@bitwarden/generator-core";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CipherFormGeneratorComponent } from "@bitwarden/vault";
 
-export interface WebVaultGeneratorDialogParams {
-  type: "password" | "username";
-  uri?: string;
-}
-
-export interface WebVaultGeneratorDialogResult {
-  action: WebVaultGeneratorDialogAction;
-  generatedValue?: string;
-}
-
-export const WebVaultGeneratorDialogAction = {
-  Selected: "selected",
-  Canceled: "canceled",
-} as const;
-
-type WebVaultGeneratorDialogAction = UnionOfValues<typeof WebVaultGeneratorDialogAction>;
+import {
+  WebVaultGeneratorDialogAction,
+  WebVaultGeneratorDialogParams,
+  WebVaultGeneratorDialogResult,
+} from "./web-generator-dialog.types";
+export * from "./web-generator-dialog.types";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection

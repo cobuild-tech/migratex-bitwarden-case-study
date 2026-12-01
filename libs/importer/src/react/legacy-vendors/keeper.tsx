@@ -27,7 +27,7 @@ import {
 } from "@bitwarden/react-components";
 import { useI18n, useService } from "@bitwarden/react-core";
 
-import { KeeperImportMethod } from "../../components/keeper/import-keeper.component";
+import type { KeeperImportMethod } from "../../components/keeper/import-keeper.component";
 import { KEEPER_REGION_OPTIONS } from "../../components/keeper/keeper-region-options";
 import { KeeperSsoTabMonitor } from "../../components/keeper/services/keeper-sso-tab-monitor";
 import {
