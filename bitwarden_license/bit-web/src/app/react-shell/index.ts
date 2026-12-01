@@ -2,7 +2,7 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { DialogService } from "@bitwarden/react-components";
 import { ContainerProviderInput } from "@bitwarden/react-core";
 import { BitReactShell } from "@bitwarden/web-react/start";
 import { routerBoundRootServiceProviders } from "@bitwarden/web-vault/react/shell-flip/router-seams/router-bound-root-services";

@@ -10,7 +10,7 @@ import {
   SecretsManagerPlanFeaturesResponse,
 } from "@bitwarden/common/billing/models/response/plan.response";
 
-import { PricingSummaryData } from "../shared/pricing-summary/pricing-summary.component";
+import { PricingSummaryData } from "../shared/pricing-summary/pricing-summary.types";
 
 import { PricingSummaryService } from "./pricing-summary.service";
 

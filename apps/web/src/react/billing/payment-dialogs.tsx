@@ -7,12 +7,16 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import {
   Button,
   Callout,
+  CalloutTypes,
   Dialog,
+  DialogRef,
+  DialogService,
   FormControl,
   FormControlGroup,
   FormField,
   Input,
   RadioInput,
+  SubmitForm,
   ToastService,
   useDialogData,
   useDialogRef,
@@ -185,6 +189,67 @@ export function ChangePaymentMethodDialog() {
         />
       </Dialog>
     </form>
+  );
+}
+
+export type RequirePaymentMethodDialogData = {
+  subscriber: BitwardenSubscriber;
+  callout: { type: CalloutTypes; title: string; message: string };
+};
+/** `SubmitPaymentMethodDialogResult` */
+export type RequirePaymentMethodDialogResult = ChangePaymentMethodDialogResult;
+
+/** `RequirePaymentMethodDialogComponent.open`: the dialog cannot be dismissed without saving. */
+export function openRequirePaymentMethodDialog(
+  dialogService: DialogService,
+  data: RequirePaymentMethodDialogData,
+): DialogRef<RequirePaymentMethodDialogResult, RequirePaymentMethodDialogData> {
+  return dialogService.open<RequirePaymentMethodDialogResult, RequirePaymentMethodDialogData>(
+    RequirePaymentMethodDialog,
+    { data, disableClose: true },
+  );
+}
+
+/** React port of `RequirePaymentMethodDialogComponent`. */
+export function RequirePaymentMethodDialog() {
+  const data = useDialogData<RequirePaymentMethodDialogData>();
+  const ref = useDialogRef<RequirePaymentMethodDialogResult>();
+  const { t } = useI18n();
+  const i18n = useService(I18nService);
+  const billing = useService(SubscriberBillingClient);
+  const toast = useService(ToastService);
+  const input = useRef<EnterPaymentMethodHandle>(null);
+  const [fields, setFields] = useState<PaymentMethodFields>(emptyPaymentMethod);
+  const submit = async () => {
+    if (!input.current?.validate()) return;
+    const paymentMethod = await input.current.tokenize();
+    if (!paymentMethod) return;
+    const address = fields.type === "payPal" ? null : fields.billingAddress;
+    const result = await billing.updatePaymentMethod(data.subscriber, paymentMethod, address);
+    if (result.type === "success") {
+      toast.showToast({ variant: "success", title: "", message: i18n.t("paymentMethodUpdated") });
+      await ref.close({ type: "success", paymentMethod: result.value });
+    } else {
+      toast.showToast({ variant: "error", title: "", message: result.message });
+      await ref.close({ type: "error" });
+    }
+  };
+  return (
+    <SubmitForm onSubmit={submit}>
+      <Dialog
+        titleContent={<span className="tw-font-medium">{t("addPaymentMethod")}</span>}
+        footer={
+          <Button type="submit" buttonType="primary" formButton>
+            {t("save")}
+          </Button>
+        }
+      >
+        <Callout type={data.callout.type} title={data.callout.title}>
+          {data.callout.message}
+        </Callout>
+        <EnterPaymentMethod ref={input} value={fields} onChange={setFields} includeBillingAddress />
+      </Dialog>
+    </SubmitForm>
   );
 }
 

@@ -10,14 +10,14 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync/sync.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogRef, DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { DialogRef, DialogService } from "@bitwarden/react-components";
 import { BILLING_DISK_LOCAL, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import {
-  UnifiedUpgradeDialogComponent,
+  openUnifiedUpgradeDialog,
   UnifiedUpgradeDialogResult,
   UnifiedUpgradeDialogStatus,
-} from "../unified-upgrade-dialog/unified-upgrade-dialog.component";
+} from "../../../../../react/billing/unified-upgrade-dialog";
 
 // State key for tracking premium modal dismissal
 export const PREMIUM_MODAL_DISMISSED_KEY = new UserKeyDefinition<boolean>(
@@ -96,9 +96,7 @@ export class UnifiedUpgradePromptService {
       return null;
     }
 
-    this.unifiedUpgradeDialogRef = UnifiedUpgradeDialogComponent.open(this.dialogService, {
-      data: { account },
-    });
+    this.unifiedUpgradeDialogRef = openUnifiedUpgradeDialog(this.dialogService, { account });
 
     const result = await firstValueFrom(this.unifiedUpgradeDialogRef.closed);
     this.unifiedUpgradeDialogRef = null;

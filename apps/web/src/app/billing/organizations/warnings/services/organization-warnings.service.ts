@@ -30,9 +30,9 @@ import { TaxIdWarningType } from "@bitwarden/web-vault/app/billing/warnings/type
 
 import { openReactChangePlanDialog } from "../../../../../react/billing/change-plan-dialog";
 import {
+  openTrialPaymentDialog,
   TRIAL_PAYMENT_METHOD_DIALOG_RESULT_TYPE,
-  TrialPaymentDialogComponent,
-} from "../../../shared/trial-payment-dialog/trial-payment-dialog.component";
+} from "../../../../../react/billing/trial-payment-dialog";
 import {
   OrganizationFreeTrialWarning,
   OrganizationResellerRenewalWarning,
@@ -272,12 +272,10 @@ export class OrganizationWarningsService {
           organization.id,
         );
 
-        const dialogRef = TrialPaymentDialogComponent.open(this.dialogService as never, {
-          data: {
-            organizationId: organization.id,
-            subscription: organizationSubscriptionResponse,
-            productTierType: organization?.productTierType,
-          },
+        const dialogRef = openTrialPaymentDialog(this.dialogService, {
+          organizationId: organization.id,
+          subscription: organizationSubscriptionResponse,
+          productTierType: organization?.productTierType,
         });
 
         const result = await lastValueFrom(dialogRef.closed);

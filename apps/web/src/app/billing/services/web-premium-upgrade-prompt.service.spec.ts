@@ -6,12 +6,13 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogRef, DialogService } from "@bitwarden/components";
+import { DialogRef } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/react-components";
 import { VaultItemDialogResult } from "@bitwarden/vault";
 import {
-  UnifiedUpgradeDialogComponent,
+  UnifiedUpgradeDialog,
   UnifiedUpgradeDialogStatus,
-} from "@bitwarden/web-vault/app/billing/individual/upgrade/unified-upgrade-dialog/unified-upgrade-dialog.component";
+} from "@bitwarden/web-vault/react/billing/unified-upgrade-dialog";
 import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import { WebVaultPremiumUpgradePromptService } from "./web-premium-upgrade-prompt.service";
@@ -29,6 +30,7 @@ describe("WebVaultPremiumUpgradePromptService", () => {
   beforeEach(() => {
     dialogServiceMock = {
       openSimpleDialog: jest.fn(),
+      open: jest.fn(),
     } as unknown as jest.Mocked<DialogService>;
 
     accountServiceMock = {
@@ -108,13 +110,11 @@ describe("WebVaultPremiumUpgradePromptService", () => {
       closed: of({ status: UnifiedUpgradeDialogStatus.Closed }),
       close: jest.fn(),
     } as any;
-    const openSpy = jest
-      .spyOn(UnifiedUpgradeDialogComponent, "open")
-      .mockReturnValue(unifiedDialogRefMock);
+    const openSpy = dialogServiceMock.open.mockReturnValue(unifiedDialogRefMock);
 
     await service.promptForPremium();
 
-    expect(openSpy).toHaveBeenCalledWith(dialogServiceMock, {
+    expect(openSpy).toHaveBeenCalledWith(UnifiedUpgradeDialog, {
       data: {
         account: { id: "user-123" },
         planSelectionStepTitleOverride: "upgradeYourPlan",
@@ -122,8 +122,6 @@ describe("WebVaultPremiumUpgradePromptService", () => {
       },
     });
     expect(dialogServiceMock.openSimpleDialog).not.toHaveBeenCalled();
-
-    openSpy.mockRestore();
   });
 
   it("does not navigate or close dialog if upgrade is no action is taken", async () => {
@@ -143,11 +141,11 @@ describe("WebVaultPremiumUpgradePromptService", () => {
         closed: of({ status: UnifiedUpgradeDialogStatus.Closed }),
         close: jest.fn(),
       } as any;
-      jest.spyOn(UnifiedUpgradeDialogComponent, "open").mockReturnValue(unifiedDialogRefMock);
+      dialogServiceMock.open.mockReturnValue(unifiedDialogRefMock);
 
       await service.promptForPremium();
 
-      expect(UnifiedUpgradeDialogComponent.open).not.toHaveBeenCalled();
+      expect(dialogServiceMock.open).not.toHaveBeenCalled();
       expect(dialogServiceMock.openSimpleDialog).not.toHaveBeenCalled();
       expect(routerMock.navigate).not.toHaveBeenCalled();
     });
@@ -184,11 +182,11 @@ describe("WebVaultPremiumUpgradePromptService", () => {
           closed: of({ status: UnifiedUpgradeDialogStatus.UpgradedToPremium }),
           close: jest.fn(),
         } as any;
-        jest.spyOn(UnifiedUpgradeDialogComponent, "open").mockReturnValue(unifiedDialogRefMock);
+        dialogServiceMock.open.mockReturnValue(unifiedDialogRefMock);
 
         await service.promptForPremium();
 
-        expect(UnifiedUpgradeDialogComponent.open).toHaveBeenCalledWith(dialogServiceMock, {
+        expect(dialogServiceMock.open).toHaveBeenCalledWith(UnifiedUpgradeDialog, {
           data: {
             account: { id: "user-123" },
             planSelectionStepTitleOverride: "upgradeYourPlan",
@@ -203,11 +201,11 @@ describe("WebVaultPremiumUpgradePromptService", () => {
           closed: of({ status: UnifiedUpgradeDialogStatus.UpgradedToFamilies }),
           close: jest.fn(),
         } as any;
-        jest.spyOn(UnifiedUpgradeDialogComponent, "open").mockReturnValue(unifiedDialogRefMock);
+        dialogServiceMock.open.mockReturnValue(unifiedDialogRefMock);
 
         await service.promptForPremium();
 
-        expect(UnifiedUpgradeDialogComponent.open).toHaveBeenCalledWith(dialogServiceMock, {
+        expect(dialogServiceMock.open).toHaveBeenCalledWith(UnifiedUpgradeDialog, {
           data: {
             account: { id: "user-123" },
             planSelectionStepTitleOverride: "upgradeYourPlan",
@@ -222,11 +220,11 @@ describe("WebVaultPremiumUpgradePromptService", () => {
           closed: of({ status: UnifiedUpgradeDialogStatus.Closed }),
           close: jest.fn(),
         } as any;
-        jest.spyOn(UnifiedUpgradeDialogComponent, "open").mockReturnValue(unifiedDialogRefMock);
+        dialogServiceMock.open.mockReturnValue(unifiedDialogRefMock);
 
         await service.promptForPremium();
 
-        expect(UnifiedUpgradeDialogComponent.open).toHaveBeenCalledWith(dialogServiceMock, {
+        expect(dialogServiceMock.open).toHaveBeenCalledWith(UnifiedUpgradeDialog, {
           data: {
             account: { id: "user-123" },
             planSelectionStepTitleOverride: "upgradeYourPlan",
@@ -240,7 +238,7 @@ describe("WebVaultPremiumUpgradePromptService", () => {
         const organizationId = "test-org-id" as OrganizationId;
         dialogServiceMock.openSimpleDialog.mockReturnValue(lastValueFrom(of(true)));
 
-        const openSpy = jest.spyOn(UnifiedUpgradeDialogComponent, "open");
+        const openSpy = dialogServiceMock.open;
         openSpy.mockClear();
 
         await service.promptForPremium(organizationId);

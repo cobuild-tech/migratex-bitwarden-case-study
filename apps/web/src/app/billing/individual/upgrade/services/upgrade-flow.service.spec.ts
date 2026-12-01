@@ -7,14 +7,15 @@ import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogRef, DialogService } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/react-components";
 import { StateProvider } from "@bitwarden/state";
 import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
 import {
+  UnifiedUpgradeDialog,
   UnifiedUpgradeDialogResult,
   UnifiedUpgradeDialogStatus,
-} from "../unified-upgrade-dialog/unified-upgrade-dialog.component";
+} from "../../../../../react/billing/unified-upgrade-dialog";
 
 import { UPGRADE_CALLOUT_DISMISSED_KEY, UpgradeFlowService } from "./upgrade-flow.service";
 
@@ -37,7 +38,7 @@ describe("UpgradeFlowService", () => {
   };
 
   const dialogRefClosingWith = (result: UnifiedUpgradeDialogResult) =>
-    ({ closed: of(result) }) as unknown as DialogRef<UnifiedUpgradeDialogResult>;
+    ({ closed: of(result) }) as unknown as DialogRef<unknown>;
 
   beforeEach(() => {
     mockDialogService = mock<DialogService>();
@@ -95,7 +96,7 @@ describe("UpgradeFlowService", () => {
       await service.upgrade();
 
       expect(mockDialogService.open).toHaveBeenCalledWith(
-        expect.anything(),
+        UnifiedUpgradeDialog,
         expect.objectContaining({
           data: {
             account: mockAccount,

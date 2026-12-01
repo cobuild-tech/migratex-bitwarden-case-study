@@ -201,7 +201,6 @@ describe("UpgradePaymentService", () => {
         mockOrganizationService,
         mockAccountService,
         mockSubscriberBillingClient,
-        mockConfigService,
       );
 
       // Act & Assert
@@ -254,7 +253,6 @@ describe("UpgradePaymentService", () => {
         mockOrganizationService,
         mockAccountService,
         mockSubscriberBillingClient,
-        mockConfigService,
       );
 
       // Act & Assert
@@ -289,7 +287,6 @@ describe("UpgradePaymentService", () => {
         mockOrganizationService,
         mockAccountService,
         mockSubscriberBillingClient,
-        mockConfigService,
       );
 
       // Act & Assert
@@ -325,7 +322,6 @@ describe("UpgradePaymentService", () => {
         mockOrganizationService,
         mockAccountService,
         mockSubscriberBillingClient,
-        mockConfigService,
       );
 
       // Act & Assert
@@ -351,7 +347,6 @@ describe("UpgradePaymentService", () => {
         mockOrganizationService,
         mockAccountService,
         mockSubscriberBillingClient,
-        mockConfigService,
       );
       // Act & Assert
       service?.accountCredit$.subscribe({
@@ -407,7 +402,6 @@ describe("UpgradePaymentService", () => {
         mockOrganizationService,
         mockAccountService,
         mockSubscriberBillingClient,
-        mockConfigService,
       );
 
       // Act & Assert

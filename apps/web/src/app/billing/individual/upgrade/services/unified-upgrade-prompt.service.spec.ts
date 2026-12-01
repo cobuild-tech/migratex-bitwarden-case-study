@@ -9,13 +9,13 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-settings";
 import { SyncService } from "@bitwarden/common/platform/sync/sync.service";
-import { DialogRef, DialogService } from "@bitwarden/components";
+import { DialogRef, DialogService } from "@bitwarden/react-components";
 import { StateProvider } from "@bitwarden/state";
 
 import {
-  UnifiedUpgradeDialogComponent,
+  UnifiedUpgradeDialog,
   UnifiedUpgradeDialogStatus,
-} from "../unified-upgrade-dialog/unified-upgrade-dialog.component";
+} from "../../../../../react/billing/unified-upgrade-dialog";
 
 import {
   UnifiedUpgradePromptService,
@@ -28,7 +28,6 @@ describe("UnifiedUpgradePromptService", () => {
   const mockSyncService = mock<SyncService>();
   const mockDialogService = mock<DialogService>();
   const mockOrganizationService = mock<OrganizationService>();
-  const mockDialogOpen = jest.spyOn(UnifiedUpgradeDialogComponent, "open");
   const mockPlatformUtilsService = mock<PlatformUtilsService>();
   const mockStateProvider = mock<StateProvider>();
   const mockLogService = mock<LogService>();
@@ -51,7 +50,7 @@ describe("UnifiedUpgradePromptService", () => {
   // Mock the open method of a dialog component to return the provided DialogRefs
   // Supports multiple calls by returning different refs in sequence
   function mockDialogOpenMethod(...refs: DialogRef<any>[]) {
-    refs.forEach((ref) => mockDialogOpen.mockReturnValueOnce(ref));
+    refs.forEach((ref) => mockDialogService.open.mockReturnValueOnce(ref as DialogRef<unknown>));
   }
 
   function setupTestService() {
@@ -91,7 +90,7 @@ describe("UnifiedUpgradePromptService", () => {
     beforeEach(() => {
       accountSubject.next(mockAccount); // Reset account to mockAccount
       mockAccountService.activeAccount$ = accountSubject.asObservable();
-      mockDialogOpen.mockReset();
+      mockDialogService.open.mockReset();
       mockReset(mockDialogService);
       mockReset(mockSyncService);
       mockReset(mockOrganizationService);
@@ -138,7 +137,7 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Assert
       expect(result).toBeNull();
-      expect(mockDialogOpen).not.toHaveBeenCalled();
+      expect(mockDialogService.open).not.toHaveBeenCalled();
     });
 
     it("should not show dialog when user has any organization membership", async () => {
@@ -153,7 +152,7 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Assert
       expect(result).toBeNull();
-      expect(mockDialogOpen).not.toHaveBeenCalled();
+      expect(mockDialogService.open).not.toHaveBeenCalled();
     });
 
     it("should not show dialog when showUpsell returns false", async () => {
@@ -168,7 +167,7 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Assert
       expect(result).toBeNull();
-      expect(mockDialogOpen).not.toHaveBeenCalled();
+      expect(mockDialogService.open).not.toHaveBeenCalled();
     });
 
     it("should show dialog when all conditions are met", async () => {
@@ -186,7 +185,9 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Assert
       expect(result).toEqual(expectedResult);
-      expect(mockDialogOpen).toHaveBeenCalled();
+      expect(mockDialogService.open).toHaveBeenCalledWith(UnifiedUpgradeDialog, {
+        data: { account: mockAccount },
+      });
     });
 
     it("should not show dialog when account is null/undefined", async () => {
@@ -199,7 +200,7 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Assert
       expect(result).toBeNull();
-      expect(mockDialogOpen).not.toHaveBeenCalled();
+      expect(mockDialogService.open).not.toHaveBeenCalled();
     });
 
     it("should not show dialog when showUpsell returns false due to unavailable profile data", async () => {
@@ -215,7 +216,7 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Assert
       expect(result).toBeNull();
-      expect(mockDialogOpen).not.toHaveBeenCalled();
+      expect(mockDialogService.open).not.toHaveBeenCalled();
     });
 
     it("should not show dialog when running in self-hosted environment", async () => {
@@ -228,7 +229,7 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Assert
       expect(result).toBeNull();
-      expect(mockDialogOpen).not.toHaveBeenCalled();
+      expect(mockDialogService.open).not.toHaveBeenCalled();
     });
 
     it("should not show dialog when user has previously dismissed the modal", async () => {
@@ -244,7 +245,7 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Assert
       expect(result).toBeNull();
-      expect(mockDialogOpen).not.toHaveBeenCalled();
+      expect(mockDialogService.open).not.toHaveBeenCalled();
     });
 
     it("should save dismissal state when user closes the dialog", async () => {
@@ -297,7 +298,7 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Assert
       expect(result).toBeNull();
-      expect(mockDialogOpen).not.toHaveBeenCalled();
+      expect(mockDialogService.open).not.toHaveBeenCalled();
     });
   });
 });

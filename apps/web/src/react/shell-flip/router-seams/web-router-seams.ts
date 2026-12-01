@@ -20,11 +20,11 @@ import { AppActivatedRoute, AppRouter } from "@bitwarden/common/platform/navigat
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync/sync.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 import { ToastService } from "@bitwarden/components/toast/toast.service";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 // eslint-disable-next-line no-restricted-imports
 import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
+import { DialogService } from "@bitwarden/react-components";
 import { WebLoginComponentService } from "@bitwarden/web-vault/app/auth/core/services/login/web-login-component.service";
 import { WebVaultPremiumUpgradePromptService } from "@bitwarden/web-vault/app/billing/services/web-premium-upgrade-prompt.service";
 // eslint-disable-next-line no-restricted-imports

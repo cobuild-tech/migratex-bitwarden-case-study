@@ -5,13 +5,13 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { AppRouter } from "@bitwarden/common/platform/navigation";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
+import { DialogService } from "@bitwarden/react-components";
 import { BILLING_DISK_LOCAL, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import {
-  UnifiedUpgradeDialogComponent,
+  openUnifiedUpgradeDialog,
   UnifiedUpgradeDialogStatus,
-} from "../unified-upgrade-dialog/unified-upgrade-dialog.component";
+} from "../../../../../react/billing/unified-upgrade-dialog";
 
 const SELF_HOST_SUBSCRIPTION_URL = "/settings/subscription/premium";
 
@@ -72,12 +72,10 @@ export class UpgradeFlowService {
       return;
     }
 
-    const dialogRef = UnifiedUpgradeDialogComponent.open(this.dialogService, {
-      data: {
-        account,
-        planSelectionStepTitleOverride: "upgradeYourPlan",
-        hideContinueWithoutUpgradingButton: true,
-      },
+    const dialogRef = openUnifiedUpgradeDialog(this.dialogService, {
+      account,
+      planSelectionStepTitleOverride: "upgradeYourPlan",
+      hideContinueWithoutUpgradingButton: true,
     });
 
     const result = await lastValueFrom(dialogRef.closed);
