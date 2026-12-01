@@ -2,7 +2,10 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ServiceLocator, WebGuard } from "@bitwarden/react-core";
-import { RouterService } from "@bitwarden/web-vault/app/core";
+
+// Deep path: the `app/core` barrel also exports the Angular `CoreModule`.
+// eslint-disable-next-line no-restricted-imports
+import { RouterService } from "../../../app/core/router.service";
 
 import { routerPath } from "./route-request";
 

@@ -32,16 +32,6 @@
   ],
   "bitWeb": [
     "bitwarden_license/bit-web/src/app/admin-console/policies/policy-edit-definitions/automatic-app-login.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/access-intelligence/activity/period-selector/period-selector.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/access-intelligence/activity/trend-widget/trend-widget.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/access-intelligence/all-applications/applications.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/access-intelligence/shared/app-table-row-scrollable-m11.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/access-intelligence/v2/activity-tab/new-applications-dialog-v2/new-applications-dialog-v2.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/access-intelligence/v2/activity-tab/new-applications-dialog-v2/review-applications-view-v2/review-applications-view-v2.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/access-intelligence/v2/activity-tab/password-change-metric-v2/password-change-metric-v2.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/access-intelligence/v2/applications-tab/applications-tab.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/access-intelligence/v2/shared/applications-table-v2/applications-table-v2.component.spec.ts",
-    "bitwarden_license/bit-web/src/app/dirt/shared/line-chart.component.spec.ts",
     "bitwarden_license/bit-web/src/app/key-management/policies/session-timeout-confirmation-never.component.spec.ts",
     "bitwarden_license/bit-web/src/app/key-management/policies/session-timeout.component.spec.ts"
   ]

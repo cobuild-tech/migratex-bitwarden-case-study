@@ -9,7 +9,10 @@ import {
 import { jslibSafeProviders } from "@bitwarden/angular/services/jslib-providers";
 import { LazyServiceResolver } from "@bitwarden/angular/services/lazy-service-resolver";
 import { ContainerProviderInput, ServiceContainer } from "@bitwarden/react-core";
-import { webSafeProviders } from "@bitwarden/web-vault/app/core";
+
+// Deep path: the `app/core` barrel also exports the Angular `CoreModule`.
+// eslint-disable-next-line no-restricted-imports
+import { webSafeProviders } from "../../app/core/web-providers";
 
 import { reactContainerProviders } from "./react-container-providers";
 import { ROOT_INJECTABLE_SERVICE_PROVIDERS } from "./root-injectable-services";

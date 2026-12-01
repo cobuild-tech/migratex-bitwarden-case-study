@@ -5,7 +5,7 @@ import { RiskInsightsEnrichedData } from "@bitwarden/bit-common/dirt/reports/ris
 import { RiskInsightsDataService } from "@bitwarden/bit-common/dirt/reports/risk-insights/services/view/risk-insights-data.service";
 import { TableDataSource } from "@bitwarden/react-components";
 
-import type { ApplicationTableDataSource } from "./app-table-row-scrollable.component";
+import type { ApplicationTableDataSource } from "./app-table-row-scrollable.types";
 
 /**
  * The v1 application tables' report subscription (`enrichedReportData$` /

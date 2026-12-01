@@ -18,17 +18,17 @@ import {
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
 import { ToastService } from "@bitwarden/components/toast/toast.service";
+import { CipherFormConfig } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
+import { DefaultCipherFormConfigService } from "@bitwarden/vault/cipher-form/services/default-cipher-form-config.service";
+import { DecryptionFailureDialogComponent } from "@bitwarden/vault/components/decryption-failure-dialog/decryption-failure-dialog.component";
+import { PasswordRepromptService } from "@bitwarden/vault/services/password-reprompt.service";
 import {
-  DecryptionFailureDialogComponent,
-  PasswordRepromptService,
   VaultItemDialogComponent,
   VaultItemDialogMode,
   VaultItemDialogResult,
-} from "@bitwarden/vault";
-import { CipherFormConfig } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-config.service";
-import { DefaultCipherFormConfigService } from "@bitwarden/vault/cipher-form/services/default-cipher-form-config.service";
+} from "@bitwarden/vault/vault-item-dialog/vault-item-dialog.component";
 
-import { AssignCollectionsWebComponent } from "../components/assign-collections";
+import { AssignCollectionsWebComponent } from "../components/assign-collections/assign-collections-web.component";
 import { ItemDeepLink, ItemDeepLinkAction } from "../utils/item-deep-link";
 
 /**

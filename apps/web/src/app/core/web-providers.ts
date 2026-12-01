@@ -137,15 +137,14 @@ import {
 } from "@bitwarden/legacy-crypto";
 import { OrganizationInviteLinkApiService } from "@bitwarden/organization-invite-link";
 import { SerializedMemoryStorageService } from "@bitwarden/storage-core";
-import {
-  SHARE_ITEM_PRESENTER,
-  SHARE_PASSWORD_REPROMPT,
-  ShareButtonComponent,
-  ShareItemDrawerPresenter,
-} from "@bitwarden/tools-share";
+import { ShareButtonComponent } from "@bitwarden/tools-share/components/share-button/share-button.component";
+import { ShareItemDrawerPresenter } from "@bitwarden/tools-share/services/share-item-drawer.presenter";
+import { SHARE_ITEM_PRESENTER } from "@bitwarden/tools-share/tokens/share-item-presenter.token";
+import { SHARE_PASSWORD_REPROMPT } from "@bitwarden/tools-share/tokens/share-password-reprompt.token";
 import { LockService, UnlockService } from "@bitwarden/unlock";
 import { CipherFormGenerationService } from "@bitwarden/vault/cipher-form/abstractions/cipher-form-generation.service";
-import { VFO1_FILTERS_STEP ,
+import {
+  VFO1_FILTERS_STEP,
   VFO1_SHARED_FOLDERS_STEP,
   VFO1_SWITCH_PRODUCTS_STEP,
   VFO1_VAULT_LIST_STEP,

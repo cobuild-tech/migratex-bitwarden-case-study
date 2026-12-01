@@ -20,7 +20,7 @@ import { useI18n, useNavigate, useRouteHref, useService } from "@bitwarden/react
 import { RoutedVaultFilterModel } from "@bitwarden/vault/models/routed-vault-filter.model";
 import { NewCipherMenu } from "@bitwarden/vault/react/new-item-menu";
 
-import { CollectionDialogTabType } from "../../../app/admin-console/organizations/shared/components/collection-dialog";
+import { CollectionDialogTabType } from "../../../app/admin-console/organizations/shared/components/collection-dialog/collection-dialog.models";
 import { WebHeader } from "../../web-header";
 import { useVfo1Enabled } from "../access-selector/access-selector";
 

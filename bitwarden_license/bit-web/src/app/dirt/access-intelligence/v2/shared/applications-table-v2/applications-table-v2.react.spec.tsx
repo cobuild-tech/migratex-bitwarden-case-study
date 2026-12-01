@@ -6,7 +6,7 @@ import { renderWithServices } from "@bitwarden/web-vault/react/billing/billing-t
 
 import { mockComputedStyle } from "../../../onboarding/dialog-test-utils.react";
 
-import type { ApplicationTableRowV2 } from "./applications-table-v2.component";
+import type { ApplicationTableRowV2 } from "./applications-table-v2.types";
 import { ApplicationsTableV2, ApplicationsTableV2Props } from "./applications-table-v2.react";
 
 beforeAll(mockComputedStyle);
