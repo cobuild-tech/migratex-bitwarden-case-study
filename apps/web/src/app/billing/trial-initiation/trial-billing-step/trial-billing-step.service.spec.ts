@@ -1,5 +1,5 @@
 import { mock, mockReset } from "jest-mock-extended";
-import { of } from "rxjs";
+import { firstValueFrom, of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationResponse } from "@bitwarden/common/admin-console/models/response/organization.response";
@@ -70,6 +70,17 @@ describe("TrialBillingStepService", () => {
     ]);
 
     sut = injector.get(TrialBillingStepService);
+  });
+
+  describe("plans", () => {
+    it("does not request the plans until prices are first read, then requests them once", async () => {
+      expect(mockApiService.getPlans).not.toHaveBeenCalled();
+
+      await firstValueFrom(sut.getPrices$("passwordManager", "families"));
+      await firstValueFrom(sut.getPrices$("passwordManager", "families"));
+
+      expect(mockApiService.getPlans).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("getCosts", () => {

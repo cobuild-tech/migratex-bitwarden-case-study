@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { firstValueFrom, from, map, shareReplay } from "rxjs";
+import { defer, firstValueFrom, map, shareReplay } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationResponse } from "@bitwarden/common/admin-console/models/response/organization.response";
@@ -65,8 +65,10 @@ export class TrialBillingStepService {
     private previewInvoiceClient: PreviewInvoiceClient,
   ) {}
 
-  private plans$ = from(this.apiService.getPlans()).pipe(
-    shareReplay({ bufferSize: 1, refCount: true }),
+  // Deferred: building the service must not start a request (an unsubscribed failure would be an
+  // unhandled rejection). The plans load once, on the first subscription, and are then shared.
+  private plans$ = defer(() => this.apiService.getPlans()).pipe(
+    shareReplay({ bufferSize: 1, refCount: false }),
   );
 
   getPrices$ = (product: Product, tier: Tier) =>
