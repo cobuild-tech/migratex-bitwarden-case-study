@@ -9,7 +9,6 @@ import {
   OrganizationUserInviteRequest,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationManagementPreferencesService } from "@bitwarden/common/admin-console/abstractions/organization-management-preferences/organization-management-preferences.service";
 import {
@@ -23,20 +22,20 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components";
-import { DialogService as ReactDialogService } from "@bitwarden/react-components";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { DialogService as ReactDialogService } from "@bitwarden/react-components";
 import { OrganizationUserBulkResponse, OrganizationUserId } from "@bitwarden/sdk-internal";
 import { TestInjector } from "@bitwarden/web-vault/testing/test-injector";
 
-import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import {
   BulkProgressDialog,
   BulkReinviteFailureDialog,
 } from "../../../../../../react/admin-console/members/bulk-dialogs";
+import { UserConfirmDialog } from "../../../../../../react/admin-console/members/user-confirm-dialog";
+import { OrganizationUserView } from "../../../core/views/organization-user.view";
 
 import { MemberActionsService } from "./member-actions.service";
 import { REQUESTS_PER_BATCH } from "./member-actions.types";
@@ -54,6 +53,11 @@ describe("MemberActionsService", () => {
   const openedWith = (component: unknown) =>
     reactDialogService.open.mock.calls.filter(([c]) => c === component);
   let sdkService: MockProxy<SdkService>;
+  let apiService: MockProxy<ApiService>;
+  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
+  let autoConfirmFingerPrints$: { state$: unknown };
+  /** What the UserConfirmDialog closes with. */
+  let confirmDialogResult: boolean | undefined;
   let membersClient: {
     send_staged_invites: jest.Mock;
     bulk_reinvite: jest.Mock;
@@ -74,9 +78,19 @@ describe("MemberActionsService", () => {
     organizationMetadataService = mock<OrganizationMetadataServiceAbstraction>();
     reactDialogService = mock<ReactDialogService>();
     resendQueue = [];
+    confirmDialogResult = undefined;
     reactDialogService.open.mockImplementation(((component: unknown) => ({
-      closed: of(component === BulkReinviteFailureDialog ? (resendQueue.shift() ?? []) : undefined),
+      closed: of(
+        component === BulkReinviteFailureDialog
+          ? (resendQueue.shift() ?? [])
+          : component === UserConfirmDialog
+            ? confirmDialogResult
+            : undefined,
+      ),
     })) as any);
+    apiService = mock<ApiService>();
+    legacyCompatKeyService = mock<LegacyCompatKeyService>();
+    autoConfirmFingerPrints$ = { state$: of(false) };
 
     membersClient = {
       send_staged_invites: jest.fn(),
@@ -115,16 +129,16 @@ describe("MemberActionsService", () => {
         provide: OrganizationMetadataServiceAbstraction,
         useValue: organizationMetadataService,
       },
-      { provide: ApiService, useValue: mock<ApiService>() },
-      { provide: DialogService, useValue: mock<DialogService>() },
+      { provide: ApiService, useValue: apiService },
       { provide: KeyService, useValue: mock<KeyService>() },
-      { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
+      { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
       { provide: LogService, useValue: mock<LogService>() },
       {
         provide: OrganizationManagementPreferencesService,
-        useValue: mock<OrganizationManagementPreferencesService>(),
+        useValue: {
+          autoConfirmFingerPrints: autoConfirmFingerPrints$,
+        } as unknown as OrganizationManagementPreferencesService,
       },
-      { provide: UserNamePipe, useValue: mock<UserNamePipe>() },
       { provide: ReactDialogService, useValue: reactDialogService },
       { provide: I18nService, useValue: mock<I18nService>() },
       { provide: SdkService, useValue: sdkService },
@@ -466,8 +480,7 @@ describe("MemberActionsService", () => {
     const asUsers = (ids: string[]) => ids.map((id) => ({ id }) as OrganizationUserView);
     const allSent = (ids: string[]) => ids.map((id) => memberOutcome(id));
 
-    beforeEach(() => {
-    });
+    beforeEach(() => {});
 
     it("should process users in a single batch when count equals REQUESTS_PER_BATCH", async () => {
       const ids = memberIds(REQUESTS_PER_BATCH);
@@ -598,10 +611,7 @@ describe("MemberActionsService", () => {
 
       expect(openedWith(BulkReinviteFailureDialog)).toHaveLength(0);
       expect(openedWith(BulkProgressDialog)).toEqual([
-        [
-          BulkProgressDialog,
-          { data: { progress$: expect.anything(), allCount: ids.length } },
-        ],
+        [BulkProgressDialog, { data: { progress$: expect.anything(), allCount: ids.length } }],
       ]);
     });
 
@@ -814,6 +824,52 @@ describe("MemberActionsService", () => {
       await service.removeUser(mockOrganization, userIdToManage);
 
       expect(service.isProcessing()).toBe(false);
+    });
+  });
+  describe("getPublicKeyForConfirm", () => {
+    const publicKeyB64 = "AQID";
+    const user = {
+      id: "org-user-1",
+      userId: userIdToManage,
+      name: "",
+      email: "member@example.com",
+    } as OrganizationUserView;
+
+    beforeEach(() => {
+      apiService.getUserPublicKey.mockResolvedValue({ publicKey: publicKeyB64 } as any);
+      legacyCompatKeyService.getFingerprint.mockResolvedValue(["alpha", "beta"]);
+    });
+
+    it("returns the key without asking when fingerprints are auto-confirmed", async () => {
+      autoConfirmFingerPrints$.state$ = of(true);
+
+      const key = await service.getPublicKeyForConfirm(user);
+
+      expect(Array.from(key!)).toEqual([1, 2, 3]);
+      expect(openedWith(UserConfirmDialog)).toHaveLength(0);
+    });
+
+    it("opens the React confirm dialog with the member's display name", async () => {
+      confirmDialogResult = true;
+
+      const key = await service.getPublicKeyForConfirm(user);
+
+      expect(Array.from(key!)).toEqual([1, 2, 3]);
+      const [[, config]] = openedWith(UserConfirmDialog);
+      expect(config).toEqual({
+        data: {
+          name: "member@example.com",
+          userId: userIdToManage,
+          publicKey: expect.any(Uint8Array),
+        },
+      });
+    });
+
+    it("returns undefined when the dialog is dismissed", async () => {
+      confirmDialogResult = undefined;
+
+      await expect(service.getPublicKeyForConfirm(user)).resolves.toBeUndefined();
+      expect(openedWith(UserConfirmDialog)).toHaveLength(1);
     });
   });
 });

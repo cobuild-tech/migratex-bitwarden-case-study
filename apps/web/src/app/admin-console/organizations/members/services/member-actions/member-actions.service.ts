@@ -23,7 +23,6 @@ import {
   OrganizationUserInviteRequest,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationManagementPreferencesService } from "@bitwarden/common/admin-console/abstractions/organization-management-preferences/organization-management-preferences.service";
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
@@ -40,10 +39,9 @@ import {
 } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components/dialog/dialog.contract";
-import { DialogService as ReactDialogService } from "@bitwarden/react-components";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { DialogService as ReactDialogService } from "@bitwarden/react-components";
 import {
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
@@ -53,12 +51,13 @@ import {
 } from "@bitwarden/sdk-internal";
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
 
-import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import {
   BulkProgressDialog,
   BulkReinviteFailureDialog,
 } from "../../../../../../react/admin-console/members/bulk-dialogs";
-import { UserConfirmComponent } from "../../../manage/user-confirm.component";
+import { memberName } from "../../../../../../react/admin-console/members/member-helpers";
+import { UserConfirmDialog } from "../../../../../../react/admin-console/members/user-confirm-dialog";
+import { OrganizationUserView } from "../../../core/views/organization-user.view";
 
 import {
   BulkActionResult,
@@ -67,22 +66,18 @@ import {
   REQUESTS_PER_BATCH,
 } from "./member-actions.types";
 
-// Provided in root so that EditMemberDialogComponent can resolve it. DialogService parents a
-// dialog's injector to the environment injector DialogService itself was created in, so dialogs
-// opened via the root-provided MemberDialogManagerService resolve against root — a module-scoped
-// provider is never in that chain.
+// Provided in root: the React members pages (organization and provider) and their dialogs
+// resolve it from the root container.
 @Injectable({ providedIn: "root" })
 export class MemberActionsService {
   private organizationUserApiService = inject(OrganizationUserApiService);
   private organizationUserService = inject(OrganizationUserService);
   private organizationMetadataService = inject(OrganizationMetadataServiceAbstraction);
   private apiService = inject(ApiService);
-  private dialogService = inject(DialogService);
   private reactDialogService = inject(ReactDialogService);
   private legacyCompatKeyService = inject(LegacyCompatKeyService);
   private logService = inject(LogService);
   private orgManagementPrefs = inject(OrganizationManagementPreferencesService);
-  private userNamePipe = inject(UserNamePipe);
   private accountService = inject(AccountService);
   private sdkService = inject(SdkService);
 
@@ -440,8 +435,6 @@ export class MemberActionsService {
    * action.
    *
    * @param user - The user to confirm (must implement ConfirmableUser interface)
-   * @param userNamePipe - Pipe to transform user names for display
-   * @param orgManagementPrefs - Service providing organization management preferences
    * @returns Promise containing the pulic key that resolves when the confirm action is accepted
    * or undefined when cancelled
    */
@@ -465,9 +458,9 @@ export class MemberActionsService {
         );
         this.logService.info(`User's fingerprint: ${fingerprint.join("-")}`);
 
-        const confirmed = UserConfirmComponent.open(this.dialogService, {
+        const confirmed = this.reactDialogService.open<boolean>(UserConfirmDialog, {
           data: {
-            name: this.userNamePipe.transform(user),
+            name: memberName(user) ?? "",
             userId: user.userId,
             publicKey: publicKey,
           },

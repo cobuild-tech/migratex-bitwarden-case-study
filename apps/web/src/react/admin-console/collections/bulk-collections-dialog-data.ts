@@ -5,7 +5,10 @@ import {
   OrganizationUserApiService,
 } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
-import { CollectionAdminView } from "@bitwarden/common/admin-console/models/collections";
+import {
+  CollectionAdminView,
+  CollectionView,
+} from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -22,6 +25,18 @@ import {
 } from "../../../app/admin-console/organizations/shared/components/access-selector/access-selector.models";
 
 import { mapToAccessSelections } from "./collection-dialog-data";
+
+export interface BulkCollectionsDialogParams {
+  organizationId: string;
+  collections: CollectionView[];
+}
+
+export const BulkCollectionsDialogResult = Object.freeze({
+  Saved: "saved",
+  Canceled: "canceled",
+} as const);
+export type BulkCollectionsDialogResult =
+  (typeof BulkCollectionsDialogResult)[keyof typeof BulkCollectionsDialogResult];
 
 export type BulkCollectionsDialogDeps = {
   accounts: AccountService;
