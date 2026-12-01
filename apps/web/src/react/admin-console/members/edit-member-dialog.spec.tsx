@@ -293,6 +293,95 @@ describe("EditMemberDialog", () => {
     );
   });
 
+  it("opens on the requested groups tab", async () => {
+    setup({
+      data: { ...params, initialTab: MemberDialogTab.Groups },
+      organization: buildOrganization({ useGroups: true }),
+    });
+    await waitFor(() => expect(tab("groups").getAttribute("aria-selected")).toBe("true"));
+  });
+
+  it("sends the member's group ids when not self-editing", async () => {
+    const services = setup({
+      organization: buildOrganization({ useGroups: true }),
+      user: buildUser({ groups: ["group-1"] }),
+    });
+    await save();
+    await waitFor(() => expect(services.userService.saveV2).toHaveBeenCalled());
+    expect(services.userService.saveV2.mock.calls[0][0].groups).toEqual(["group-1"]);
+  });
+
+  it("omits name and email from the save when the member is not claimed", async () => {
+    const services = setup();
+    await save();
+    await waitFor(() => expect(services.ref.close).toHaveBeenCalledWith(MemberDialogResult.Saved));
+    const [request] = services.userService.saveV2.mock.calls[0];
+    expect(request.name).toBeUndefined();
+    expect(request.email).toBeUndefined();
+  });
+
+  it("keeps the email locked for a claimed member with a master password", async () => {
+    setup({ data: { ...params, claimedByOrganization: true, hasMasterPassword: true } });
+    await waitFor(() => expect(field("name").disabled).toBe(false));
+    expect(field("email").disabled).toBe(true);
+  });
+
+  it.each([
+    { pam: false, rotation: true },
+    { pam: true, rotation: false },
+  ])("hides the PAM permission switches unless both flags are on (%o)", async (flags) => {
+    setup({
+      organization: buildOrganization({ usePam: flags.pam }),
+      user: buildUser({ type: OrganizationUserType.Custom }),
+      ...flags,
+    });
+    await waitFor(() => expect(screen.queryByLabelText("loading")).toBeNull());
+    if (!flags.pam) {
+      expect(document.querySelector("#edit-member_checkbox_manage-access-rules")).toBeNull();
+    }
+    if (!flags.rotation) {
+      expect(document.querySelector("#edit-member_checkbox_manage-rotation")).toBeNull();
+    }
+  });
+
+  it("uses the legacy delete warning when VFO1 is off", async () => {
+    const services = setup({ data: { ...params, claimedByOrganization: true }, confirm: false });
+    await menuAction("deleteMember");
+    await waitFor(() =>
+      expect(services.openSimpleDialog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          content: expect.objectContaining({ key: "deleteOrganizationUserWarningDesc" }),
+        }),
+      ),
+    );
+    expect(services.actions.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["email", "new_email_domain_not_claimed", "emailErrorNotClaimedDomain"],
+    ["email", "member_has_master_password", "emailErrorHasMasterPassword"],
+    ["name", "name_member_not_claimed", "nameErrorNotClaimed"],
+  ])("shows the %s server error %s inline", async (fieldName, type, message) => {
+    const services = setup({
+      data: { ...params, claimedByOrganization: true, hasMasterPassword: false },
+    });
+    services.userService.saveV2.mockRejectedValue(
+      new ProblemDetailsErrorResponse({ errors: { [fieldName]: [{ type, detail: "x" }] } }, 400),
+    );
+    await save();
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(services.ref.close).not.toHaveBeenCalled();
+  });
+
+  it("does not close when the save fails with a non-validation error", async () => {
+    const services = setup();
+    services.userService.saveV2.mockRejectedValue(new Error("Unexpected server error"));
+    await save();
+    await waitFor(() => expect(services.userService.saveV2).toHaveBeenCalled());
+    await waitFor(() => expect(services.showError).toHaveBeenCalled());
+    expect(services.ref.close).not.toHaveBeenCalled();
+  });
+
   it("applies recognized problem details inline and keeps the dialog open", async () => {
     const services = setup({
       data: { ...params, claimedByOrganization: true, hasMasterPassword: false },
